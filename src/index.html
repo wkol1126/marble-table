@@ -77,6 +77,8 @@ const SPR=.0045,SMALL=R/2,MAXB=14;
 // 黑洞：球心進入 BCAP 就被吸住，BTIME 秒內捲進去消失（sunk），不會再出來
 const BCAP=.0075,BVIS=.0088,BTIME=.5;
 const TGR=.0045,TGX=-.012,TGY=-.004,TGW=.118,TGH=.018; // 飛靶半徑、活動範圍的中心與半寬半高
+// 保護罩：半徑 SHR，每 SHP 秒一輪，前 SHON 秒開啟、其餘關閉；開啟時彈珠會被彈開，關閉時碰到飛靶才算打中
+const SHR=.012,SHP=2,SHON=1,shPhase=(o,dt=0)=>(o.t+dt)%SHP;
 // 飛靶軌跡：k 是飛法，s 是隨機種子，t 是已飛秒數；位置只由這三者決定，發射時就能先算好
 const tgRnd=(s,i)=>{const v=Math.sin(s*91.7+i*127.1)*43758.5453;return v-Math.floor(v)};
 function targetAt(o,dt=0){const t=o.t+dt,s=o.s*6.283;let x,y;
@@ -87,7 +89,7 @@ function targetAt(o,dt=0){const t=o.t+dt,s=o.s*6.283;let x,y;
  return[TGX+TGW*x,TGY+TGH*y]}
 // 彈射釘：彈珠離開檯面騰空 JTIME 秒，越過下方 3 排釘子，落在第 3 與第 4 排之間；騰空時不碰釘子、蟲洞和黑洞
 const JTIME=.5,JROWS=3;
-function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null){let tgOn=tg!==null;const HO=bh.map(h=>holeAt(g,h));
+function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null){let tgOn=tg!==null,shT=-1;const HO=bh.map(h=>holeAt(g,h));
  const W=wh.map((w,i)=>({i,e:w.map(h=>holeAt(g,h)),left:WMAX}));
  const th=q.angle*Math.PI/180,gA=G*Math.sin(th),fA=q.mu*G*Math.cos(th),yTop=g.y0-R-SPR,tip=g.y0+HT,jit=q.jit*Math.PI/180,m=g.m,bot=g.rows[g.n-1];
  const S=new Map(sp.map(s=>[s.r*m+s.j,{...s,left:s.k==='bump'?3:1}])),balls=[],ev=[];let t=0;
@@ -121,7 +123,9 @@ function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null){let tgOn=tg
   // 蟲洞：球心進入吸入半徑就穿越；剛吐出時要先離開洞口才會再被吸入
   if(b.from&&len(b.x-b.from.x,b.y-b.from.y)>WCAP+.003)b.from=null;
   if(!b.from)for(const w of W)if(w.left>0)for(let e=0;e<2;e++){const a=w.e[e];if(a.slot)continue;if(len(b.x-a.x,b.y-a.y)<WCAP){w.left--;const z=w.e[1-e];b.hold={worm:1,t,a,z,vx:b.vx,vy:b.vy};b.warp.push(t);ev.push({t,k:'worm',lucky:!!z.slot,i:w.i,left:w.left,x:a.x,y:a.y},{t:t+WTIME,k:'out',i:w.i,x:z.x,y:z.y});return}}
-  if(tgOn&&b.y<TGY+TGH+TGR+r){const[x,y]=targetAt(tg,t);if(len(b.x-x,b.y-y)<TGR+r){tgOn=false;ev.push({t,k:'target',x,y})}}
+  if(tgOn&&b.y<TGY+TGH+SHR+r){const[x,y]=targetAt(tg,t),dx=b.x-x,dy=b.y-y,l=len(dx,dy)||1e-9;
+   if(shPhase(tg,t)<SHON){if(l<SHR+r){const nx=dx/l,ny=dy/l,o=Math.min(SHR+r-l,2*dt);b.x+=nx*o;b.y+=ny*o;if(hit(b,nx,ny)&&t-shT>.12){shT=t;ev.push({t,k:'shield',x:x+nx*SHR,y:y+ny*SHR})}}}
+   else if(l<TGR+r){tgOn=false;ev.push({t,k:'target',x,y})}}
   for(const a of HO){const dx=b.x-a.x,dy=b.y-a.y,d=len(dx,dy);if(d<BCAP){b.hold={hole:1,t,x:a.x,y:a.y,d,a:Math.atan2(dy,dx),s:b.vx*dy-b.vy*dx>0?-1:1};b.sunk=t;ev.push({t,k:'hole',x:a.x,y:a.y});return}}
   if(b.bin<0&&b.y>g.y5&&b.x<g.xd){b.bin=0;while(b.bin<m&&b.x>bot[b.bin])b.bin++;b.lo=b.bin?bot[b.bin-1]+r:-g.W+r;b.hi=b.bin<m?bot[b.bin]-r:g.W-r}
   else if(b.bin>=0&&b.y<g.y5-g.d){b.bin=-1;b.fin=null}
@@ -242,7 +246,7 @@ function draw(){
  // 黑洞
  for(const h of bh){const a=holeAt(g,h);blackHole(cx,X(a.x),Y(a.y),Math.max(BVIS*k,10.5),calm.matches?0:now/1000)}
  // 飛靶
- if(tgP!==null&&st!=='over'){const[x,y]=targetAt(tgP,st==='fly'?ball.t:0);target(cx,X(x),Y(y),Math.max(TGR*k*1.15,6.2),calm.matches?0:now/1000)}
+ if(tgP!==null&&st!=='over'){const[x,y]=targetAt(tgP,st==='fly'?ball.t:0);const f=shPhase(tgP,st==='fly'?ball.t:0),q=calm.matches?0:now/1000;target(cx,X(x),Y(y),Math.max(TGR*k*1.15,6.2),q,f<SHON?.72:1);shield(cx,X(x),Y(y),SHR*k,f,q)}
  // 特殊釘
  const time=calm.matches?0:now/1000;sp.forEach((s,i)=>{let e=null;if(ball)for(const v of ball.sev)if(v.t<=T&&v.r===s.r&&v.j===s.j)e=v;
   const age=e?T-e.t:9,kick=age<.35?1+.7*Math.sin(age/.35*Math.PI):1,used=e?.left===0;cx.globalAlpha=used?(age<.35?1:.28):1;
@@ -400,7 +404,7 @@ function hud(){$('score').textContent=score;$('balls').textContent=balls;$('best
 const TGP=.2,WINP=1/6,JACK=8,SN=6;let tgP=null,slot=null;
 // 飛靶登場音效：翅膀拍動、往上滑的哨音、兩聲提示。瀏覽器要玩家先按過一次才准出聲，所以還不能播時留到按下蓄力那一刻
 let tgNew=false;function tgCue(){if(!tgNew||!ac||tgP===null)return;tgNew=false;for(let i=0;i<6;i++)tone(i%2?150:210,.06,.13,'triangle',.05+i*.07);for(let i=0;i<9;i++)tone(700*2**(i/7),.08,.085,'sine',.08+i*.045);tone(1760,.16,.13,'triangle',.54);tone(2349,.34,.13,'triangle',.66)}
-function openSlot(){slot={t0:performance.now(),stop:0,coins:[]};$('slot').classList.remove('win');$('slot').hidden=false;$('stop').textContent='停！';$('sm').textContent='按一下，停下轉輪';$('stop').focus({preventScroll:true});for(let i=0;i<4;i++)tone(440*2**(i/4),.1,.1,'square',i*.07)}
+function openSlot(){slot={t0:performance.now(),stop:0,coins:[]};$('slot').classList.remove('win');$('slot').hidden=false;$('stop').textContent='停！';$('sm').textContent=`三個相同送 ${JACK} 顆，按一下停輪`;$('stop').focus({preventScroll:true});for(let i=0;i<4;i++)tone(440*2**(i/4),.1,.1,'square',i*.07)}
 function stopSlot(){const s=slot,now=performance.now();if(!s)return;if(s.done){if(now-s.done>600)closeSlot();return}if(s.stop||now-s.t0<450)return;wake();
  let r;const a=rnd(SN);if(Math.random()<WINP)r=[a,a,a];else do r=[rnd(SN),rnd(SN),rnd(SN)];while(r[0]===r[1]&&r[1]===r[2]);
  s.res=r;s.reach=r[0]===r[1];s.stop=now;s.end=[0,1,2].map(i=>now+(calm.matches?1:550+i*420+(i===2&&s.reach?1100:0)));s.from=[0,1,2].map(i=>reelAt(i,now));s.to=s.from.map((f,i)=>{let k=Math.ceil(f)+[6,10,i===2&&s.reach?22:15][i];while(k%SN!==r[i])k++;return k});s.hit=0;$('stop').textContent='…';$('sm').textContent='轉輪停下中';tone(330,.08,.14,'square')}
@@ -441,7 +445,13 @@ function drawSlot(now){const s=slot,W=innerWidth,V=innerHeight,q=Math.min(device
  if(win&&!still&&wt<.25){c.fillStyle=`rgba(255,250,220,${.4*(1-wt/.25)})`;c.fillRect(0,0,W,V)}}
 $('slot').onpointerdown=e=>{if(e.button)return;e.preventDefault();stopSlot()};$('stop').onclick=e=>{if(e.detail===0)stopSlot()};
 // 飛靶：紅白靶心加一對拍動的翅膀
-function target(c,x,y,r,a){c.save();c.translate(x,y);for(const s of[-1,1]){c.save();c.scale(s,1);c.rotate(-.25+Math.sin(a*13)*.45);c.fillStyle='#fff';c.strokeStyle='#5a3a20';c.lineWidth=r*.12;c.beginPath();c.moveTo(r*.7,0);c.quadraticCurveTo(r*1.5,-r*1.3,r*2.3,-r*.7);c.quadraticCurveTo(r*1.9,r*.1,r*.7,r*.35);c.closePath();c.fill();c.stroke();c.restore()}
+// 保護罩：開啟時是藍色光球，快關閉時閃爍；關閉時只剩一圈往外縮放的黃色瞄準框
+function shield(c,x,y,r,f,a){c.save();c.translate(x,y);
+ if(f<SHON){const grow=calm.matches?1:Math.min(1,f/.12),warn=!calm.matches&&SHON-f<.3&&Math.floor((SHON-f)*20)%2;c.scale(grow,grow);c.globalAlpha=warn?.35:1;const g=c.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);g.addColorStop(0,'#ffffff50');g.addColorStop(.6,'#38c8ff38');g.addColorStop(1,'#1590e8b0');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.lineWidth=Math.max(1.6,r*.13);c.strokeStyle='#0a6fc2';c.stroke();c.lineWidth=Math.max(.8,r*.06);c.strokeStyle='#d8f7ff';c.stroke();
+  c.lineWidth=Math.max(1.4,r*.12);c.strokeStyle='#fff';c.lineCap='round';for(let i=0;i<3;i++){const p=a*3+i*2.094;c.beginPath();c.arc(0,0,r*.84,p,p+.6);c.stroke()}}
+ else{const p=(f-SHON)/(SHP-SHON);if(p<.25&&!calm.matches){c.globalAlpha=1-p*4;c.strokeStyle='#38c8ff';c.lineWidth=2;c.beginPath();c.arc(0,0,r*(1+p*2.4),0,7);c.stroke()}c.globalAlpha=1;c.strokeStyle='#ff9d00';c.lineWidth=Math.max(1.6,r*.14);c.lineCap='round';const q=r*(.98+.08*Math.sin(a*12));for(let i=0;i<4;i++){c.beginPath();c.arc(0,0,q,i*1.571+.45,i*1.571+1.12);c.stroke()}}
+ c.restore()}
+function target(c,x,y,r,a,wing=1){c.save();c.translate(x,y);for(const s of[-1,1]){c.save();c.scale(s*wing,wing);c.rotate(-.25+Math.sin(a*13)*.45);c.fillStyle='#fff';c.strokeStyle='#5a3a20';c.lineWidth=r*.12;c.beginPath();c.moveTo(r*.7,0);c.quadraticCurveTo(r*1.5,-r*1.3,r*2.3,-r*.7);c.quadraticCurveTo(r*1.9,r*.1,r*.7,r*.35);c.closePath();c.fill();c.stroke();c.restore()}
  c.fillStyle='#3a140060';c.beginPath();c.arc(r*.25,r*.4,r*1.05,0,7);c.fill();[['#7e1510',1.12],['#e0251a',1],['#fff',.74],['#e0251a',.48],['#ffd23f',.22]].forEach(([k,f])=>{c.fillStyle=k;c.beginPath();c.arc(0,0,r*f,0,7);c.fill()});c.fillStyle='#ffffff70';c.beginPath();c.ellipse(-r*.35,-r*.5,r*.35,r*.18,-.6,0,7);c.fill();c.restore()}
 // 播放中的事件：撞釘聲、特殊釘、落槽計分
 function event(e){
@@ -451,6 +461,7 @@ function event(e){
  if(e.k==='hole')buzz([30,30,60]);else if(e.k==='burst'){shakeA=4;shake=performance.now()+260;buzz(60)}else if(KD[e.k]||e.k==='worm')buzz(20);
  if(e.k==='nail')tone(1500+Math.random()*900,.06,Math.min(.12,e.v*.12),'triangle');
  else if(e.k==='click')tone(2600,.04,Math.min(.08,e.v*.08));
+ else if(e.k==='shield'){notice('BLOCKED!','#48d8ff',650);say('被保護罩擋住了，等它關閉再打');burst(e.x,e.y,'#7fe0ff',14,.3,.35);tone(1976,.12,.14,'triangle');tone(2960,.22,.08,'sine',.03);buzz(25)}
  else if(e.k==='thud'){burst(e.x,e.y,'#ffe9b8',12,.2,.35);tone(130,.14,.24,'sine');tone(900,.05,.1,'triangle')}
  else if(e.k==='fling')tone(300,.2,.16,'sawtooth');
  else if(e.k==='land')drop(e.b);
@@ -625,7 +636,7 @@ const fb=$('fire');fb.onpointerdown=e=>{if(e.button)return;fb.setPointerCapture(
 // 頁面更新時保留進行中的一局；飛行中的那顆退還
 const hot=self.claude?.hot;
 function save(){hot?.snapshot(()=>({sp,wh,bh,tgP,score:st==='fly'?round.base:score,balls:st==='fly'?round.b0:balls,shots:shots-(st==='fly'?1:0),hits,n,off,mv,lastV,over:st==='over'}))}
-function boot(d){if(!TOP().length&&best()>0&&!(d&&d.shots>0&&!d.over&&d.score>=best())){TOP().push({n:'玩家',s:best()});store()}sndT();$('kinds').innerHTML=KS.map(k=>`<div><canvas width="64" height="64" id="ic-${k}" aria-hidden="true"></canvas><p><b>${KD[k][0]}</b> ${KD[k][1]}</p></div>`).join('')+'<div><canvas width="64" height="64" id="ic-worm" aria-hidden="true"></canvas><p><b>蟲洞</b> 同字母互通，金框直達亮燈槽</p></div><div><canvas width="64" height="64" id="ic-hole" aria-hidden="true"></canvas><p><b>黑洞</b> 碰到就被吸走，彈珠直接消失</p></div><div><canvas width="64" height="64" id="ic-tg" aria-hidden="true"></canvas><p><b>飛靶</b> 打中玩拉霸，三個相同送 8 顆</p></div>';hole($('ic-worm').getContext('2d'),32,32,27,0,0);blackHole($('ic-hole').getContext('2d'),32,32,23,0);target($('ic-tg').getContext('2d'),32,34,14,0);for(const k of KS)icon($('ic-'+k).getContext('2d'),30,30,24,k);start();if(d?.n&&d.shots>0){if(!d.over&&d.balls>0){({score,balls,shots,hits,n,off,lastV}=d);mv=calm.matches?0:d.mv||0;mvT=0;if(d.sp)sp=d.sp;if(d.wh)wh=d.wh;bh=d.bh||[];tgP=d.tgP?.k>=0?d.tgP:null;ready();gauge()}else hud()}
+function boot(d){if(!TOP().length&&best()>0&&!(d&&d.shots>0&&!d.over&&d.score>=best())){TOP().push({n:'玩家',s:best()});store()}sndT();$('kinds').innerHTML=KS.map(k=>`<div><canvas width="64" height="64" id="ic-${k}" aria-hidden="true"></canvas><p><b>${KD[k][0]}</b> ${KD[k][1]}</p></div>`).join('')+'<div><canvas width="64" height="64" id="ic-worm" aria-hidden="true"></canvas><p><b>蟲洞</b> 同字母互通，金框直達亮燈槽</p></div><div><canvas width="64" height="64" id="ic-hole" aria-hidden="true"></canvas><p><b>黑洞</b> 碰到就被吸走，彈珠直接消失</p></div><div><canvas width="64" height="64" id="ic-tg" aria-hidden="true"></canvas><p><b>飛靶</b> 護罩關閉時打中，可玩拉霸</p></div>';hole($('ic-worm').getContext('2d'),32,32,27,0,0);blackHole($('ic-hole').getContext('2d'),32,32,23,0);target($('ic-tg').getContext('2d'),32,34,14,0);for(const k of KS)icon($('ic-'+k).getContext('2d'),30,30,24,k);start();if(d?.n&&d.shots>0){if(!d.over&&d.balls>0){({score,balls,shots,hits,n,off,lastV}=d);mv=calm.matches?0:d.mv||0;mvT=0;if(d.sp)sp=d.sp;if(d.wh)wh=d.wh;bh=d.bh||[];tgP=d.tgP?.k>=0?d.tgP:null;ready();gauge()}else hud()}
  const ro=new ResizeObserver(()=>{if(cv.clientWidth!==w)size()});ro.observe(cv);size()}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
