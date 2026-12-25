@@ -35,13 +35,16 @@ button{font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 16p
 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 li{display:grid;line-height:1.35;padding:6px 10px;font-variant-numeric:tabular-nums;border-radius:10px;color:var(--soft);border:2px solid var(--line);font-size:15px}
 li.on{background:var(--r);border-color:var(--r);color:#fff;background:#b81d12;border-color:#ff8a80}li b{font-weight:900}
-#kinds{display:grid;gap:0}#kinds div{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:center}#kinds canvas{width:23px;height:23px;border-radius:0;box-shadow:none}#kinds p{margin:0;font-size:14px;line-height:1.35;color:var(--soft)}#kinds b{color:var(--ink)}
+#kinds{display:grid;gap:6px}#kinds div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center}#kinds canvas{width:30px;height:30px;border-radius:0;box-shadow:none}#kinds p{margin:0;font-size:15px;line-height:1.35;color:var(--soft)}#kinds b{color:var(--ink)}
 .btn{display:flex;gap:8px}
 #over{position:absolute;inset:0;top:var(--led,0);display:grid;grid-template-columns:minmax(0,1fr);place-items:end center;overflow:hidden;background:#042a30ed;border-radius:0 0 18px 18px;text-align:center;padding:16px}
 #slot,#pod{position:fixed;inset:0;z-index:20;background:#020a10c4;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}#slot[hidden],#pod[hidden]{display:none}#sc,#pdc{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}#sb,#pb{position:absolute;top:calc(var(--sy,60%) + 14px);left:0;right:0;display:grid;justify-items:center;gap:10px}#slot.win #sm{font-size:32px;color:#ffe36b}#sm,#pm{margin:0;line-height:1.3;font-size:22px;font-weight:900;color:#fff;text-shadow:0 2px 6px #000}#stop,#pgo{min-width:200px;min-height:60px;font-size:24px;font-weight:900;background:var(--y);border-color:var(--y);color:#3a2500;box-shadow:0 6px 0 #b98a00}
+#hb{width:100%}
+#help{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:2px solid var(--line);border-radius:16px;background:var(--deep);color:var(--ink);overflow:auto;overscroll-behavior:contain}#help::backdrop{background:#020a10c4}#hw{padding:0 18px 20px}#help header{position:sticky;top:0;z-index:1;background:var(--deep);padding:14px 0 10px}#hh{margin:0;font-size:24px;line-height:1.2;font-weight:900}#help h3{margin:14px 0 8px;font-size:16px;line-height:1.3;font-weight:900;color:var(--y)}#help ul{margin:0;padding-left:20px}#help ul li{display:list-item;padding:0;border:0;margin:0 0 4px;color:var(--ink);font-size:15px;line-height:1.5}
 #over[hidden]{display:none}#over h2{font-size:clamp(28px,5vw,48px);line-height:1.1;font-weight:900;margin:0}#over p{margin:2px 0 12px;font-size:16px}#over #og{margin:4px 0 0;font-size:clamp(18px,3vw,26px);font-weight:900;color:var(--y);min-height:1.5em}#ot{position:relative;max-width:100%;text-shadow:0 2px 6px #001a1e}#again{text-shadow:none}#pz{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}#again{min-height:52px;padding:0 28px;font-size:18px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-top:10px;gap:10px}aside{gap:12px}.box{max-width:none;margin-bottom:8px}
-#goal{order:1}#over #ob{gap:6px;width:100%;padding:0 10px}#over #again{padding:0 16px}#lad,#kinds,.small{order:2}#over{padding:8px 8px 10px}#over h2{font-size:25px}#over #og{font-size:18px;margin:0;line-height:1.35;min-height:1.35em}#over p{font-size:13px;margin:0 0 6px}#again{min-height:44px;font-size:16px}#msg{font-size:clamp(15px,4.6vw,18px)}#fire{min-height:60px}aside{gap:10px}}
+#goal{order:1}#over #ob{gap:6px;width:100%;padding:0 10px}#over #again{padding:0 16px}#hb{order:2}#over{padding:8px 8px 10px}#over h2{font-size:25px}#over #og{font-size:18px;margin:0;line-height:1.35;min-height:1.35em}#over p{font-size:13px;margin:0 0 6px}#again{min-height:44px;font-size:16px}#msg{font-size:clamp(15px,4.6vw,18px)}#fire{min-height:60px}aside{gap:10px}}
+@media(max-width:400px){#hw{padding:0 12px 16px}#help #lad li{font-size:13px;padding:6px 7px}#help #lad{gap:5px}#kinds p,#help ul li{font-size:14px}}
 </style></head><body><main>
 <header><h1>彈珠檯</h1><div class="btn"><button id="snd" aria-pressed="true">音效：開</button><button id="new">重新開始</button></div></header>
 <div class="box"><canvas id="cv" role="img" aria-label="彈珠檯：右側通道發射，底部十六個槽，亮紅燈的槽可以得分"></canvas>
@@ -53,10 +56,12 @@ li.on{background:var(--r);border-color:var(--r);color:#fff;background:#b81d12;bo
 <p id="msg" role="status"></p>
 <div><button id="fire">按住蓄力，放開發射</button></div>
 <div><div class="g"><i id="bar"></i><u id="mark" hidden></u></div><div class="row"><span id="pw"></span><span id="lastp"></span></div></div>
-<ol id="lad"></ol>
-<div id="kinds"></div>
-<p class="small" style="margin:0">按住空白鍵或黃色按鈕蓄力。有一顆落在亮燈槽就算命中，全沒中才失去彈珠。燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。分數越高，亮燈越少、黑洞越多。</p>
+<button id="hb" aria-haspopup="dialog">說明</button>
 </aside></main>
+<dialog id="help" aria-labelledby="hh"><div id="hw"><header><h2 id="hh">說明</h2><button id="hx">關閉</button></header>
+<h3>怎麼玩</h3><ul><li>按住空白鍵或黃色按鈕蓄力，放開就發射。</li><li>有一顆落在亮燈槽就算命中，全沒中才失去彈珠。</li><li>燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。</li><li>分數越高，亮燈越少、黑洞越多。</li></ul>
+<h3>亮燈得分（紅色是目前這一回合）</h3><ol id="lad"></ol>
+<h3>特殊釘和機關</h3><div id="kinds"></div></div></dialog>
 <div id="pod" hidden role="dialog" aria-modal="true" aria-label="頒獎台"><canvas id="pdc" aria-hidden="true"></canvas><div id="pb"><p id="pm" role="status"></p><button id="pgo">繼續</button></div></div>
 <div id="slot" hidden role="dialog" aria-modal="true" aria-label="吃角子老虎機"><canvas id="sc" aria-hidden="true"></canvas><div id="sb"><p id="sm" role="status"></p><button id="stop">停！</button></div></div>
 <script>
@@ -405,7 +410,7 @@ function hud(){$('score').textContent=score;$('balls').textContent=balls;$('best
 const TGP=.2,WINP=1/6,JACK=8,SN=6;let tgP=null,slot=null;
 // 飛靶登場音效：翅膀拍動、往上滑的哨音、兩聲提示。瀏覽器要玩家先按過一次才准出聲，所以還不能播時留到按下蓄力那一刻
 let tgNew=false;function tgCue(){if(!tgNew||!ac||tgP===null)return;tgNew=false;for(let i=0;i<6;i++)tone(i%2?150:210,.06,.13,'triangle',.05+i*.07);for(let i=0;i<9;i++)tone(700*2**(i/7),.08,.085,'sine',.08+i*.045);tone(1760,.16,.13,'triangle',.54);tone(2349,.34,.13,'triangle',.66)}
-function openSlot(){slot={t0:performance.now(),stop:0,coins:[]};$('slot').classList.remove('win');$('slot').hidden=false;$('stop').textContent='停！';$('sm').textContent=`三個相同送 ${JACK} 顆，按一下停輪`;$('stop').focus({preventScroll:true});for(let i=0;i<4;i++)tone(440*2**(i/4),.1,.1,'square',i*.07)}
+function openSlot(){help.close();slot={t0:performance.now(),stop:0,coins:[]};$('slot').classList.remove('win');$('slot').hidden=false;$('stop').textContent='停！';$('sm').textContent=`三個相同送 ${JACK} 顆，按一下停輪`;$('stop').focus({preventScroll:true});for(let i=0;i<4;i++)tone(440*2**(i/4),.1,.1,'square',i*.07)}
 function stopSlot(){const s=slot,now=performance.now();if(!s)return;if(s.done){if(now-s.done>600)closeSlot();return}if(s.stop||now-s.t0<450)return;wake();
  let r;const a=rnd(SN);if(Math.random()<WINP)r=[a,a,a];else do r=[rnd(SN),rnd(SN),rnd(SN)];while(r[0]===r[1]&&r[1]===r[2]);
  s.res=r;s.reach=r[0]===r[1];s.stop=now;s.end=[0,1,2].map(i=>now+(calm.matches?1:550+i*420+(i===2&&s.reach?1100:0)));s.from=[0,1,2].map(i=>reelAt(i,now));s.to=s.from.map((f,i)=>{let k=Math.ceil(f)+[6,10,i===2&&s.reach?22:15][i];while(k%SN!==r[i])k++;return k});s.hit=0;$('stop').textContent='…';$('sm').textContent='轉輪停下中';tone(330,.08,.14,'square')}
@@ -626,7 +631,7 @@ function drawPrize(now){const W=pz.clientWidth,H=pz.clientHeight;if(!W)return;if
 const PMET=[['#fff6b8','#ffc21f','#a86400'],['#ffffff','#b9c6d6','#5d6b80'],['#ffd9b0','#d9803a','#7a3a10']],PSUIT=['#e0251a','#1f7fd1','#1f9a5b'],PX=[0,-3,3],PH=[3.1,2.35,1.8],PON=[1.3,1,.7],PCUP=[2.9,2.4,1.9],PEND=3.4;
 let pod=null,podWait=0;
 function podList(){let L,me=mine;if(won[0]==='線上'&&mem.net){L=[...mem.net];const d=mem.draft;if(d){const id=uid(d.n);me={n:d.n,s:d.s};L=L.filter(v=>v.id!==id);const i=L.findIndex(v=>d.s>v.s);L.splice(i<0?L.length:i,0,me)}}else L=[...TOP()];L=L.slice(0,3);const r=L.indexOf(me);return{L,r:r<0?won[1]-1:r}}
-function openPod(){if(!podWait)return;clearTimeout(podWait);podWait=0;if(!won||st!=='over')return;const{L,r}=podList();pod={L,r,t0:performance.now(),ct:0,pop:0,till:0,drops:[],em:0,snd:0,src:won[0]};stopMusic();$('pod').hidden=false;$('pm').textContent=`${won[0]||''}排行榜第 ${r+1} 名`;$('pgo').textContent=r?'繼續':'開香檳！';$('pgo').focus({preventScroll:true});
+function openPod(){if(!podWait)return;clearTimeout(podWait);podWait=0;if(!won||st!=='over')return;help.close();const{L,r}=podList();pod={L,r,t0:performance.now(),ct:0,pop:0,till:0,drops:[],em:0,snd:0,src:won[0]};stopMusic();$('pod').hidden=false;$('pm').textContent=`${won[0]||''}排行榜第 ${r+1} 名`;$('pgo').textContent=r?'繼續':'開香檳！';$('pgo').focus({preventScroll:true});
  if(calm.matches){pod.t0-=99e3;say(`頒獎：第 ${r+1} 名`);drawPod(performance.now())}else{fanfare();loop()}}
 function closePod(){pod=null;clearTimeout(podWait);podWait=0;$('pod').hidden=true}
 function noise(d,v,type,fq,at=0,atk=.01){if(!sound||!ac)return;const t=ac.currentTime+at,b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;f.type=type;f.frequency.value=fq;a.gain.setValueAtTime(.0005,t);a.gain.linearRampToValueAtTime(v,t+atk);a.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(f).connect(a).connect(ac.destination);s.start(t)}
@@ -684,11 +689,12 @@ let endAt=0;
 function end(){st='over';ball=null;pops=[];flash=0;endAt=performance.now();prize=prizeOf(score);opened=false;conf=[];fw=[];fwNext=0;playMusic();enter();$('op').textContent=`發射 ${shots} 次，命中 ${hits} 次`+(won?.[0]==='線上'?'。名字會公開顯示':rec?'':`。最高紀錄 ${num(best())} 分`);$('over').hidden=false;say('彈珠用完了');hud();draw();drawPrize(endAt);$('again').focus({preventScroll:true});clearTimeout(podWait);podWait=won?setTimeout(()=>{if(document.activeElement!==$('nm'))openPod()},calm.matches?1200:(OPEN+2.4)*1000):0;loop()}
 // 重新開始：已有進度時要按第二下確認
 let armed=0;function arm(on){clearTimeout(armed);armed=on?setTimeout(()=>arm(false),3000):0;$('new').textContent=on?'確定重來？':'重新開始'}
+const help=$('help');$('hb').onclick=()=>{release(false);help.showModal();help.scrollTop=0};$('hx').onclick=()=>help.close();help.onclick=e=>{if(e.target===help)help.close()};help.onclose=()=>$('hb').blur(); // 說明：點外面、按「關閉」或 Esc 都能離開
 $('new').onclick=()=>{$('new').blur();if(shots>0&&st!=='over'&&!armed)arm(true);else start()};
 $('again').onclick=()=>{if(performance.now()-endAt>600){$('again').blur();start()}};
 $('snd').onclick=()=>{sound=!sound;mem.sound=sound;store();sndT();$('snd').blur();if(sound){wake();tone(660,.12,.1)}else stopMusic()};
 const sndT=()=>{$('snd').textContent='音效：'+(sound?'開':'關');$('snd').setAttribute('aria-pressed',sound)};
-addEventListener('keydown',e=>{if(e.code!=='Space')return;if(slot||pod){e.preventDefault();if(!e.repeat)slot?stopSlot():tapPod(true);return}if(e.target.closest?.('#bs,#nm,#again,#new,#snd'))return;e.preventDefault();if(!e.repeat)press()});
+addEventListener('keydown',e=>{if(e.code!=='Space'||help.open)return;if(slot||pod){e.preventDefault();if(!e.repeat)slot?stopSlot():tapPod(true);return}if(e.target.closest?.('#bs,#nm,#again,#new,#snd,#hb'))return;e.preventDefault();if(!e.repeat)press()});
 addEventListener('keyup',e=>{if(e.code==='Space'&&power!==null){e.preventDefault();release(true)}});
 addEventListener('blur',()=>release(false));
 const fb=$('fire');fb.onpointerdown=e=>{if(e.button)return;fb.setPointerCapture(e.pointerId);press()};fb.onpointerup=()=>release(true);fb.onpointercancel=()=>release(false);fb.oncontextmenu=e=>e.preventDefault();
