@@ -12,7 +12,7 @@ service cloud.firestore {
         return id.matches('^[0-9a-f]{16}-[0-9a-f]{2,64}$')
           && d.keys().hasOnly(['n', 's', 't']) && d.keys().hasAll(['n', 's', 't'])
           && d.n is string && d.n.size() >= 1 && d.n.size() <= 8
-          && d.s is int && d.s > 0 && d.s <= 300000 && d.s % 100 == 0
+          && d.s is int && d.s > 0 && d.s <= 300000 && d.s % 10 == 0
           && d.t == request.time;
       }
     }
