@@ -381,6 +381,8 @@ function hud(){$('score').textContent=score;$('balls').textContent=balls;$('best
  $('fire').disabled=st!=='ready'&&st!=='result'&&power===null;$('fire').textContent=st==='result'?'按一下，繼續':'按住蓄力，放開發射';save()}
 // 吃角子老虎機：打中飛靶後彈出，彈珠先停在半空；按一下依序停下三個轉輪，三個相同送 JACK 顆彈珠
 const TGP=.2,WINP=1/6,JACK=8,SN=6;let tgP=null,slot=null;
+// 飛靶登場音效：翅膀拍動、往上滑的哨音、兩聲提示。瀏覽器要玩家先按過一次才准出聲，所以還不能播時留到按下蓄力那一刻
+let tgNew=false;function tgCue(){if(!tgNew||!ac||tgP===null)return;tgNew=false;for(let i=0;i<6;i++)tone(i%2?150:210,.06,.13,'triangle',.05+i*.07);for(let i=0;i<9;i++)tone(700*2**(i/7),.08,.085,'sine',.08+i*.045);tone(1760,.16,.13,'triangle',.54);tone(2349,.34,.13,'triangle',.66)}
 function openSlot(){slot={t0:performance.now(),stop:0,coins:[]};$('slot').classList.remove('win');$('slot').hidden=false;$('stop').textContent='停！';$('sm').textContent='按一下，停下轉輪';$('stop').focus({preventScroll:true});for(let i=0;i<4;i++)tone(440*2**(i/4),.1,.1,'square',i*.07)}
 function stopSlot(){const s=slot,now=performance.now();if(!s)return;if(s.done){if(now-s.done>600)closeSlot();return}if(s.stop||now-s.t0<450)return;wake();
  let r;const a=rnd(SN);if(Math.random()<WINP)r=[a,a,a];else do r=[rnd(SN),rnd(SN),rnd(SN)];while(r[0]===r[1]&&r[1]===r[2]);
@@ -467,7 +469,7 @@ let level=0;
 function paint(l){const r=document.documentElement,m=document.querySelector('meta[name=theme-color]');r.dataset.lv=l+1;if(m)m.content=['#07494d','#143c7c','#4a2473','#613810','#1d1a26'][l]}
 function light(){const a=n,b=off,D=STAGE[stageOf(score)];do{n=drawLamp(D.w);off=Math.floor(Math.random()*n)}while(n===a&&off===b);
  // 燈號會不會移動（減少動態時一律固定）
- tgP=Math.random()<TGP?Math.random()*2*(TGB-TGA):null;
+ tgP=Math.random()<TGP?Math.random()*2*(TGB-TGA):null;tgNew=tgP!==null;
  mv=!calm.matches&&Math.random()<D.pm?(Math.random()<.5?1:-1):0;mvT=0;
  // 特殊釘位置避開最上、最下兩排與兩側，彼此不相鄰（相鄰時空隙比彈珠窄）
  const K=D.kinds(),o=new Set;sp=[];while(sp.length<K.length){const r=1+Math.floor(Math.random()*7),j=1+Math.floor(Math.random()*13),i=r*20+j,near=sp.some(s=>len(g.rows[s.r][s.j]-g.rows[r][j],(s.r-r)*g.h)<.03);if(o.has(i)||near)continue;o.add(i);sp.push({r,j,k:K[sp.length]})}
@@ -478,10 +480,10 @@ function light(){const a=n,b=off,D=STAGE[stageOf(score)];do{n=drawLamp(D.w);off=
  if(!mv&&Math.random()<LUCKY)wh[rnd(wh.length)][1]={slot:off+n*rnd(NS/n)};
  // 黑洞：數量依難度階段，位置規則與蟲洞相同；試不到空位就少放
  bh=[];const N=holes(D.bh);for(let q=0;q<300&&bh.length<N;q++){const h={r:1+rnd(7),j:rnd(14)},a=holeAt(g,h);if(!sp.some(s=>len(g.rows[s.r][s.j]-a.x,g.y0+s.r*g.h-a.y)<.025)&&[...all,...bh].every(z=>{const c=holeAt(g,z);return len(c.x-a.x,c.y-a.y)>.05}))bh.push(h)}}
-const ready=()=>{clearTimeout(timer);st='ready';ball=null;pops=[];flash=0;{const l=stageOf(score);if(l>level)notice('LEVEL '+(l+1),GRN,1300);else if(mv)notice('MOVING LIGHTS',AMB,1300);else if(lucky())notice('LUCKY WARP',AMB,1300);else if(tgP!==null)notice('HIT THE TARGET',AMB,1300);level=l;paint(l)}say(mv?`燈號會${mv>0?'往右':'往左'}移動，射中 ${num(PT*n*2)} 分、彈珠 +${gain()}`:n===16?`射進第 ${off+1} 槽，得 ${num(PT*16)} 分、彈珠 +${gain()}`:`每顆進亮燈槽，得 ${num(PT*n)} 分、彈珠 +${gain()}`);hud();draw();loop()};
+const ready=()=>{clearTimeout(timer);st='ready';tgCue();ball=null;pops=[];flash=0;{const l=stageOf(score);if(l>level)notice('LEVEL '+(l+1),GRN,1300);else if(mv)notice('MOVING LIGHTS',AMB,1300);else if(lucky())notice('LUCKY WARP',AMB,1300);else if(tgP!==null)notice('HIT THE TARGET',AMB,1300);level=l;paint(l)}say(mv?`燈號會${mv>0?'往右':'往左'}移動，射中 ${num(PT*n*2)} 分、彈珠 +${gain()}`:n===16?`射進第 ${off+1} 槽，得 ${num(PT*16)} 分、彈珠 +${gain()}`:`每顆進亮燈槽，得 ${num(PT*n)} 分、彈珠 +${gain()}`);hud();draw();loop()};
 function start(){stopMusic();slot=null;$('slot').hidden=true;mine=won=null;if(mem.draft)submit();else sync();$('nm').blur();board();level=0;clearTimeout(timer);score=shots=hits=streak=0;note=null;rec=false;fx=[];balls=5;power=null;$('fire').classList.remove('on');$('over').hidden=true;arm(false);light();ready();gauge()}
 function press(){if(st==='result'){if(performance.now()-resAt>250){clearTimeout(timer);next()}return}
- if(st!=='ready'||power!==null)return;wake();power=0;held=performance.now();$('fire').classList.add('on');loop()}
+ if(st!=='ready'||power!==null)return;wake();tgCue();power=0;held=performance.now();$('fire').classList.add('on');loop()}
 // 變金色的時刻：出生時就是金色的從出生算起，其餘找最接近的黃金釘事件
 function goldTimes(r){for(const b of r.balls)if(b.gold)b.gt=b.gAt??b.t0}
 function release(go){if(power===null)return;const v=Math.min(VMAX,(performance.now()-held)/1000*RATE);power=null;$('fire').classList.remove('on');
