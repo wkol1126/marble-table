@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""由 src/index.html 產生根目錄的手機主畫面版。改遊戲後重跑這支即可，版本號會自動更新。"""
+import hashlib, json, pathlib, re
+root = out = pathlib.Path(__file__).parent
+t = (root / 'src/index.html').read_text()
+def r(a, b):
+    global t
+    assert t.count(a) == 1, (t.count(a), a); t = t.replace(a, b)
+# 離線可用：改用手機內建中文字型；移除只給 claude.ai 用的描述
+t, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>\n', '', t); assert n == 1
+t = re.sub(r'<meta name="claude:search"[^>]*>\n', '', t)
+r('content="width=device-width">', '''content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07494d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="彈珠檯"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="發射彈珠，打進亮燈的槽，贏得獎品。">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">''')
+r('</style>', '''/* 手機 App：避開瀏海與底部橫條，關掉選字、長按選單與下拉重新整理 */
+main{padding-top:max(10px,calc(env(safe-area-inset-top) + 6px));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(16px,2.5vw,env(safe-area-inset-left));padding-right:max(16px,2.5vw,env(safe-area-inset-right))}
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
+</style>''')
+# iPhone 被來電或切換 App 打斷後，音效狀態是 interrupted，也要恢復
+r("if(ac.state==='suspended')", "if(ac.state!=='running')")
+# 進行到一半的遊戲：離開時存檔，下次開啟接著玩
+r('<script>\n{\n', '''<script>
+{let f=null,data=null;const K='marble-table-run';try{data=JSON.parse(localStorage.getItem(K)||'null')}catch{}
+const save=()=>{if(f)try{const s=f();localStorage.setItem(K,JSON.stringify(s.over?null:s))}catch{}};
+window.claude={hot:{data,snapshot:g=>{f=g}}};document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save)}
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<script>
+{
+''')
+(out / 'index.html').write_text(t)
+(out / 'manifest.webmanifest').write_text(json.dumps({'id': './', 'name': '彈珠檯', 'short_name': '彈珠檯', 'description': '發射彈珠，打進亮燈的槽，贏得獎品。', 'lang': 'zh-Hant', 'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'portrait', 'background_color': '#07494d', 'theme_color': '#07494d', 'categories': ['games'],
+  'icons': [{'src': f'icon-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': p} for s, p in ((192, 'any'), (512, 'any'), (512, 'maskable'))]}, ensure_ascii=False, indent=1))
+files = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']
+h = hashlib.sha256(b''.join((out / f).read_bytes() for f in ['index.html'] + files[1:])).hexdigest()[:10]
+(out / 'sw.js').write_text(f'''// 離線快取。檔案有更新時 V 會改變，手機下次開啟就換成新版
+const P='marble-table-',V=P+'{h}',FILES={json.dumps(files)};
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{{cache:'reload'}})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+ e.respondWith(caches.open(V).then(async c=>(e.request.mode==='navigate'?await c.match('./'):await c.match(e.request,{{ignoreSearch:true}}))||fetch(e.request)))}});
+''')
+print('版本', h)

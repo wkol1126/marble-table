@@ -1,1 +1,16 @@
-# marble-table
+# 彈珠檯
+
+發射彈珠，打進亮燈的槽，贏得獎品。可以安裝到手機主畫面，離線也能玩。
+
+線上遊玩：https://wkol1126.github.io/marble-table/
+
+## 安裝到手機
+
+- iPhone：用 Safari 開啟網址，按「分享」→「加入主畫面」。
+- Android：用 Chrome 開啟網址，按右上選單 →「安裝應用程式」。
+
+## 修改遊戲
+
+1. 修改 `src/index.html`（遊戲本體）。
+2. 執行 `python3 build.py`，會重新產生根目錄的 `index.html`、`manifest.webmanifest` 和 `sw.js`。
+3. 提交並推送，手機上的版本之後開啟時會自動更新。
