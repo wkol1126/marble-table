@@ -30,6 +30,10 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 <script>
 {
 ''')
+# 線上排行榜：online.json 有 projectId 才會啟用
+cfg = root / 'online.json'
+if cfg.exists() and json.loads(cfg.read_text()).get('projectId'):
+    r('<script>\n{let f=null', '<script>\nself.BOARD=' + json.dumps(json.loads(cfg.read_text())) + ';\n{let f=null')
 (out / 'index.html').write_text(t)
 (out / 'manifest.webmanifest').write_text(json.dumps({'id': './', 'name': '彈珠檯', 'short_name': '彈珠檯', 'description': '發射彈珠，打進亮燈的槽，贏得獎品。', 'lang': 'zh-Hant', 'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'portrait', 'background_color': '#07494d', 'theme_color': '#07494d', 'categories': ['games'],
   'icons': [{'src': f'icon-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': p} for s, p in ((192, 'any'), (512, 'any'), (512, 'maskable'))]}, ensure_ascii=False, indent=1))

@@ -14,3 +14,13 @@
 1. 修改 `src/index.html`（遊戲本體）。
 2. 執行 `python3 build.py`，會重新產生根目錄的 `index.html`、`manifest.webmanifest` 和 `sw.js`。
 3. 提交並推送，手機上的版本之後開啟時會自動更新。
+
+## 線上排行榜
+
+分數存在 Firebase 的 Firestore，由 `online.json` 啟用：
+
+```json
+{"projectId": "你的專案 ID"}
+```
+
+沒有這個檔案時，遊戲只用裝置上的排行榜。資料庫規則在 `firestore.rules`，要貼到 Firebase 主控台的 Firestore Database →「規則」並發布。要刪除不當的名字或假分數，在主控台的 `scores` 集合裡刪除那一筆即可。
