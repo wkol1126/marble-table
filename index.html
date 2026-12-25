@@ -55,6 +55,7 @@ html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}body{-webkit-user-
 <p class="small" style="margin:0">按住空白鍵或黃色按鈕蓄力。有一顆落在亮燈槽就算命中，全沒中才失去彈珠。燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。分數越高，增益釘和移動燈號越少。</p>
 </aside></main>
 <script>
+self.BOARD={"projectId": "marble-table-cb90b"};
 {let f=null,data=null;const K='marble-table-run';try{data=JSON.parse(localStorage.getItem(K)||'null')}catch{}
 const save=()=>{if(f)try{const s=f();localStorage.setItem(K,JSON.stringify(s.over?null:s))}catch{}};
 window.claude={hot:{data,snapshot:g=>{f=g}}};document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save)}
