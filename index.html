@@ -52,7 +52,7 @@ html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}body{-webkit-user-
 <div><div class="g"><i id="bar"></i><u id="mark" hidden></u></div><div class="row"><span id="pw"></span><span id="lastp"></span></div></div>
 <ol id="lad"></ol>
 <div id="kinds"></div>
-<p class="small" style="margin:0">按住空白鍵或黃色按鈕蓄力。有一顆落在亮燈槽就算命中，全沒中才失去彈珠。燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。分數越高，增益釘和移動燈號越少。</p>
+<p class="small" style="margin:0">按住空白鍵或黃色按鈕蓄力。有一顆落在亮燈槽就算命中，全沒中才失去彈珠。燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。分數越高，增益釘越少、黑洞越多。</p>
 </aside></main>
 <script>
 self.BOARD={"projectId": "marble-table-cb90b"};
@@ -381,13 +381,15 @@ function drop(b){const small=b.R<R,x=(L(b.bin)+Rr(b.bin))/2,t0=performance.now()
  else{tone(180,.12,.08,'triangle')}}
 const say=t=>$('msg').textContent=t;
 // 難度階段，依得分切換（分界同獎品門檻）；數值用 1000 局模擬調整。w：四種亮燈的權重，pm：燈號移動的機率，bh：平均黑洞數，kinds：特殊釘組合
-const rnd=n=>Math.floor(Math.random()*n),mb=()=>['magnet','bump'][rnd(2)],gift3=()=>['split','burst','gold'][rnd(3)];
+const rnd=n=>Math.floor(Math.random()*n),mb=()=>['magnet','bump'][rnd(2)];
+// 增益釘（分裂、爆炸、黃金）平均 e 個、種類不重複；其餘用磁吸、彈射補到 5 或 6 個
+const mix=e=>{const G=['split','burst','gold'],K=['magnet','bump'],T=5+rnd(2);for(let i=holes(e);i>0&&G.length;i--)K.unshift(G.splice(rnd(G.length),1)[0]);while(K.length<T)K.push(mb());return K};
 const STAGE=[
  {min:0,w:[1,1,1,1],pm:.3,bh:.4,kinds:()=>[...KS,...Array.from({length:rnd(3)},()=>KS[rnd(5)])]},
- {min:2000,w:[2,1,1,1],pm:.1,bh:.7,kinds:()=>['magnet','bump',mb(),mb(),...(Math.random()<.6?[gift3()]:[])]},
- {min:5000,w:[2,1,1,1],pm:.05,bh:1,kinds:()=>['magnet','bump',mb(),mb(),mb()]},
- {min:9000,w:[2,1,1,1],pm:.05,bh:1.3,kinds:()=>['magnet','bump',mb(),mb(),mb()]},
- {min:15000,w:[1,1,1,1],pm:.15,bh:1.3,kinds:()=>[['split','burst'][rnd(2)],'gold','magnet','bump',mb()]}],stageOf=s=>STAGE.findLastIndex(z=>s>=z.min);
+ {min:2000,w:[2,1,1,1],pm:.1,bh:.7,kinds:()=>mix(2)},
+ {min:5000,w:[2,1,1,1],pm:.05,bh:1,kinds:()=>mix(1.3)},
+ {min:9000,w:[2,1,1,1],pm:.05,bh:1.3,kinds:()=>mix(.8)},
+ {min:15000,w:[1,1,1,1],pm:.15,bh:1.3,kinds:()=>mix(.6)}],stageOf=s=>STAGE.findLastIndex(z=>s>=z.min);
 const holes=e=>Math.floor(e)+(Math.random()<e%1); // 平均 e 個
 const drawLamp=w=>{let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>=0&&i<3)i++;return LV[i][0]};
 let level=0;
