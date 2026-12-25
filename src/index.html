@@ -76,8 +76,15 @@ const SPR=.0045,SMALL=R/2,MAXB=14;
 // 一次發射的完整計算（可多顆）。回傳每顆的路徑（每 1 ms 一點）與事件，之後照時間播放
 // 黑洞：球心進入 BCAP 就被吸住，BTIME 秒內捲進去消失（sunk），不會再出來
 const BCAP=.0075,BVIS=.0088,BTIME=.5;
-// 飛靶：在第一排釘子上方來回移動。p 是目前走過的路程（公尺），之後的位置只由時間決定
-const TGR=.007,TGY=-.005,TGA=-.13,TGB=.1,TGS=.16,targetX=(p,t=0)=>{const L=TGB-TGA,d=(p+TGS*t)%(2*L);return TGA+(d<L?d:2*L-d)};
+const TGR=.0045,TGX=-.012,TGY=-.004,TGW=.118,TGH=.018; // 飛靶半徑、活動範圍的中心與半寬半高
+// 飛靶軌跡：k 是飛法，s 是隨機種子，t 是已飛秒數；位置只由這三者決定，發射時就能先算好
+const tgRnd=(s,i)=>{const v=Math.sin(s*91.7+i*127.1)*43758.5453;return v-Math.floor(v)};
+function targetAt(o,dt=0){const t=o.t+dt,s=o.s*6.283;let x,y;
+ if(o.k===0){x=Math.sin(t*1.7+s+.5*Math.sin(t*2.3));y=Math.sin(t*7.5+s)} // 波浪：忽快忽慢地起伏
+ else if(o.k===1){x=Math.sin(t*2.3+s);y=Math.sin(t*4.6+s*2)} // 橫躺的 8 字
+ else if(o.k===2){x=.82*Math.sin(t*1.1+s)+.18*Math.cos(t*8);y=Math.sin(t*8)} // 一路繞圈前進
+ else{const q=t/.62,i=Math.floor(q),f=Math.min(1,(q-i)/.5),e=f*f*(3-2*f),X=n=>(n%2?1:-1)*(.15+.85*tgRnd(o.s,n)),V=n=>2*tgRnd(o.s,n+.5)-1;x=X(i)+(X(i+1)-X(i))*e;y=V(i)+(V(i+1)-V(i))*e} // 急衝後停頓，再衝向另一邊
+ return[TGX+TGW*x,TGY+TGH*y]}
 // 彈射釘：彈珠離開檯面騰空 JTIME 秒，越過下方 3 排釘子，落在第 3 與第 4 排之間；騰空時不碰釘子、蟲洞和黑洞
 const JTIME=.5,JROWS=3;
 function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null){let tgOn=tg!==null;const HO=bh.map(h=>holeAt(g,h));
@@ -114,7 +121,7 @@ function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null){let tgOn=tg
   // 蟲洞：球心進入吸入半徑就穿越；剛吐出時要先離開洞口才會再被吸入
   if(b.from&&len(b.x-b.from.x,b.y-b.from.y)>WCAP+.003)b.from=null;
   if(!b.from)for(const w of W)if(w.left>0)for(let e=0;e<2;e++){const a=w.e[e];if(a.slot)continue;if(len(b.x-a.x,b.y-a.y)<WCAP){w.left--;const z=w.e[1-e];b.hold={worm:1,t,a,z,vx:b.vx,vy:b.vy};b.warp.push(t);ev.push({t,k:'worm',lucky:!!z.slot,i:w.i,left:w.left,x:a.x,y:a.y},{t:t+WTIME,k:'out',i:w.i,x:z.x,y:z.y});return}}
-  if(tgOn&&len(b.x-targetX(tg,t),b.y-TGY)<TGR+r){tgOn=false;ev.push({t,k:'target',x:targetX(tg,t),y:TGY})}
+  if(tgOn&&b.y<TGY+TGH+TGR+r){const[x,y]=targetAt(tg,t);if(len(b.x-x,b.y-y)<TGR+r){tgOn=false;ev.push({t,k:'target',x,y})}}
   for(const a of HO){const dx=b.x-a.x,dy=b.y-a.y,d=len(dx,dy);if(d<BCAP){b.hold={hole:1,t,x:a.x,y:a.y,d,a:Math.atan2(dy,dx),s:b.vx*dy-b.vy*dx>0?-1:1};b.sunk=t;ev.push({t,k:'hole',x:a.x,y:a.y});return}}
   if(b.bin<0&&b.y>g.y5&&b.x<g.xd){b.bin=0;while(b.bin<m&&b.x>bot[b.bin])b.bin++;b.lo=b.bin?bot[b.bin-1]+r:-g.W+r;b.hi=b.bin<m?bot[b.bin]-r:g.W-r}
   else if(b.bin>=0&&b.y<g.y5-g.d){b.bin=-1;b.fin=null}
@@ -236,7 +243,7 @@ function draw(){
  // 黑洞
  for(const h of bh){const a=holeAt(g,h);blackHole(cx,X(a.x),Y(a.y),Math.max(BVIS*k,10.5),calm.matches?0:now/1000)}
  // 飛靶
- if(tgP!==null&&st!=='over')target(cx,X(targetX(tgP,st==='fly'?ball.t:0)),Y(TGY),Math.max(TGR*k,8),calm.matches?0:now/1000);
+ if(tgP!==null&&st!=='over'){const[x,y]=targetAt(tgP,st==='fly'?ball.t:0);target(cx,X(x),Y(y),Math.max(TGR*k*1.15,6.2),calm.matches?0:now/1000)}
  // 特殊釘
  const time=calm.matches?0:now/1000;sp.forEach((s,i)=>{let e=null;if(ball)for(const v of ball.sev)if(v.t<=T&&v.r===s.r&&v.j===s.j)e=v;
   const age=e?T-e.t:9,kick=age<.35?1+.7*Math.sin(age/.35*Math.PI):1,used=e?.left===0;cx.globalAlpha=used?(age<.35?1:.28):1;
@@ -342,7 +349,7 @@ let looping=false,shown=0;
 function loop(){if(looping)return;looping=true;let l=performance.now();const f=t=>{
   if(power!==null){power=Math.min(VMAX,(performance.now()-held)/1000*RATE);gauge()}
   const dt=Math.min(.05,Math.max(0,t-l)/1000);if(!slot)shift(dt);
-  if(tgP!==null&&st==='ready'&&!calm.matches)tgP+=TGS*dt;
+  if(tgP!==null&&st==='ready'&&!calm.matches)tgP.t+=dt;
   if(slot)runSlot(performance.now());
   else if(st==='fly'){if(t>=stopT)ball.t+=dt;if(calm.matches)ball.t=ball.T;
    while(!slot&&ball.ei<ball.ev.length&&ball.ev[ball.ei].t<=ball.t)event(ball.ev[ball.ei++]);if(!slot&&ball.t>=ball.T)land()}
@@ -482,7 +489,7 @@ let level=0;
 function paint(l){const r=document.documentElement,m=document.querySelector('meta[name=theme-color]');r.dataset.lv=l+1;if(m)m.content=['#07494d','#143c7c','#4a2473','#613810','#1d1a26'][l]}
 function light(){const a=n,b=off,D=STAGE[stageOf(score)];do{n=drawLamp(D.w);off=Math.floor(Math.random()*n)}while(n===a&&off===b);
  // 燈號會不會移動（減少動態時一律固定）
- tgP=Math.random()<TGP?Math.random()*2*(TGB-TGA):null;tgNew=tgP!==null;
+ tgP=Math.random()<TGP?{k:rnd(4),s:Math.random(),t:Math.random()*9}:null;tgNew=tgP!==null;
  mv=!calm.matches&&Math.random()<D.pm?(Math.random()<.5?1:-1):0;mvT=0;
  // 特殊釘位置避開最上、最下兩排與兩側，彼此不相鄰（相鄰時空隙比彈珠窄）
  const K=D.kinds(),o=new Set;sp=[];/* 彈射釘下方要有 3 排釘子可飛越，只放前面幾排 */while(sp.length<K.length){const r=1+rnd(K[sp.length]==='bump'?5:7),j=1+rnd(13),i=r*20+j,near=sp.some(s=>len(g.rows[s.r][s.j]-g.rows[r][j],(s.r-r)*g.h)<.03);if(o.has(i)||near)continue;o.add(i);sp.push({r,j,k:K[sp.length]})}
@@ -504,7 +511,7 @@ function release(go){if(power===null)return;const v=Math.min(VMAX,(performance.n
  lastV=v;gauge();balls--;shots++;st='fly';arm(false);round={nail:0,pts:0,hit:0,add:0,base:score,b0:balls+1};const r=launch(q,g,v,sp,wh,undefined,undefined,bh,tgP);
  for(const b of r.balls){b.gt=b.gold?0:Infinity;if(b.t1===Infinity&&!b.lane&&b.bin>=0&&b.fin!==null)r.ev.push({t:b.fin,k:'land',b})}
  goldTimes(r);r.ev.sort((a,b)=>a.t-b.t);ball={balls:r.balls,ev:r.ev,sev:r.ev.filter(e=>KD[e.k]),ei:0,t:0,T:r.ev.some(e=>e.k==='land')?r.T-.5:r.T,won:new Set};tone(140,.16,.2,'square');note=null;say('發射！');hud();loop()}
-function land(){st='result';if(tgP!==null)tgP+=TGS*ball.t;resAt=performance.now();const seen=ball.balls.filter(b=>b.t1===Infinity&&!b.lane&&b.bin>=0).length,sunk=ball.balls.filter(b=>b.sunk).length;
+function land(){st='result';if(tgP!==null)tgP.t+=ball.t;resAt=performance.now();const seen=ball.balls.filter(b=>b.t1===Infinity&&!b.lane&&b.bin>=0).length,sunk=ball.balls.filter(b=>b.sunk).length;
  if(!seen&&!sunk){balls++;shots--;notice('TRY AGAIN','#48d8ff',1100);pops=[{s:'重射',c:'#1c5f9e',x:X(g.W)-40,t0:performance.now()}];say('沒有落入任何槽，彈珠還你，再射一次');tone(220,.2,.1);next=ready;timer=setTimeout(next,1200)}
  else{const{hit,nail}=round,pts=round.pts+nail,nb=!rec&&best()>0&&score>best();if(score>best()){rec=true;mem.best={...mem.best,[mode]:score};store()}if(hit){const a=round.add;hits++;if(hit>1){const T=Math.max(1,tierOf(pts));pops=[{s:'+'+num(pts),x:w*.47,y:(Y(g.top)+Y(g.y5))/2,t0:performance.now(),T}];impact(T,0,(g.top+g.y5)/2,true)}say(`${seen>1?`${seen} 顆中 ${hit} 顆，`:'命中！'}得 ${num(pts)} 分，彈珠加 ${a} 顆`);setTimeout(()=>{if(st==='result')nb?notice('NEW BEST!',AMB,750):notice('BALLS',GRN,750,'+'+a)},700)}
   else{notice('MISS',RED,1000);pops=[{s:'沒中',c:'#4a3a30',x:w*.46,t0:performance.now()}];say((!seen?'彈珠被黑洞吸走':seen>1?`${seen} 顆都沒中`:'沒有落在亮燈的槽')+(nail?`，撞釘得 ${nail} 分`:!seen?'，沒有得分':''));if(nb)setTimeout(()=>{if(st==='result')notice('NEW BEST!',AMB,750)},700);tone(196,.18,.12,'triangle');tone(147,.3,.12,'triangle',.15)}
@@ -620,7 +627,7 @@ const fb=$('fire');fb.onpointerdown=e=>{if(e.button)return;fb.setPointerCapture(
 // 頁面更新時保留進行中的一局；飛行中的那顆退還
 const hot=self.claude?.hot;
 function save(){hot?.snapshot(()=>({sp,wh,bh,tgP,score:st==='fly'?round.base:score,balls:st==='fly'?round.b0:balls,shots:shots-(st==='fly'?1:0),hits,n,off,mv,lastV,over:st==='over'}))}
-function boot(d){if(!TOP().length&&best()>0&&!(d&&d.shots>0&&!d.over&&d.score>=best())){TOP().push({n:'玩家',s:best()});store()}sndT();$('kinds').innerHTML=KS.map(k=>`<div><canvas width="64" height="64" id="ic-${k}" aria-hidden="true"></canvas><p><b>${KD[k][0]}</b> ${KD[k][1]}</p></div>`).join('')+'<div><canvas width="64" height="64" id="ic-worm" aria-hidden="true"></canvas><p><b>蟲洞</b> 同字母互通，金框直達亮燈槽</p></div><div><canvas width="64" height="64" id="ic-hole" aria-hidden="true"></canvas><p><b>黑洞</b> 碰到就被吸走，彈珠直接消失</p></div><div><canvas width="64" height="64" id="ic-tg" aria-hidden="true"></canvas><p><b>飛靶</b> 打中玩拉霸，三個相同送 8 顆</p></div>';hole($('ic-worm').getContext('2d'),32,32,27,0,0);blackHole($('ic-hole').getContext('2d'),32,32,23,0);target($('ic-tg').getContext('2d'),32,34,14,0);for(const k of KS)icon($('ic-'+k).getContext('2d'),30,30,24,k);start();if(d?.n&&d.shots>0){if(!d.over&&d.balls>0){({score,balls,shots,hits,n,off,lastV}=d);mv=calm.matches?0:d.mv||0;mvT=0;if(d.sp)sp=d.sp;if(d.wh)wh=d.wh;bh=d.bh||[];tgP=d.tgP??null;ready();gauge()}else hud()}
+function boot(d){if(!TOP().length&&best()>0&&!(d&&d.shots>0&&!d.over&&d.score>=best())){TOP().push({n:'玩家',s:best()});store()}sndT();$('kinds').innerHTML=KS.map(k=>`<div><canvas width="64" height="64" id="ic-${k}" aria-hidden="true"></canvas><p><b>${KD[k][0]}</b> ${KD[k][1]}</p></div>`).join('')+'<div><canvas width="64" height="64" id="ic-worm" aria-hidden="true"></canvas><p><b>蟲洞</b> 同字母互通，金框直達亮燈槽</p></div><div><canvas width="64" height="64" id="ic-hole" aria-hidden="true"></canvas><p><b>黑洞</b> 碰到就被吸走，彈珠直接消失</p></div><div><canvas width="64" height="64" id="ic-tg" aria-hidden="true"></canvas><p><b>飛靶</b> 打中玩拉霸，三個相同送 8 顆</p></div>';hole($('ic-worm').getContext('2d'),32,32,27,0,0);blackHole($('ic-hole').getContext('2d'),32,32,23,0);target($('ic-tg').getContext('2d'),32,34,14,0);for(const k of KS)icon($('ic-'+k).getContext('2d'),30,30,24,k);start();if(d?.n&&d.shots>0){if(!d.over&&d.balls>0){({score,balls,shots,hits,n,off,lastV}=d);mv=calm.matches?0:d.mv||0;mvT=0;if(d.sp)sp=d.sp;if(d.wh)wh=d.wh;bh=d.bh||[];tgP=d.tgP?.k>=0?d.tgP:null;ready();gauge()}else hud()}
  const ro=new ResizeObserver(()=>{if(cv.clientWidth!==w)size()});ro.observe(cv);size()}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
