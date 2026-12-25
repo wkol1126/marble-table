@@ -55,7 +55,7 @@ li.on{background:var(--r);border-color:var(--r);color:#fff;background:#b81d12;bo
 <div><div class="g"><i id="bar"></i><u id="mark" hidden></u></div><div class="row"><span id="pw"></span><span id="lastp"></span></div></div>
 <ol id="lad"></ol>
 <div id="kinds"></div>
-<p class="small" style="margin:0">按住空白鍵或黃色按鈕蓄力。撞到特殊釘加 10 分；全沒落進亮燈槽才失去彈珠。燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。分數越高，亮燈越少、黑洞越多。</p>
+<p class="small" style="margin:0">按住空白鍵或黃色按鈕蓄力。有一顆落在亮燈槽就算命中，全沒中才失去彈珠。燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。分數越高，亮燈越少、黑洞越多。</p>
 </aside></main>
 <div id="slot" hidden role="dialog" aria-modal="true" aria-label="吃角子老虎機"><canvas id="sc" aria-hidden="true"></canvas><div id="sb"><p id="sm" role="status"></p><button id="stop">停！</button></div></div>
 <script>
@@ -157,7 +157,6 @@ const $=i=>document.getElementById(i),RATE=4,q={arc:60,arcL:60,rows:10,cols:15,a
 // 四種亮燈方式：每 n 槽亮一盞，得 n 分。最後一種只亮一盞
 const PT=100,num=v=>Math.round(v).toLocaleString('en-US'); // 得分倍率：得分是亮燈間隔乘 PT
 // 亮燈間隔（決定得分，移動燈號雙倍）、名稱、命中後增加的彈珠（移動燈號雙倍）
-const NAIL=10; // 每次觸發特殊釘加的分數
 const LV=[[2,'單數或偶數槽',1],[4,'每隔 3 槽',2],[8,'每隔 7 槽',2],[16,'只有 1 槽',3]],gain=()=>LV.find(v=>v[0]===n)[2]*(mv?2:1);
 const KD={split:['分裂釘','分裂成 3 顆，各自得分和補球','#7a3fd1'],burst:['爆炸釘','碎成 6 顆，每顆半分、照樣補球','#e85d00'],magnet:['磁吸釘','吸住後往隨機方向射出','#1747c9'],bump:['彈射釘','跳起飛越 3 排釘子，可用 3 次','#0c8a4d'],gold:['黃金釘','彈珠變金色，得分 2 倍','#d99a00']},KS=Object.keys(KD);
 let sp=[],wh=[],bh=[],round=null;
@@ -264,7 +263,7 @@ function draw(){
  // 玻璃蓋板的斜向反光
  {const y0=Y(g.top),h=base-y0,a=X(-g.W),b=X(g.Wr);cx.save();cx.beginPath();cx.roundRect(a,y0,b-a,h,[g.B*k,g.A*k,0,0]);cx.clip();const gg=cx.createLinearGradient(a,y0,a+w*.4,base);gg.addColorStop(0,'#ffffff30');gg.addColorStop(1,'#ffffff00');cx.fillStyle=gg;for(const[p,q]of[[.1,.2],[.34,.045]]){cx.beginPath();cx.moveTo(a+w*(p+.2),y0);cx.lineTo(a+w*(p+q+.2),y0);cx.lineTo(a+w*(p+q-.16),base);cx.lineTo(a+w*(p-.16),base);cx.fill()}cx.restore()}
  const sh=shake>now&&!calm.matches?Math.min(1,(shake-now)/260)*shakeA:0;cv.style.transform=sh?`translate(${(Math.random()-.5)*2*sh}px,${(Math.random()-.5)*2*sh}px)`:'';
- pops=pops.filter(p=>!p.ttl||now-p.t0<p.ttl);for(const pop of pops){if(pop.T!==undefined){drawPop(pop,now);continue}const a=calm.matches?.6:Math.min(1,(now-pop.t0)/350),fs=Math.min(64,w*.11)*(pop.sc||1);cx.font=`900 ${fs}px "Noto Sans TC",sans-serif`;const x=Math.max(fs*1.6,Math.min(w-fs*1.6,pop.x)),y=Y(g.y5)-10-a*fs*.6;cx.lineJoin='round';cx.lineWidth=fs*.2;cx.strokeStyle='#fff';cx.strokeText(pop.s,x,y);cx.fillStyle=pop.c;cx.fillText(pop.s,x,y)}
+ for(const pop of pops){if(pop.T!==undefined){drawPop(pop,now);continue}const a=calm.matches?.6:Math.min(1,(now-pop.t0)/350),fs=Math.min(64,w*.11)*(pop.sc||1);cx.font=`900 ${fs}px "Noto Sans TC",sans-serif`;const x=Math.max(fs*1.6,Math.min(w-fs*1.6,pop.x)),y=Y(g.y5)-10-a*fs*.6;cx.lineJoin='round';cx.lineWidth=fs*.2;cx.strokeStyle='#fff';cx.strokeText(pop.s,x,y);cx.fillStyle=pop.c;cx.fillText(pop.s,x,y)}
 }
 // 得分數字：T 是分數等級 0～5（200、400、800、1,600、3,200、6,400 以上），越高越大，並加上光芒、衝擊波與閃光
 const tierOf=v=>Math.max(0,Math.min(5,Math.floor(Math.log2(v/PT/2))));
@@ -272,7 +271,7 @@ const PC=[['#ff5a4a','#d81d12','#fff'],['#ff8a3a','#e03a08','#fff'],['#ffd23f','
 function drawPop(p,now){const s=calm.matches?1:(now-p.t0)/1000,T=p.T,[c1,c2,co]=PC[T],top=Y(g.top),bot=Y(g.y5);let fs=Math.min(60,w*.105)*[.95,1.15,1.42,1.75,2.1,2.5][T]*(p.sc||1);
  cx.font=`900 ${fs}px "Noto Sans TC",sans-serif`;const tw=cx.measureText(p.s).width+fs*.3;if(tw>w*.9){fs*=w*.9/tw;cx.font=`900 ${fs}px "Noto Sans TC",sans-serif`}
  // 從大砸到定位再回彈；放大時往中央靠，數字才不會被檯面邊緣切掉
- const hw=Math.min(tw,w*.9)/2,z=Math.min(w*.48/hw,calm.matches?1:s<.11?1+(.5+T*.22)*(1-s/.11):1-(.1+T*.025)*Math.exp(-(s-.11)*9)*Math.cos((s-.11)*26)),hz=hw*Math.max(1,z),x=Math.max(hz+w*.015,Math.min(w*.985-hz,p.x)),y=Math.max(top+fs*.8,(p.y??bot-10)-Math.min(1,s/.3)*fs*(p.ttl?.8:p.y?0:.45));
+ const hw=Math.min(tw,w*.9)/2,z=Math.min(w*.48/hw,calm.matches?1:s<.11?1+(.5+T*.22)*(1-s/.11):1-(.1+T*.025)*Math.exp(-(s-.11)*9)*Math.cos((s-.11)*26)),hz=hw*Math.max(1,z),x=Math.max(hz+w*.015,Math.min(w*.985-hz,p.x)),y=Math.max(top+fs*.8,(p.y??bot-10)-Math.min(1,s/.3)*fs*(p.y?0:.45));
  if(!calm.matches){cx.save();cx.beginPath();cx.rect(0,TH,w,H-TH);cx.clip();
   if(T>1&&s<.9){const R0=fs*(1.5+T*.22)*Math.min(1,s/.12),n=8+T*2;cx.save();cx.translate(x,y-fs*.33);cx.rotate(s*.9);cx.globalAlpha=(.16+T*.06)*(1-s/.9);cx.fillStyle=c1;for(let i=0;i<n;i++){const a=i*6.283/n,d=1.9/n;cx.beginPath();cx.moveTo(0,0);cx.lineTo(R0*Math.cos(a-d),R0*Math.sin(a-d));cx.lineTo(R0*Math.cos(a+d),R0*Math.sin(a+d));cx.fill()}cx.restore()}
   for(let i=0;i<=T>>1;i++){const f=(s-i*.09)/.45;if(f>0&&f<1){cx.globalAlpha=(1-f)*.85;cx.strokeStyle=i%2?c1:'#fff';cx.lineWidth=fs*.14*(1-f)+1;cx.beginPath();cx.arc(x,y-fs*.33,fs*(.4+(1.3+T*.35)*(1-(1-f)**3)),0,7);cx.stroke()}}
@@ -374,7 +373,7 @@ async function pull(){const q=await call('runQuery',{structuredQuery:{from:[{col
 async function push(){let sent=false;for(const v of [...(mem.q||[])]){const id=uid(v.n),drop=()=>{mem.q=mem.q.filter(x=>x!==v)};
  if(mem.net.filter(x=>x.s>=v.s).length>2||mem.net.some(x=>x.id===id&&x.s>=v.s)){drop();continue}
  const send=()=>call('commit',{writes:[{update:{name:`${DOC}/scores/${id}`,fields:{n:{stringValue:v.n},s:{integerValue:String(v.s)}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]}]});let a=await send();
- // 舊版資料庫規則只收 100 的倍數：被拒時去掉零頭再送一次
+ // 資料庫規則只收 100 的倍數；曾有版本撞釘加 10 分，那時排隊的分數去掉零頭再送一次
  if(a.status===403&&v.s%100){v.s-=v.s%100;if(!v.s||mem.net.some(x=>x.id===id&&x.s>=v.s)){drop();continue}a=await send()}
  if(a.ok){sent=true;drop()}else if(a.status===429||a.status>=500)throw a.status;else if((v.k=(v.k||0)+1)>2)drop()}
  return sent}
@@ -450,7 +449,6 @@ function event(e){
  else if(KD[e.k])burst(e.x,e.y,KD[e.k][2],e.k==='burst'?34:16,e.k==='burst'?.42:.26,.5);
  else if(e.k==='worm'||e.k==='out')burst(e.x,e.y,WC[e.i],14,.2,.45);
  if(e.k==='hole')buzz([30,30,60]);else if(e.k==='burst'){shakeA=4;shake=performance.now()+260;buzz(60)}else if(KD[e.k]||e.k==='worm')buzz(20);
- if(KD[e.k]){score+=NAIL;round.nail+=NAIL;pops.push({s:'+'+NAIL,x:X(e.x),y:Y(e.y)-R*k*1.5,t0:performance.now(),T:0,sc:.62,ttl:750});hud()}
  if(e.k==='nail')tone(1500+Math.random()*900,.06,Math.min(.12,e.v*.12),'triangle');
  else if(e.k==='click')tone(2600,.04,Math.min(.08,e.v*.08));
  else if(e.k==='thud'){burst(e.x,e.y,'#ffe9b8',12,.2,.35);tone(130,.14,.24,'sine');tone(900,.05,.1,'triangle')}
@@ -508,13 +506,13 @@ function press(){if(st==='result'){if(performance.now()-resAt>250){clearTimeout(
 function goldTimes(r){for(const b of r.balls)if(b.gold)b.gt=b.gAt??b.t0}
 function release(go){if(power===null)return;const v=Math.min(VMAX,(performance.now()-held)/1000*RATE);power=null;$('fire').classList.remove('on');
  if(!go){gauge();draw();return}
- lastV=v;gauge();balls--;shots++;st='fly';arm(false);round={nail:0,pts:0,hit:0,add:0,base:score,b0:balls+1};const r=launch(q,g,v,sp,wh,undefined,undefined,bh,tgP);
+ lastV=v;gauge();balls--;shots++;st='fly';arm(false);round={pts:0,hit:0,add:0,base:score,b0:balls+1};const r=launch(q,g,v,sp,wh,undefined,undefined,bh,tgP);
  for(const b of r.balls){b.gt=b.gold?0:Infinity;if(b.t1===Infinity&&!b.lane&&b.bin>=0&&b.fin!==null)r.ev.push({t:b.fin,k:'land',b})}
  goldTimes(r);r.ev.sort((a,b)=>a.t-b.t);ball={balls:r.balls,ev:r.ev,sev:r.ev.filter(e=>KD[e.k]),ei:0,t:0,T:r.ev.some(e=>e.k==='land')?r.T-.5:r.T,won:new Set};tone(140,.16,.2,'square');note=null;say('發射！');hud();loop()}
 function land(){st='result';if(tgP!==null)tgP.t+=ball.t;resAt=performance.now();const seen=ball.balls.filter(b=>b.t1===Infinity&&!b.lane&&b.bin>=0).length,sunk=ball.balls.filter(b=>b.sunk).length;
  if(!seen&&!sunk){balls++;shots--;notice('TRY AGAIN','#48d8ff',1100);pops=[{s:'重射',c:'#1c5f9e',x:X(g.W)-40,t0:performance.now()}];say('沒有落入任何槽，彈珠還你，再射一次');tone(220,.2,.1);next=ready;timer=setTimeout(next,1200)}
- else{const{hit,nail}=round,pts=round.pts+nail,nb=!rec&&best()>0&&score>best();if(score>best()){rec=true;mem.best={...mem.best,[mode]:score};store()}if(hit){const a=round.add;hits++;if(hit>1){const T=Math.max(1,tierOf(pts));pops=[{s:'+'+num(pts),x:w*.47,y:(Y(g.top)+Y(g.y5))/2,t0:performance.now(),T}];impact(T,0,(g.top+g.y5)/2,true)}say(`${seen>1?`${seen} 顆中 ${hit} 顆，`:'命中！'}得 ${num(pts)} 分，彈珠加 ${a} 顆`);setTimeout(()=>{if(st==='result')nb?notice('NEW BEST!',AMB,750):notice('BALLS',GRN,750,'+'+a)},700)}
-  else{notice('MISS',RED,1000);pops=[{s:'沒中',c:'#4a3a30',x:w*.46,t0:performance.now()}];say((!seen?'彈珠被黑洞吸走':seen>1?`${seen} 顆都沒中`:'沒有落在亮燈的槽')+(nail?`，撞釘得 ${nail} 分`:!seen?'，沒有得分':''));if(nb)setTimeout(()=>{if(st==='result')notice('NEW BEST!',AMB,750)},700);tone(196,.18,.12,'triangle');tone(147,.3,.12,'triangle',.15)}
+ else{const{pts,hit}=round;if(hit){const a=round.add;hits++;if(hit>1){const T=Math.max(1,tierOf(pts));pops=[{s:'+'+num(pts),x:w*.47,y:(Y(g.top)+Y(g.y5))/2,t0:performance.now(),T}];impact(T,0,(g.top+g.y5)/2,true)}say(`${seen>1?`${seen} 顆中 ${hit} 顆，`:'命中！'}得 ${num(pts)} 分，彈珠加 ${a} 顆`);const nb=!rec&&best()>0&&score>best();if(score>best())rec=true;setTimeout(()=>{if(st==='result')nb?notice('NEW BEST!',AMB,750):notice('BALLS',GRN,750,'+'+a)},700);if(score>best()){mem.best={...mem.best,[mode]:score};store()}}
+  else{notice('MISS',RED,1000);pops=[{s:'沒中',c:'#4a3a30',x:w*.46,t0:performance.now()}];say(!seen?'彈珠被黑洞吸走，沒有得分':seen>1?`${seen} 顆都沒中`:'沒有落在亮燈的槽');tone(196,.18,.12,'triangle');tone(147,.3,.12,'triangle',.15)}
   next=()=>{if(balls>0){light();ready()}else end()};timer=setTimeout(next,hit?1500:1200)}
  hud()}
 // 結束音樂：每種獎品一首短曲。音高是相對 G4 的半音數，mel 每列一小節 [音高,拍數,...]，null 為休止；ch 是每小節和弦根音（m 為小調）
