@@ -40,7 +40,7 @@ li.on{background:var(--r);border-color:var(--r);color:#fff;background:#b81d12;bo
 <div id="over" hidden><canvas id="pz" aria-hidden="true"></canvas><div id="ot"><h2 id="oh"></h2><p id="og"></p><p id="op"></p><button id="again">再玩一局</button></div></div></div>
 <aside>
 <p class="vh">得分 <span id="score">0</span>，剩餘彈珠 <span id="balls">5</span></p>
-<div id="goal"><p id="best"></p><p id="gt"></p><div class="gb"><i id="gf"></i><b></b><b></b><b></b></div><ol id="gl"><li>小汽車<br>1,500</li><li>玩偶<br>3,500</li><li>機器人<br>6,000</li><li>煙火<br>10,000</li></ol></div>
+<div id="goal"><p id="best"></p><p id="gt"></p><div class="gb"><i id="gf"></i><b></b><b></b><b></b></div><ol id="gl"><li>小汽車<br>2,000</li><li>玩偶<br>5,000</li><li>機器人<br>9,000</li><li>煙火<br>15,000</li></ol></div>
 <p id="msg" role="status"></p>
 <div><button id="fire">按住蓄力，放開發射</button></div>
 <div><div class="g"><i id="bar"></i><u id="mark" hidden></u></div><div class="row"><span id="pw"></span><span id="lastp"></span></div></div>
@@ -327,10 +327,10 @@ const say=t=>$('msg').textContent=t;
 const rnd=n=>Math.floor(Math.random()*n),mb=()=>['magnet','bump'][rnd(2)],gift3=()=>['split','burst','gold'][rnd(3)];
 const STAGE=[
  {min:0,w:[1,1,1,1],pm:.3,kinds:()=>[...KS,...Array.from({length:rnd(3)},()=>KS[rnd(5)])]},
- {min:1500,w:[2,1,1,1],pm:.1,kinds:()=>['magnet','bump',mb(),mb(),...(Math.random()<.6?[gift3()]:[])]},
- {min:3500,w:[2,1,1,1],pm:.05,kinds:()=>['magnet','bump',mb(),mb(),mb()]},
- {min:6000,w:[2,1,1,1],pm:.05,kinds:()=>['magnet','bump',mb(),mb(),mb()]},
- {min:10000,w:[1,1,1,1],pm:.15,kinds:()=>[['split','burst'][rnd(2)],'gold','magnet','bump',mb()]}],stageOf=s=>STAGE.findLastIndex(z=>s>=z.min);
+ {min:2000,w:[2,1,1,1],pm:.1,kinds:()=>['magnet','bump',mb(),mb(),...(Math.random()<.6?[gift3()]:[])]},
+ {min:5000,w:[2,1,1,1],pm:.05,kinds:()=>['magnet','bump',mb(),mb(),mb()]},
+ {min:9000,w:[2,1,1,1],pm:.05,kinds:()=>['magnet','bump',mb(),mb(),mb()]},
+ {min:15000,w:[1,1,1,1],pm:.15,kinds:()=>[['split','burst'][rnd(2)],'gold','magnet','bump',mb()]}],stageOf=s=>STAGE.findLastIndex(z=>s>=z.min);
 const drawLamp=w=>{let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>=0&&i<3)i++;return LV[i][0]};
 let level=0;
 function light(){const a=n,b=off,D=STAGE[stageOf(score)];do{n=drawLamp(D.w);off=Math.floor(Math.random()*n)}while(n===a&&off===b);
@@ -389,7 +389,7 @@ function music(A,out,t0,id,lead){const S=SONG[id],hz=n=>392*2**(n/12);
   t+=S.bar*b});return t}
 function playMusic(){stopMusic();if(!sound||!ac)return;const cp=ac.createDynamicsCompressor();bus=ac.createGain();bus.gain.value=.9;bus.connect(cp).connect(ac.destination);music(ac,bus,ac.currentTime+.03,prize,calm.matches?0:OPEN)}
 // 結束獎品：[最低分, 名稱, LED 文字, 主色]
-const PZ=[[0,'糖果','CANDY','#ff5fa2'],[1500,'玩具小汽車','TOY CAR','#ff3b2e'],[3500,'絨毛玩偶','PLUSH TOY','#c98a4b'],[6000,'戰鬥機器人','BATTLE ROBOT','#5c9bff'],[10000,'絢爛煙火','FIREWORKS','#ffd23f']],prizeOf=s=>PZ.findLastIndex(z=>s>=z[0]);
+const PZ=[[0,'糖果','CANDY','#ff5fa2'],[2000,'玩具小汽車','TOY CAR','#ff3b2e'],[5000,'絨毛玩偶','PLUSH TOY','#c98a4b'],[9000,'戰鬥機器人','BATTLE ROBOT','#5c9bff'],[15000,'絢爛煙火','FIREWORKS','#ffd23f']],prizeOf=s=>PZ.findLastIndex(z=>s>=z[0]);
 const OPEN=1.7,CNT=1.1;let prize=0,opened=false,conf=[],fw=[],fwNext=0; // OPEN：禮物盒打開的秒數；CNT：分數累加秒數
 const pz=$('pz'),pc=pz.getContext('2d'),TAU=Math.PI*2,HUE=['#ff4d4d','#ffd23f','#4dff88','#4dc3ff','#d48bff','#ff8ac6','#fff2c0'];
 const P={
