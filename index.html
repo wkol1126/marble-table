@@ -37,9 +37,10 @@ button{font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 16p
 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 li{display:grid;line-height:1.35;padding:6px 10px;font-variant-numeric:tabular-nums;border-radius:10px;color:var(--soft);border:2px solid var(--line);font-size:15px}
 li.on{background:var(--r);border-color:var(--r);color:#fff;background:#b81d12;border-color:#ff8a80}li b{font-weight:900}
-#kinds{display:grid;gap:1px}#kinds div{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:center}#kinds canvas{width:26px;height:26px;border-radius:0;box-shadow:none}#kinds p{margin:0;font-size:14px;line-height:1.35;color:var(--soft)}#kinds b{color:var(--ink)}
+#kinds{display:grid;gap:0}#kinds div{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:center}#kinds canvas{width:23px;height:23px;border-radius:0;box-shadow:none}#kinds p{margin:0;font-size:14px;line-height:1.35;color:var(--soft)}#kinds b{color:var(--ink)}
 .btn{display:flex;gap:8px}
 #over{position:absolute;inset:0;top:var(--led,0);display:grid;grid-template-columns:minmax(0,1fr);place-items:end center;overflow:hidden;background:#042a30ed;border-radius:0 0 18px 18px;text-align:center;padding:16px}
+#slot{position:fixed;inset:0;z-index:20;background:#020a10c4;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}#slot[hidden]{display:none}#sc{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}#sb{position:absolute;top:calc(var(--sy,60%) + 14px);left:0;right:0;display:grid;justify-items:center;gap:10px}#slot.win #sm{font-size:32px;color:#ffe36b}#sm{margin:0;line-height:1.3;font-size:22px;font-weight:900;color:#fff;text-shadow:0 2px 6px #000}#stop{min-width:200px;min-height:60px;font-size:24px;font-weight:900;background:var(--y);border-color:var(--y);color:#3a2500;box-shadow:0 6px 0 #b98a00}
 #over[hidden]{display:none}#over h2{font-size:clamp(28px,5vw,48px);line-height:1.1;font-weight:900;margin:0}#over p{margin:2px 0 12px;font-size:16px}#over #og{margin:4px 0 0;font-size:clamp(18px,3vw,26px);font-weight:900;color:var(--y);min-height:1.5em}#ot{position:relative;max-width:100%;text-shadow:0 2px 6px #001a1e}#again{text-shadow:none}#pz{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}#again{min-height:52px;padding:0 28px;font-size:18px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-top:10px;gap:10px}aside{gap:12px}.box{max-width:none;margin-bottom:8px}
 #goal{order:1}#over #ob{gap:6px;width:100%;padding:0 10px}#over #again{padding:0 16px}#lad,#kinds,.small{order:2}#over{padding:8px 8px 10px}#over h2{font-size:25px}#over #og{font-size:18px;margin:0;line-height:1.35;min-height:1.35em}#over p{font-size:13px;margin:0 0 6px}#again{min-height:44px;font-size:16px}#msg{font-size:clamp(15px,4.6vw,18px)}#fire{min-height:60px}aside{gap:10px}}
@@ -61,6 +62,7 @@ html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}body{-webkit-user-
 <div id="kinds"></div>
 <p class="small" style="margin:0">按住空白鍵或黃色按鈕蓄力。有一顆落在亮燈槽就算命中，全沒中才失去彈珠。燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。分數越高，亮燈越少、黑洞越多。</p>
 </aside></main>
+<div id="slot" hidden role="dialog" aria-modal="true" aria-label="吃角子老虎機"><canvas id="sc" aria-hidden="true"></canvas><div id="sb"><p id="sm" role="status"></p><button id="stop">停！</button></div></div>
 <script>
 self.BOARD={"projectId": "marble-table-cb90b"};
 {let f=null,data=null;const K='marble-table-run';try{data=JSON.parse(localStorage.getItem(K)||'null')}catch{}
@@ -86,7 +88,9 @@ const SPR=.0045,SMALL=R/2,MAXB=14;
 // 一次發射的完整計算（可多顆）。回傳每顆的路徑（每 1 ms 一點）與事件，之後照時間播放
 // 黑洞：球心進入 BCAP 就被吸住，BTIME 秒內捲進去消失（sunk），不會再出來
 const BCAP=.0075,BVIS=.0088,BTIME=.5;
-function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[]){const HO=bh.map(h=>holeAt(g,h));
+// 飛靶：在第一排釘子上方來回移動。p 是目前走過的路程（公尺），之後的位置只由時間決定
+const TGR=.007,TGY=-.005,TGA=-.13,TGB=.1,TGS=.16,targetX=(p,t=0)=>{const L=TGB-TGA,d=(p+TGS*t)%(2*L);return TGA+(d<L?d:2*L-d)};
+function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null){let tgOn=tg!==null;const HO=bh.map(h=>holeAt(g,h));
  const W=wh.map((w,i)=>({i,e:w.map(h=>holeAt(g,h)),left:WMAX}));
  const th=q.angle*Math.PI/180,gA=G*Math.sin(th),fA=q.mu*G*Math.cos(th),yTop=g.y0-R-SPR,tip=g.y0+HT,jit=q.jit*Math.PI/180,m=g.m,bot=g.rows[g.n-1];
  const S=new Map(sp.map(s=>[s.r*m+s.j,{...s,left:s.k==='bump'?3:1}])),balls=[],ev=[];let t=0;
@@ -120,6 +124,7 @@ function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[]){const HO=bh.map(h=>
   // 蟲洞：球心進入吸入半徑就穿越；剛吐出時要先離開洞口才會再被吸入
   if(b.from&&len(b.x-b.from.x,b.y-b.from.y)>WCAP+.003)b.from=null;
   if(!b.from)for(const w of W)if(w.left>0)for(let e=0;e<2;e++){const a=w.e[e];if(a.slot)continue;if(len(b.x-a.x,b.y-a.y)<WCAP){w.left--;const z=w.e[1-e];b.hold={worm:1,t,a,z,vx:b.vx,vy:b.vy};b.warp.push(t);ev.push({t,k:'worm',lucky:!!z.slot,i:w.i,left:w.left,x:a.x,y:a.y},{t:t+WTIME,k:'out',i:w.i,x:z.x,y:z.y});return}}
+  if(tgOn&&len(b.x-targetX(tg,t),b.y-TGY)<TGR+r){tgOn=false;ev.push({t,k:'target',x:targetX(tg,t),y:TGY})}
   for(const a of HO){const dx=b.x-a.x,dy=b.y-a.y,d=len(dx,dy);if(d<BCAP){b.hold={hole:1,t,x:a.x,y:a.y,d,a:Math.atan2(dy,dx),s:b.vx*dy-b.vy*dx>0?-1:1};b.sunk=t;ev.push({t,k:'hole',x:a.x,y:a.y});return}}
   if(b.bin<0&&b.y>g.y5&&b.x<g.xd){b.bin=0;while(b.bin<m&&b.x>bot[b.bin])b.bin++;b.lo=b.bin?bot[b.bin-1]+r:-g.W+r;b.hi=b.bin<m?bot[b.bin]-r:g.W-r}
   else if(b.bin>=0&&b.y<g.y5-g.d){b.bin=-1;b.fin=null}
@@ -237,6 +242,8 @@ function draw(){
  const T=ball?ball.t:0;wh.forEach((w,i)=>{const shut=ball&&ball.ev.some(e=>e.k==='worm'&&e.i===i&&e.left===0&&e.t+WTIME<=T);cx.globalAlpha=shut?.25:1;for(const h of w){const a=holeAt(g,h);const r=Math.max(WVIS*k,9),x=X(a.x),y=Y(a.y);hole(cx,x,y,r,i,calm.matches?0:now/350);if(w[1].slot>=0){const p=calm.matches?0:Math.sin(now/220);cx.strokeStyle='#6b4300';cx.lineWidth=r*.46;cx.beginPath();cx.arc(x,y,r*1.16,0,7);cx.stroke();cx.strokeStyle='#ffd23f';cx.lineWidth=r*(.28+.06*p);cx.beginPath();cx.arc(x,y,r*1.16,0,7);cx.stroke()}}cx.globalAlpha=1});
  // 黑洞
  for(const h of bh){const a=holeAt(g,h);blackHole(cx,X(a.x),Y(a.y),Math.max(BVIS*k,10.5),calm.matches?0:now/1000)}
+ // 飛靶
+ if(tgP!==null&&st!=='over')target(cx,X(targetX(tgP,st==='fly'?ball.t:0)),Y(TGY),Math.max(TGR*k,8),calm.matches?0:now/1000);
  // 特殊釘
  const time=calm.matches?0:now/1000;sp.forEach((s,i)=>{let e=null;if(ball)for(const v of ball.sev)if(v.t<=T&&v.r===s.r&&v.j===s.j)e=v;
   const age=e?T-e.t:9,kick=age<.35?1+.7*Math.sin(age/.35*Math.PI):1,used=e?.left===0;cx.globalAlpha=used?(age<.35?1:.28):1;
@@ -337,9 +344,11 @@ function ledDraw(now){lx.clearRect(0,0,LC,LR);const still=calm.matches;
 let looping=false,shown=0;
 function loop(){if(looping)return;looping=true;let l=performance.now();const f=t=>{
   if(power!==null){power=Math.min(VMAX,(performance.now()-held)/1000*RATE);gauge()}
-  const dt=Math.min(.05,Math.max(0,t-l)/1000);shift(dt);
-  if(st==='fly'){if(t>=stopT)ball.t+=dt;if(calm.matches)ball.t=ball.T;
-   while(ball.ei<ball.ev.length&&ball.ev[ball.ei].t<=ball.t)event(ball.ev[ball.ei++]);if(ball.t>=ball.T)land()}
+  const dt=Math.min(.05,Math.max(0,t-l)/1000);if(!slot)shift(dt);
+  if(tgP!==null&&st==='ready'&&!calm.matches)tgP+=TGS*dt;
+  if(slot)runSlot(performance.now());
+  else if(st==='fly'){if(t>=stopT)ball.t+=dt;if(calm.matches)ball.t=ball.T;
+   while(!slot&&ball.ei<ball.ev.length&&ball.ev[ball.ei].t<=ball.t)event(ball.ev[ball.ei++]);if(!slot&&ball.t>=ball.T)land()}
   l=t;shownScore=calm.matches||shownScore>score?score:Math.min(score,shownScore+Math.max(9,(score-shownScore)*.09));
   const busy=power!==null||st==='fly'||pops.length>0||fx.length>0||shake>t,idle=!calm.matches;if(busy||t-shown>30){draw();shown=t}if(st==='over')drawPrize(t);if(busy||idle)requestAnimationFrame(f);else{looping=false;draw();if(st==='over')drawPrize(t)}};requestAnimationFrame(f)}
 function gauge(){const v=power??0;$('bar').style.width=v/VMAX*100+'%';$('pw').textContent=power===null?'力道':`力道 ${Math.round(v/VMAX*100)}%`;$('mark').hidden=lastV===null;if(lastV!==null){$('mark').style.left=`calc(${lastV/VMAX*100}% - 1px)`;$('lastp').textContent=`白線：上一發 ${Math.round(lastV/VMAX*100)}%`}else $('lastp').textContent='斜線區會掉回通道'}
@@ -382,6 +391,51 @@ $('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('
 function ladder(){$('lad').innerHTML=LV.map(([m,t,a])=>`<li class="${m===n?'on':''}"${m===n?' aria-current="true"':''}><b>${m===2&&n===2?(off?'偶數槽':'單數槽'):t}</b><span>${num(PT*m*(mv?2:1))} 分・彈珠 +${a*(mv?2:1)}</span></li>`).join('')}
 function hud(){$('score').textContent=score;$('balls').textContent=balls;$('best').textContent=`最高紀錄 ${num(Math.max(best(),score))} 分`; ladder();goal();
  $('fire').disabled=st!=='ready'&&st!=='result'&&power===null;$('fire').textContent=st==='result'?'按一下，繼續':'按住蓄力，放開發射';save()}
+// 吃角子老虎機：打中飛靶後彈出，彈珠先停在半空；按一下依序停下三個轉輪，三個相同送 JACK 顆彈珠
+const TGP=.2,WINP=1/6,JACK=8,SN=6;let tgP=null,slot=null;
+function openSlot(){slot={t0:performance.now(),stop:0,coins:[]};$('slot').classList.remove('win');$('slot').hidden=false;$('stop').textContent='停！';$('sm').textContent='按一下，停下轉輪';$('stop').focus({preventScroll:true});for(let i=0;i<4;i++)tone(440*2**(i/4),.1,.1,'square',i*.07)}
+function stopSlot(){const s=slot,now=performance.now();if(!s)return;if(s.done){if(now-s.done>600)closeSlot();return}if(s.stop||now-s.t0<450)return;wake();
+ let r;const a=rnd(SN);if(Math.random()<WINP)r=[a,a,a];else do r=[rnd(SN),rnd(SN),rnd(SN)];while(r[0]===r[1]&&r[1]===r[2]);
+ s.res=r;s.reach=r[0]===r[1];s.stop=now;s.end=[0,1,2].map(i=>now+(calm.matches?1:550+i*420+(i===2&&s.reach?1100:0)));s.from=[0,1,2].map(i=>reelAt(i,now));s.to=s.from.map((f,i)=>{let k=Math.ceil(f)+[6,10,i===2&&s.reach?22:15][i];while(k%SN!==r[i])k++;return k});s.hit=0;$('stop').textContent='…';$('sm').textContent='轉輪停下中';tone(330,.08,.14,'square')}
+function closeSlot(){slot=null;$('slot').hidden=true;$('stop').blur();stopT=performance.now()+250;loop()}
+const reelAt=(i,now)=>{const s=slot;if(!s.stop||!s.to)return calm.matches?i*2:(now-s.t0)/1000*(15+i*2.5)+i*2;const f=Math.min(1,Math.max(0,(now-s.stop)/(s.end[i]-s.stop)));return s.from[i]+(s.to[i]-s.from[i])*(1-(1-f)**3)};
+function runSlot(now){const s=slot;if(s.stop&&!s.done){while(s.hit<3&&now>=s.end[s.hit]){tone(180,.1,.2,'square');tone(620+s.hit*160,.12,.12,'triangle');buzz(25);s.hit++;if(s.hit===2&&s.reach&&!calm.matches){$('sm').textContent='前兩個相同…！';for(let i=0;i<10;i++)tone(500+i*55,.09,.08,'square',i*.14)}}
+  if(s.hit===3){s.done=now;s.win=s.res[0]===s.res[1]&&s.res[1]===s.res[2];$('stop').textContent='繼續';if(s.win){$('slot').classList.add('win');balls+=JACK;round.b0+=JACK;$('sm').textContent=`大獎！獲得 ${JACK} 顆彈珠`;hud();jackpot()}else{$('sm').textContent='沒有中獎，下次再來';tone(294,.16,.12,'triangle');tone(220,.3,.12,'triangle',.15)}}}
+ else if(!s.stop&&!calm.matches&&now-(s.tk||0)>85){s.tk=now;tone(900+Math.random()*300,.03,.035,'square')}
+ drawSlot(now);if(s.done&&now-s.done>(s.win?3600:1300))closeSlot()}
+function jackpot(){buzz([80,40,80,40,80,40,200]);const M=[0,4,7,12,7,12,16,19,16,19,24];M.forEach((n,i)=>{tone(523*2**(n/12),.2,.13,'square',i*.09);tone(262*2**(n/12),.2,.1,'triangle',i*.09)});for(const n of[0,4,7,12])tone(523*2**(n/12),1.1,.09,'triangle',1.05);for(let i=0;i<22;i++)tone(1568+(i%3)*420,.08,.05,'square',1.1+i*.085);for(let i=0;i<3;i++)tone(65,.3,.25,'sine',i*.36)}
+// 圖案：7、櫻桃、鈴鐺、星星、鑽石、彈珠
+function sym(c,i,x,y,r){c.save();c.translate(x,y);c.lineJoin='round';const g=(a,b)=>{const q=c.createLinearGradient(0,-r,0,r);q.addColorStop(0,a);q.addColorStop(1,b);return q};const o=()=>{c.lineWidth=r*.11;c.strokeStyle='#3a1206';c.stroke()};
+ if(i===0){c.beginPath();for(const[a,b]of[[-.72,-.85],[.75,-.85],[.75,-.5],[.12,.9],[-.42,.9],[.1,-.38],[-.42,-.38],[-.42,-.18],[-.72,-.18]])c.lineTo(a*r,b*r);c.closePath();c.fillStyle=g('#ff6a4a','#c40f0f');c.fill();o()}
+ else if(i===1){c.strokeStyle='#2c7a1e';c.lineWidth=r*.12;c.beginPath();c.moveTo(-r*.42,r*.3);c.quadraticCurveTo(-r*.2,-r*.5,r*.3,-r*.85);c.quadraticCurveTo(r*.45,-r*.3,r*.45,r*.4);c.stroke();c.fillStyle='#46b32e';c.beginPath();c.ellipse(r*.02,-r*.72,r*.36,r*.17,-.5,0,7);c.fill();for(const[a,b]of[[-.42,.42],[.45,.5]]){c.beginPath();c.arc(a*r,b*r,r*.42,0,7);c.fillStyle='#d8142a';c.fill();o();c.fillStyle='#ffffffb0';c.beginPath();c.arc((a-.14)*r,(b-.16)*r,r*.1,0,7);c.fill()}}
+ else if(i===2){c.beginPath();c.moveTo(-r*.82,r*.5);c.quadraticCurveTo(-r*.55,r*.3,-r*.52,-r*.15);c.bezierCurveTo(-r*.48,-r*1.05,r*.48,-r*1.05,r*.52,-r*.15);c.quadraticCurveTo(r*.55,r*.3,r*.82,r*.5);c.closePath();c.fillStyle=g('#ffe98a','#e08a00');c.fill();o();c.beginPath();c.arc(0,r*.66,r*.2,0,7);c.fillStyle='#b86500';c.fill();o()}
+ else if(i===3){c.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,q=k%2?r*.42:r*.95;c.lineTo(q*Math.cos(a),q*Math.sin(a))}c.closePath();c.fillStyle=g('#fff3a0','#ffb400');c.fill();o()}
+ else if(i===4){c.beginPath();for(const[a,b]of[[-.5,-.65],[.5,-.65],[.9,-.15],[0,.85],[-.9,-.15]])c.lineTo(a*r,b*r);c.closePath();c.fillStyle=g('#c8fbff','#1c8fe0');c.fill();o();c.lineWidth=r*.06;c.beginPath();c.moveTo(-r*.9,-r*.15);c.lineTo(r*.9,-r*.15);c.moveTo(-r*.3,-r*.15);c.lineTo(0,r*.85);c.lineTo(r*.3,-r*.15);c.lineTo(0,-r*.65);c.lineTo(-r*.3,-r*.15);c.stroke()}
+ else{const q=c.createRadialGradient(-r*.3,-r*.35,r*.05,0,0,r*.85);q.addColorStop(0,'#e6fcff');q.addColorStop(.45,'#3fd0a8');q.addColorStop(1,'#0b5a58');c.beginPath();c.arc(0,0,r*.82,0,7);c.fillStyle=q;c.fill();o();c.fillStyle='#ffe36b';c.beginPath();c.ellipse(r*.1,r*.1,r*.42,r*.17,-.6,0,7);c.fill()}
+ c.restore()}
+const sc=$('sc').getContext('2d');
+function drawSlot(now){const s=slot,W=innerWidth,V=innerHeight,q=Math.min(devicePixelRatio||1,2),c=sc,el=$('sc');if(el.width!==Math.round(W*q)||el.height!==Math.round(V*q)){el.width=Math.round(W*q);el.height=Math.round(V*q)}
+ const M=Math.min(W*.92,460,(V-140)/.56),h=M*.56,cy0=Math.min(V*.45,V-130-h/2),x0=W/2-M/2,y0=cy0-h/2,still=calm.matches,win=s.win,wt=win?(now-s.done)/1000:0;$('slot').style.setProperty('--sy',y0+h+'px');
+ c.setTransform(q,0,0,q,0,0);c.clearRect(0,0,W,V);
+ if(win){c.save();c.translate(W/2,cy0);c.rotate(still?0:wt*.5);const R0=Math.hypot(W,V)*.6;for(let i=0;i<18;i++){const a=i*6.283/18;c.fillStyle=i%2?'#ffd23f50':'#ff5a3a48';c.beginPath();c.moveTo(0,0);c.lineTo(R0*Math.cos(a-.17),R0*Math.sin(a-.17));c.lineTo(R0*Math.cos(a+.17),R0*Math.sin(a+.17));c.fill()}c.restore()}
+ const e=still?1:Math.min(1,(now-s.t0)/320),z=still?1:e<1?.4+.6*(1+2.7*(e-1)**3+1.7*(e-1)**2):win?1+.025*Math.sin(wt*14):1;c.save();c.translate(W/2,cy0);c.scale(z,z);c.translate(-W/2,-cy0);
+ // 機身
+ c.fillStyle='#00000070';c.beginPath();c.roundRect(x0+4,y0+10,M,h,M*.06);c.fill();const b=c.createLinearGradient(0,y0,0,y0+h);b.addColorStop(0,'#ee4a3a');b.addColorStop(.5,'#b81f17');b.addColorStop(1,'#6e0f0c');c.fillStyle=b;c.beginPath();c.roundRect(x0,y0,M,h,M*.06);c.fill();c.lineWidth=M*.016;c.strokeStyle='#7a4d00';c.stroke();c.lineWidth=M*.009;c.strokeStyle='#ffd23f';c.stroke();
+ // 招牌與燈泡
+ c.fillStyle='#2a0503';c.beginPath();c.roundRect(x0+M*.14,y0+h*.055,M*.72,h*.17,M*.02);c.fill();c.textAlign='center';c.textBaseline='middle';c.font=`900 ${M*.07}px "Noto Sans TC",sans-serif`;c.fillStyle=win&&!still&&Math.floor(wt*4)%2?'#fff':'#ffd23f';c.fillText(win?'JACKPOT!':'LUCKY SLOT',W/2,y0+h*.145);
+ const N=11;for(let i=0;i<N;i++)for(const yy of[y0+h*.27,y0+h*.945]){const on=still||(Math.floor(now/(win?110:260))+i)%2===0;c.fillStyle=on?'#fff0a0':'#8a4a10';c.beginPath();c.arc(x0+M*(.07+.86*i/(N-1)),yy,M*.0115,0,7);c.fill()}
+ // 轉輪
+ const rw=M*.265,rh=h*.56,ry=y0+h*.325;for(let i=0;i<3;i++){const rx=x0+M*.07+i*(rw+M*.0325),p=reelAt(i,now),k0=Math.floor(p),fr=p-k0,mv=!still&&(!s.stop||now<s.end[i]);c.save();c.beginPath();c.roundRect(rx,ry,rw,rh,M*.02);c.fillStyle='#fff8e4';c.fill();c.clip();
+  const pitch=rh*.86,r=Math.min(rw,rh)*.34;for(let j=-1;j<=1;j++){const id=((k0-j)%SN+SN)%SN,cy=ry+rh/2+(j+fr)*pitch;if(mv&&!s.stop){c.globalAlpha=.28;sym(c,id,rx+rw/2,cy-pitch*.12,r);sym(c,id,rx+rw/2,cy+pitch*.12,r);c.globalAlpha=.55}sym(c,id,rx+rw/2,cy,r);c.globalAlpha=1}
+  const sh=c.createLinearGradient(0,ry,0,ry+rh);sh.addColorStop(0,'#3a1400b0');sh.addColorStop(.25,'#3a140000');sh.addColorStop(.75,'#3a140000');sh.addColorStop(1,'#3a1400b0');c.fillStyle=sh;c.fillRect(rx,ry,rw,rh);if(win){c.fillStyle=`rgba(255,210,63,${still?.2:.18+.18*Math.sin(wt*16)})`;c.fillRect(rx,ry,rw,rh)}c.restore();c.lineWidth=M*.012;c.strokeStyle=win||(s.reach&&s.hit>1&&i<2)?'#ffd23f':'#4f0b08';c.beginPath();c.roundRect(rx,ry,rw,rh,M*.02);c.stroke()}
+ c.restore();
+ // 中獎：金幣雨
+ if(win&&!still){while(s.coins.length<90)s.coins.push([Math.random()*W,-Math.random()*V*1.3-20,.6+Math.random()*.7,Math.random()*6,5+Math.random()*8]);for(const[x,y,v,a,r]of s.coins){const yy=y+wt*V*v+wt*wt*V*.12;if(yy<-20||yy>V+20)continue;const f=Math.abs(Math.cos(a+wt*7));c.fillStyle='#a86a00';c.beginPath();c.ellipse(x,yy+1.5,r*f+1,r,0,0,7);c.fill();c.fillStyle='#ffd23f';c.beginPath();c.ellipse(x,yy,r*f+.5,r*.94,0,0,7);c.fill();c.fillStyle='#fff3b0';c.beginPath();c.ellipse(x-r*.2*f,yy-r*.2,r*.3*f,r*.35,0,0,7);c.fill()}}
+ if(win&&!still&&wt<.25){c.fillStyle=`rgba(255,250,220,${.4*(1-wt/.25)})`;c.fillRect(0,0,W,V)}}
+$('slot').onpointerdown=e=>{if(e.button)return;e.preventDefault();stopSlot()};$('stop').onclick=e=>{if(e.detail===0)stopSlot()};
+// 飛靶：紅白靶心加一對拍動的翅膀
+function target(c,x,y,r,a){c.save();c.translate(x,y);for(const s of[-1,1]){c.save();c.scale(s,1);c.rotate(-.25+Math.sin(a*13)*.45);c.fillStyle='#fff';c.strokeStyle='#5a3a20';c.lineWidth=r*.12;c.beginPath();c.moveTo(r*.7,0);c.quadraticCurveTo(r*1.5,-r*1.3,r*2.3,-r*.7);c.quadraticCurveTo(r*1.9,r*.1,r*.7,r*.35);c.closePath();c.fill();c.stroke();c.restore()}
+ c.fillStyle='#3a140060';c.beginPath();c.arc(r*.25,r*.4,r*1.05,0,7);c.fill();[['#7e1510',1.12],['#e0251a',1],['#fff',.74],['#e0251a',.48],['#ffd23f',.22]].forEach(([k,f])=>{c.fillStyle=k;c.beginPath();c.arc(0,0,r*f,0,7);c.fill()});c.fillStyle='#ffffff70';c.beginPath();c.ellipse(-r*.35,-r*.5,r*.35,r*.18,-.6,0,7);c.fill();c.restore()}
 // 播放中的事件：撞釘聲、特殊釘、落槽計分
 function event(e){
  if(e.k==='nail'){if(e.v>.35)burst(e.x,e.y,'#fff6d8',Math.min(6,2+Math.round(e.v*3)),.2+e.v*.12,.24)}
@@ -392,6 +446,7 @@ function event(e){
  else if(e.k==='click')tone(2600,.04,Math.min(.08,e.v*.08));
  else if(e.k==='fling')tone(300,.2,.16,'sawtooth');
  else if(e.k==='land')drop(e.b);
+ else if(e.k==='target'){tgP=null;notice('TARGET HIT!',AMB,1200);say('打中飛靶！');burst(e.x,e.y,'#ffffff',26,.4,.7,.1);burst(e.x,e.y,'#e0251a',26,.34,.7,.1);tone(1200,.1,.18,'square');tone(110,.25,.25,'sine');buzz(60);openSlot()}
  else if(e.k==='hole'){notice('BLACK HOLE',RED,900);say('黑洞！彈珠被吸走，消失了');burst(e.x,e.y,'#ffb02e',12,.16,.4);for(let i=0;i<9;i++)tone(520*.78**i,.12,.13,'sawtooth',i*.05)}
  else if(e.k==='worm'){if(e.lucky){notice('LUCKY WARP!',AMB,1000);say('幸運蟲洞！直達亮燈槽');[784,988,1175,1568].forEach((f,i)=>tone(f,.16,.11,'triangle',.1+i*.07))}else{notice('WORMHOLE!','#48d8ff',700);say(`蟲洞 ${'AB'[e.i]}！從另一端吐出`)}for(let i=0;i<5;i++)tone(900-i*140,.09,.09,'sine',i*.035)}
  else if(e.k==='out'){for(let i=0;i<4;i++)tone(380+i*170,.09,.09,'sine',i*.03)}
@@ -411,11 +466,11 @@ const rnd=n=>Math.floor(Math.random()*n),mb=()=>['magnet','bump'][rnd(2)];
 // 增益釘（分裂、爆炸、黃金）平均 e 個、種類不重複；其餘用磁吸、彈射補到 5 或 6 個
 const mix=e=>{const G=['split','burst','gold'],K=['magnet','bump'],T=5+rnd(2);for(let i=holes(e);i>0&&G.length;i--)K.unshift(G.splice(rnd(G.length),1)[0]);while(K.length<T)K.push(mb());return K};
 const STAGE=[
- {min:0,w:[8,2,0,0],pm:0,bh:.4,kinds:()=>mix(2)},
- {min:2000,w:[4,5,1,0],pm:.05,bh:.8,kinds:()=>mix(1.3)},
- {min:5000,w:[2,4,3,1],pm:.1,bh:1.2,kinds:()=>mix(.8)},
- {min:9000,w:[0,3,4,3],pm:.1,bh:1.7,kinds:()=>mix(.5)},
- {min:15000,w:[0,0,4,6],pm:.1,bh:2,kinds:()=>mix(.3)}],stageOf=s=>STAGE.findLastIndex(z=>s>=z.min);
+ {min:0,w:[8,2,0,0],pm:0,bh:.4,kinds:()=>mix(1.6)},
+ {min:2000,w:[4,5,1,0],pm:.05,bh:.8,kinds:()=>mix(.9)},
+ {min:5000,w:[2,4,3,1],pm:.1,bh:1.2,kinds:()=>mix(.5)},
+ {min:9000,w:[0,3,4,3],pm:.1,bh:1.7,kinds:()=>mix(.3)},
+ {min:15000,w:[0,0,4,6],pm:.1,bh:2,kinds:()=>mix(.2)}],stageOf=s=>STAGE.findLastIndex(z=>s>=z.min);
 const LUCKY=.4,lucky=()=>wh.some(w=>w[1].slot>=0);
 const holes=e=>Math.floor(e)+(Math.random()<e%1); // 平均 e 個
 const drawLamp=w=>{let x=Math.random()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>=0&&i<3)i++;return LV[i][0]};
@@ -424,6 +479,7 @@ let level=0;
 function paint(l){const r=document.documentElement,m=document.querySelector('meta[name=theme-color]');r.dataset.lv=l+1;if(m)m.content=['#07494d','#143c7c','#4a2473','#613810','#1d1a26'][l]}
 function light(){const a=n,b=off,D=STAGE[stageOf(score)];do{n=drawLamp(D.w);off=Math.floor(Math.random()*n)}while(n===a&&off===b);
  // 燈號會不會移動（減少動態時一律固定）
+ tgP=Math.random()<TGP?Math.random()*2*(TGB-TGA):null;
  mv=!calm.matches&&Math.random()<D.pm?(Math.random()<.5?1:-1):0;mvT=0;
  // 特殊釘位置避開最上、最下兩排與兩側，彼此不相鄰（相鄰時空隙比彈珠窄）
  const K=D.kinds(),o=new Set;sp=[];while(sp.length<K.length){const r=1+Math.floor(Math.random()*7),j=1+Math.floor(Math.random()*13),i=r*20+j,near=sp.some(s=>len(g.rows[s.r][s.j]-g.rows[r][j],(s.r-r)*g.h)<.03);if(o.has(i)||near)continue;o.add(i);sp.push({r,j,k:K[sp.length]})}
@@ -434,18 +490,18 @@ function light(){const a=n,b=off,D=STAGE[stageOf(score)];do{n=drawLamp(D.w);off=
  if(!mv&&Math.random()<LUCKY)wh[rnd(wh.length)][1]={slot:off+n*rnd(NS/n)};
  // 黑洞：數量依難度階段，位置規則與蟲洞相同；試不到空位就少放
  bh=[];const N=holes(D.bh);for(let q=0;q<300&&bh.length<N;q++){const h={r:1+rnd(7),j:rnd(14)},a=holeAt(g,h);if(!sp.some(s=>len(g.rows[s.r][s.j]-a.x,g.y0+s.r*g.h-a.y)<.025)&&[...all,...bh].every(z=>{const c=holeAt(g,z);return len(c.x-a.x,c.y-a.y)>.05}))bh.push(h)}}
-const ready=()=>{clearTimeout(timer);st='ready';ball=null;pops=[];flash=0;{const l=stageOf(score);if(l>level)notice('LEVEL '+(l+1),GRN,1300);else if(mv)notice('MOVING LIGHTS',AMB,1300);else if(lucky())notice('LUCKY WARP',AMB,1300);level=l;paint(l)}say(mv?`燈號會${mv>0?'往右':'往左'}移動，射中 ${num(PT*n*2)} 分、彈珠 +${gain()}`:n===16?`射進第 ${off+1} 槽，得 ${num(PT*16)} 分、彈珠 +${gain()}`:`每顆進亮燈槽，得 ${num(PT*n)} 分、彈珠 +${gain()}`);hud();draw();loop()};
-function start(){stopMusic();mine=won=null;if(mem.draft)submit();else sync();$('nm').blur();board();level=0;clearTimeout(timer);score=shots=hits=streak=0;note=null;rec=false;fx=[];balls=5;power=null;$('fire').classList.remove('on');$('over').hidden=true;arm(false);light();ready();gauge()}
+const ready=()=>{clearTimeout(timer);st='ready';ball=null;pops=[];flash=0;{const l=stageOf(score);if(l>level)notice('LEVEL '+(l+1),GRN,1300);else if(mv)notice('MOVING LIGHTS',AMB,1300);else if(lucky())notice('LUCKY WARP',AMB,1300);else if(tgP!==null)notice('HIT THE TARGET',AMB,1300);level=l;paint(l)}say(mv?`燈號會${mv>0?'往右':'往左'}移動，射中 ${num(PT*n*2)} 分、彈珠 +${gain()}`:n===16?`射進第 ${off+1} 槽，得 ${num(PT*16)} 分、彈珠 +${gain()}`:`每顆進亮燈槽，得 ${num(PT*n)} 分、彈珠 +${gain()}`);hud();draw();loop()};
+function start(){stopMusic();slot=null;$('slot').hidden=true;mine=won=null;if(mem.draft)submit();else sync();$('nm').blur();board();level=0;clearTimeout(timer);score=shots=hits=streak=0;note=null;rec=false;fx=[];balls=5;power=null;$('fire').classList.remove('on');$('over').hidden=true;arm(false);light();ready();gauge()}
 function press(){if(st==='result'){if(performance.now()-resAt>250){clearTimeout(timer);next()}return}
  if(st!=='ready'||power!==null)return;wake();power=0;held=performance.now();$('fire').classList.add('on');loop()}
 // 變金色的時刻：出生時就是金色的從出生算起，其餘找最接近的黃金釘事件
 function goldTimes(r){for(const b of r.balls)if(b.gold)b.gt=b.gAt??b.t0}
 function release(go){if(power===null)return;const v=Math.min(VMAX,(performance.now()-held)/1000*RATE);power=null;$('fire').classList.remove('on');
  if(!go){gauge();draw();return}
- lastV=v;gauge();balls--;shots++;st='fly';arm(false);round={pts:0,hit:0,add:0,base:score,b0:balls+1};const r=launch(q,g,v,sp,wh,undefined,undefined,bh);
+ lastV=v;gauge();balls--;shots++;st='fly';arm(false);round={pts:0,hit:0,add:0,base:score,b0:balls+1};const r=launch(q,g,v,sp,wh,undefined,undefined,bh,tgP);
  for(const b of r.balls){b.gt=b.gold?0:Infinity;if(b.t1===Infinity&&!b.lane&&b.bin>=0&&b.fin!==null)r.ev.push({t:b.fin,k:'land',b})}
  goldTimes(r);r.ev.sort((a,b)=>a.t-b.t);ball={balls:r.balls,ev:r.ev,sev:r.ev.filter(e=>KD[e.k]),ei:0,t:0,T:r.ev.some(e=>e.k==='land')?r.T-.5:r.T,won:new Set};tone(140,.16,.2,'square');note=null;say('發射！');hud();loop()}
-function land(){st='result';resAt=performance.now();const seen=ball.balls.filter(b=>b.t1===Infinity&&!b.lane&&b.bin>=0).length,sunk=ball.balls.filter(b=>b.sunk).length;
+function land(){st='result';if(tgP!==null)tgP+=TGS*ball.t;resAt=performance.now();const seen=ball.balls.filter(b=>b.t1===Infinity&&!b.lane&&b.bin>=0).length,sunk=ball.balls.filter(b=>b.sunk).length;
  if(!seen&&!sunk){balls++;shots--;notice('TRY AGAIN','#48d8ff',1100);pops=[{s:'重射',c:'#1c5f9e',x:X(g.W)-40,t0:performance.now()}];say('沒有落入任何槽，彈珠還你，再射一次');tone(220,.2,.1);next=ready;timer=setTimeout(next,1200)}
  else{const{pts,hit}=round;if(hit){const a=round.add;hits++;if(hit>1){const T=Math.max(1,tierOf(pts));pops=[{s:'+'+num(pts),x:w*.47,y:(Y(g.top)+Y(g.y5))/2,t0:performance.now(),T}];impact(T,0,(g.top+g.y5)/2,true)}say(`${seen>1?`${seen} 顆中 ${hit} 顆，`:'命中！'}得 ${num(pts)} 分，彈珠加 ${a} 顆`);const nb=!rec&&best()>0&&score>best();if(score>best())rec=true;setTimeout(()=>{if(st==='result')nb?notice('NEW BEST!',AMB,750):notice('BALLS',GRN,750,'+'+a)},700);if(score>best()){mem.best={...mem.best,[mode]:score};store()}}
   else{notice('MISS',RED,1000);pops=[{s:'沒中',c:'#4a3a30',x:w*.46,t0:performance.now()}];say(!seen?'彈珠被黑洞吸走，沒有得分':seen>1?`${seen} 顆都沒中`:'沒有落在亮燈的槽');tone(196,.18,.12,'triangle');tone(147,.3,.12,'triangle',.15)}
@@ -554,14 +610,14 @@ $('new').onclick=()=>{$('new').blur();if(shots>0&&st!=='over'&&!armed)arm(true);
 $('again').onclick=()=>{if(performance.now()-endAt>600){$('again').blur();start()}};
 $('snd').onclick=()=>{sound=!sound;mem.sound=sound;store();sndT();$('snd').blur();if(sound){wake();tone(660,.12,.1)}else stopMusic()};
 const sndT=()=>{$('snd').textContent='音效：'+(sound?'開':'關');$('snd').setAttribute('aria-pressed',sound)};
-addEventListener('keydown',e=>{if(e.code!=='Space')return;if(e.target.closest?.('#bs,#nm,#again,#new,#snd'))return;e.preventDefault();if(!e.repeat)press()});
+addEventListener('keydown',e=>{if(e.code!=='Space')return;if(slot){e.preventDefault();if(!e.repeat)stopSlot();return}if(e.target.closest?.('#bs,#nm,#again,#new,#snd'))return;e.preventDefault();if(!e.repeat)press()});
 addEventListener('keyup',e=>{if(e.code==='Space'&&power!==null){e.preventDefault();release(true)}});
 addEventListener('blur',()=>release(false));
 const fb=$('fire');fb.onpointerdown=e=>{if(e.button)return;fb.setPointerCapture(e.pointerId);press()};fb.onpointerup=()=>release(true);fb.onpointercancel=()=>release(false);fb.oncontextmenu=e=>e.preventDefault();
 // 頁面更新時保留進行中的一局；飛行中的那顆退還
 const hot=self.claude?.hot;
-function save(){hot?.snapshot(()=>({sp,wh,bh,score:st==='fly'?round.base:score,balls:st==='fly'?round.b0:balls,shots:shots-(st==='fly'?1:0),hits,n,off,mv,lastV,over:st==='over'}))}
-function boot(d){if(!TOP().length&&best()>0&&!(d&&d.shots>0&&!d.over&&d.score>=best())){TOP().push({n:'玩家',s:best()});store()}sndT();$('kinds').innerHTML=KS.map(k=>`<div><canvas width="64" height="64" id="ic-${k}" aria-hidden="true"></canvas><p><b>${KD[k][0]}</b> ${KD[k][1]}</p></div>`).join('')+'<div><canvas width="64" height="64" id="ic-worm" aria-hidden="true"></canvas><p><b>蟲洞</b> 同字母互通，金框直達亮燈槽</p></div><div><canvas width="64" height="64" id="ic-hole" aria-hidden="true"></canvas><p><b>黑洞</b> 碰到就被吸走，彈珠直接消失</p></div>';hole($('ic-worm').getContext('2d'),32,32,27,0,0);blackHole($('ic-hole').getContext('2d'),32,32,23,0);for(const k of KS)icon($('ic-'+k).getContext('2d'),30,30,24,k);start();if(d?.n&&d.shots>0){if(!d.over&&d.balls>0){({score,balls,shots,hits,n,off,lastV}=d);mv=calm.matches?0:d.mv||0;mvT=0;if(d.sp)sp=d.sp;if(d.wh)wh=d.wh;bh=d.bh||[];ready();gauge()}else hud()}
+function save(){hot?.snapshot(()=>({sp,wh,bh,tgP,score:st==='fly'?round.base:score,balls:st==='fly'?round.b0:balls,shots:shots-(st==='fly'?1:0),hits,n,off,mv,lastV,over:st==='over'}))}
+function boot(d){if(!TOP().length&&best()>0&&!(d&&d.shots>0&&!d.over&&d.score>=best())){TOP().push({n:'玩家',s:best()});store()}sndT();$('kinds').innerHTML=KS.map(k=>`<div><canvas width="64" height="64" id="ic-${k}" aria-hidden="true"></canvas><p><b>${KD[k][0]}</b> ${KD[k][1]}</p></div>`).join('')+'<div><canvas width="64" height="64" id="ic-worm" aria-hidden="true"></canvas><p><b>蟲洞</b> 同字母互通，金框直達亮燈槽</p></div><div><canvas width="64" height="64" id="ic-hole" aria-hidden="true"></canvas><p><b>黑洞</b> 碰到就被吸走，彈珠直接消失</p></div><div><canvas width="64" height="64" id="ic-tg" aria-hidden="true"></canvas><p><b>飛靶</b> 打中玩拉霸，三個相同送 8 顆</p></div>';hole($('ic-worm').getContext('2d'),32,32,27,0,0);blackHole($('ic-hole').getContext('2d'),32,32,23,0);target($('ic-tg').getContext('2d'),32,34,14,0);for(const k of KS)icon($('ic-'+k).getContext('2d'),30,30,24,k);start();if(d?.n&&d.shots>0){if(!d.over&&d.balls>0){({score,balls,shots,hits,n,off,lastV}=d);mv=calm.matches?0:d.mv||0;mvT=0;if(d.sp)sp=d.sp;if(d.wh)wh=d.wh;bh=d.bh||[];tgP=d.tgP??null;ready();gauge()}else hud()}
  const ro=new ResizeObserver(()=>{if(cv.clientWidth!==w)size()});ro.observe(cv);size()}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
