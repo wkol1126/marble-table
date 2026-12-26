@@ -849,7 +849,7 @@ function drawPrize(now){const W=pz.clientWidth,H=pz.clientHeight;if(!W)return;if
  if(fit4>=0&&a>.9){const f=still?1:Math.min(1,(a-.9)/.35),e=1+2.7*(f-1)**3+1.7*(f-1)**2;pc.save();pc.translate(-1.28,-.72);pc.scale(e,e);for(let i=0;i<10;i++){pc.rotate(TAU/10);P.poly([[-.07,-.3],[.07,-.3],[0,-.56]],'#ffd23f')}P.circ(0,0,.38,'#ffe98a');dress(pc,0,0,.33,fit4,still?0:a*1.6);pc.font='900 .23px "Noto Sans TC",sans-serif';pc.textAlign='center';pc.textBaseline='middle';pc.lineWidth=.08;pc.lineJoin='round';pc.strokeStyle='#1a0d2c';pc.strokeText('新彈珠',0,.52);pc.fillStyle='#ffe98a';pc.fillText('新彈珠',0,.52);pc.restore()}
  pc.restore();
  if(a>0&&a<3.2)for(const c of conf){const x=X0+c.vx*(1-Math.exp(-2*a))/2*1.6,y=Y0+c.vy*(1-Math.exp(-2*a))/2*1.6+sz*.55*a*a;pc.save();pc.translate(x,y);pc.rotate(c.r+c.w*a);pc.globalAlpha=Math.min(1,(3.2-a));pc.scale(1,Math.cos(a*7+c.r));pc.fillStyle=c.c;pc.fillRect(-4,-2.5,8,5);pc.restore()}}
-// 頒獎台：上榜時在獎品動畫之後出現。台上是當下排行榜的前三名，分別拿金、銀、銅獎盃；玩家是第一名時可以開香檳
+// 頒獎台：只有登上線上排行榜才頒獎（只破本機紀錄不頒），在獎品動畫之後出現。台上是當下排行榜的前三名，分別拿金、銀、銅獎盃；玩家是第一名時可以開香檳
 const PMET=[['#fff6b8','#ffc21f','#a86400'],['#ffffff','#b9c6d6','#5d6b80'],['#ffd9b0','#d9803a','#7a3a10']],PSUIT=['#e0251a','#1f7fd1','#1f9a5b'],PX=[0,-3,3],PH=[3.1,2.35,1.8],PON=[1.3,1,.7],PCUP=[2.9,2.4,1.9],PEND=3.4;
 let pod=null,podWait=0;
 function podList(){let L,me=mine;if(won[0]==='線上'&&mem.net){L=[...mem.net];const d=mem.draft;if(d){const id=uid(d.n);me={n:d.n,s:d.s};L=L.filter(v=>v.id!==id);const i=L.findIndex(v=>d.s>v.s);L.splice(i<0?L.length:i,0,me)}}else L=[...TOP()];L=L.slice(0,3);const r=L.indexOf(me);return{L,r:r<0?won[1]-1:r}}
@@ -908,7 +908,7 @@ function drawPod(now){const p=pod,W=innerWidth,V=innerHeight,q=Math.min(devicePi
 $('pod').onpointerdown=e=>{if(e.button||e.target===$('pgo'))return;e.preventDefault();tapPod(false)};$('pgo').onclick=()=>tapPod(true);
 $('nm').onblur=()=>{if(podWait)openPod()};
 let endAt=0;const podIn=()=>calm.matches?1200:(OPEN+(prize===5?4.6:2.4))*1000;
-function end(){st='over';ball=null;pops=[];flash=0;endAt=performance.now();prize=prizeOf(score);draw1(prize);opened=false;conf=[];fw=[];fwNext=0;playMusic();enter();$('op').textContent=`發射 ${shots} 次，命中 ${hits} 次`+(won?.[0]==='線上'?'。名字會公開顯示':rec?'':`。最高紀錄 ${num(best())} 分`);$('over').hidden=false;say('彈珠用完了');hud();draw();drawPrize(endAt);$('again').focus({preventScroll:true});clearTimeout(podWait);podWait=won?setTimeout(()=>{if(document.activeElement!==$('nm')&&!cab.open)openPod()},podIn()):0;loop()}
+function end(){st='over';ball=null;pops=[];flash=0;endAt=performance.now();prize=prizeOf(score);draw1(prize);opened=false;conf=[];fw=[];fwNext=0;playMusic();enter();$('op').textContent=`發射 ${shots} 次，命中 ${hits} 次`+(won?.[0]==='線上'?'。名字會公開顯示':rec?'':`。最高紀錄 ${num(best())} 分`);$('over').hidden=false;say('彈珠用完了');hud();draw();drawPrize(endAt);$('again').focus({preventScroll:true});clearTimeout(podWait);podWait=won?.[0]==='線上'?setTimeout(()=>{if(document.activeElement!==$('nm')&&!cab.open)openPod()},podIn()):0;loop()}
 // 重新開始：已有進度時要按第二下確認
 let armed=0;function arm(on){clearTimeout(armed);armed=on?setTimeout(()=>arm(false),3000):0;$('new').textContent=on?'確定重來？':'重新開始'}
 // 收藏櫃：每級 4 款；拿到的會動，還沒拿到的只有黑影
