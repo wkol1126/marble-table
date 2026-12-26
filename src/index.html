@@ -191,12 +191,15 @@ const best=()=>+(mem.best?.[mode])||0;
 let ac=null;
 function tone(f,d,v,type='sine',at=0){if(!sound||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
 function wake(){try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}}
-// 蓄力音效：彈簧越拉越緊，音調隨力道上升、棘輪聲越來越密；拉滿時「叮」一聲並持續顫動，放開就停
-let chg=null;
-function chargeOn(){chargeOff();if(!sound||!ac)return;const t=ac.currentTime,d=VMAX/RATE,a=ac.createGain(),f=ac.createBiquadFilter(),N=[];f.type='lowpass';f.frequency.setValueAtTime(420,t);f.frequency.exponentialRampToValueAtTime(2600,t+d);a.gain.setValueAtTime(.0005,t);a.gain.linearRampToValueAtTime(.05,t+.06);a.gain.linearRampToValueAtTime(.1,t+d);f.connect(a).connect(ac.destination);
- for(const[ty,m]of[['sawtooth',1],['triangle',2.01]]){const o=ac.createOscillator();o.type=ty;o.frequency.setValueAtTime(95*m,t);o.frequency.exponentialRampToValueAtTime(430*m,t+d);o.connect(f);o.start(t);N.push(o)}
- const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=14;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(16,t+d);l.connect(lg);for(const o of N)lg.connect(o.frequency);l.start(t);N.push(l);chg={a,N,tick:0,full:false}}
-function chargeTick(){if(!chg)return;const p=power/VMAX;if(p>=(chg.tick+1)/14&&p<1){chg.tick++;tone(900+p*1500,.03,.05+p*.05,'square')}if(p>=1&&!chg.full){chg.full=true;tone(1760,.25,.12,'triangle');tone(2637,.3,.08,'sine',.04);buzz(20)}}
+// 蓄力音效：小聲的彈簧繃緊聲。一圈圈鋼絲受力的「吱、喀」短聲，越拉音調越高、間隔越短，底下墊一點很輕的低鳴；拉滿後只剩偶爾的緊繃聲
+let chg=null,grit=null;
+function chargeOn(){chargeOff();if(!sound||!ac)return;const t=ac.currentTime,d=VMAX/RATE,a=ac.createGain(),o=ac.createOscillator();a.gain.setValueAtTime(.0005,t);a.gain.linearRampToValueAtTime(.012,t+.15);a.gain.linearRampToValueAtTime(.022,t+d);a.gain.linearRampToValueAtTime(.008,t+d+.5);
+ o.type='triangle';o.frequency.setValueAtTime(82,t);o.frequency.exponentialRampToValueAtTime(165,t+d);o.connect(a).connect(ac.destination);o.start(t);chg={a,N:[o],next:0,full:false}}
+// 一聲鋼絲摩擦：短雜訊通過共振濾波，加上兩個不成倍數的金屬泛音，音高在聲音裡微微上滑
+function creak(p,v){const t=ac.currentTime,f=(420+620*p)*(.94+Math.random()*.12),d=.05+.03*Math.random();if(!grit){grit=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const x=grit.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=grit;b.type='bandpass';b.Q.value=14;b.frequency.setValueAtTime(f*1.6,t);b.frequency.linearRampToValueAtTime(f*1.85,t+d);g.gain.setValueAtTime(.0005,t);g.gain.linearRampToValueAtTime(v*2.6,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b).connect(g).connect(ac.destination);s.start(t,Math.random()*.1,d);
+ for(const[m,k]of[[1,.55],[2.76,.22]]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.setValueAtTime(f*m,t);o.frequency.linearRampToValueAtTime(f*m*1.06,t+d);q.gain.setValueAtTime(.0003,t);q.gain.linearRampToValueAtTime(v*k,t+.004);q.gain.exponentialRampToValueAtTime(.0003,t+d*1.5);o.connect(q).connect(ac.destination);o.start(t);o.stop(t+d*1.6)}}
+function chargeTick(){if(!chg)return;const p=power/VMAX,t=performance.now()-held;if(p>=1&&!chg.full){chg.full=true;buzz(20);chg.next=t+220}if(t<chg.next)return;creak(p,chg.full?.03:.036+.03*p);chg.next=t+(chg.full?260+Math.random()*160:105-50*p+Math.random()*14)}
 function chargeOff(){if(!chg)return;const{a,N}=chg,t=ac.currentTime;chg=null;a.gain.cancelScheduledValues(t);a.gain.setTargetAtTime(0,t,.012);for(const o of N)o.stop(t+.09)}
 // 靜態檯面畫一次就好
 const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),E=.007,FOOT=.03;
