@@ -18,8 +18,6 @@ r('</style>', '''/* 手機 App：避開瀏海與底部橫條，關掉選字、�
 main{padding-top:max(10px,calc(env(safe-area-inset-top) + 6px));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(16px,2.5vw,env(safe-area-inset-left));padding-right:max(16px,2.5vw,env(safe-area-inset-right))}
 html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
 </style>''')
-# iPhone 被來電或切換 App 打斷後，音效狀態是 interrupted，也要恢復
-r("if(ac.state==='suspended')", "if(ac.state!=='running')")
 # 進行到一半的遊戲：離開時存檔，下次開啟接著玩
 r('<script>\n{\n', '''<script>
 {let f=null,data=null;const K='marble-table-run';try{data=JSON.parse(localStorage.getItem(K)||'null')}catch{}

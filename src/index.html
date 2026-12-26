@@ -112,7 +112,7 @@ function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null,{box=null,pw
  const W=wh.map((w,i)=>({i,e:w.map(h=>holeAt(g,h)),left:WMAX}));
  const th=q.angle*Math.PI/180,gA=G*Math.sin(th),fA=q.mu*G*Math.cos(th),yTop=g.y0-R-SPR,tip=g.y0+HT,jit=q.jit*Math.PI/180,m=g.m,bot=g.rows[g.n-1];
  const S=new Map(sp.map(s=>[s.r*m+s.j,{...s,left:s.k==='bump'?3:1}])),balls=[],ev=[];let t=0;if(box)S.set(box.r*m+box.j,{...box,k:'chest',left:1});
- const add=(x,y,vx,vy,r,gold,pw=null)=>{const b={pw,x,y,vx,vy,wx:0,wy:0,s:0,R:r,m:(r/R)**3,gold,t0:t,t1:Infinity,p:[x,y],bin:-1,lo:0,hi:0,last:-1,lastT:-1,hold:null,sib:new Set,pushed:new Set,fin:null,lane:false,warp:[],jump:[],from:null};balls.push(b);return b};
+ const add=(x,y,vx,vy,r,gold,pw=null)=>{const b={pw,x,y,vx,vy,wx:0,wy:0,s:0,R:r,m:(r/R)**3,gold,t0:t,t1:Infinity,p:[x,y],bin:-1,lo:0,hi:0,last:-1,lastT:-1,hold:null,sib:new Set,pushed:new Set,fin:null,lane:false,warp:[],jump:[],from:null,full:false,kick:0,rx:x,ry:y,rt:t};balls.push(b);return b};
  const hit=(b,nx,ny,vmin=.02)=>{const vn=b.vx*nx+b.vy*ny;if(vn>=0)return 0;
   const e=vn<-vmin?q.e:0,J=-(1+e)*vn,tx=-ny,ty=nx,k=b.vx*tx+b.vy*ty-b.s,f=Math.max(-MUN*J,Math.min(MUN*J,-k/3.5));
   b.vx+=J*nx+f*tx;b.vy+=J*ny+f*ty;b.s-=2.5*f;return vn<-vmin?-vn:0};
@@ -154,8 +154,8 @@ function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null,{box=null,pw
    if(shPhase(tg,t)<SHON){if(l<SHR+r){const nx=dx/l,ny=dy/l,o=Math.min(SHR+r-l,2*dt);b.x+=nx*o;b.y+=ny*o;if(hit(b,nx,ny)&&t-shT>.12){shT=t;ev.push({t,k:'shield',x:x+nx*SHR,y:y+ny*SHR})}}}
    else if(l<TGR+r){tgOn=false;ev.push({t,k:'target',x,y})}}
   for(const a of HO){const dx=b.x-a.x,dy=b.y-a.y,d=len(dx,dy);if(d<BCAP){b.hold={hole:1,t,x:a.x,y:a.y,d,a:Math.atan2(dy,dx),s:b.vx*dy-b.vy*dx>0?-1:1};b.sunk=t;ev.push({t,k:'hole',x:a.x,y:a.y});return}}
-  if(b.bin<0&&b.y>g.y5&&b.x<g.xd){b.bin=0;while(b.bin<m&&b.x>bot[b.bin])b.bin++;b.lo=b.bin?bot[b.bin-1]+r:-g.W+r;b.hi=b.bin<m?bot[b.bin]-r:g.W-r}
-  else if(b.bin>=0&&b.y<g.y5-g.d){b.bin=-1;b.fin=null}
+  if((b.bin<0||b.full)&&b.y>g.y5&&b.x<g.xd){b.full=false;slotIn(b)}
+  else if(b.bin>=0&&!b.full&&b.y<g.y5-g.d){b.bin=-1;b.fin=null}
   if(b.x<-g.W+r){b.x=-g.W+r;hit(b,1,0)}else if(b.x>g.Wr-r){b.x=g.Wr-r;hit(b,-1,0)}
   if(b.y<g.top+r){b.y=g.top+r;hit(b,0,1)}
   const right=b.x>g.ax&&b.y<g.ay;if(right||(b.x<g.bx&&b.y<g.by)){const cx=right?g.ax:g.bx,cy=right?g.ay:g.by,M=(right?g.A:g.B)-r;let dx=b.x-cx,dy=b.y-cy,l=len(dx,dy);
@@ -163,6 +163,12 @@ function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null,{box=null,pw
   const dx=b.x-g.xd,lim=r+HT;if(b.y>tip){if(Math.abs(dx)<lim){const k=dx<0?-1:1;b.x=g.xd+k*lim;hit(b,k,0)}}else{const dy=b.y-tip,l=len(dx,dy);if(l<lim){b.x=g.xd+dx/l*lim;b.y=tip+dy/l*lim;hit(b,dx/l,dy/l)}}
   const deep=g.y5+r+g.d/2;if(b.bin>=0&&b.y>deep){if(b.x<b.lo){b.x=b.lo;hit(b,1,0)}else if(b.x>b.hi){b.x=b.hi;hit(b,-1,0)}if(b.fin===null)b.fin=t}
   if(b.y>g.floor-r){b.y=g.floor-r;hit(b,0,-1);if(b.x>g.xd&&t>.03&&b.fin===null){b.fin=t;b.lane=true}}}
+ function slotIn(b){const r=b.R;b.bin=0;while(b.bin<m&&b.x>bot[b.bin])b.bin++;b.lo=b.bin?bot[b.bin-1]+r:-g.W+r;b.hi=b.bin<m?bot[b.bin]-r:g.W-r}
+ // 一格塞滿後，後來的彈珠會停在槽口上方，永遠掉不進去。停住 0.3 秒就處理：在槽口附近算進那一格；疊得更高就推一下讓它滾走，推三次還在就算進去
+ function rest(b){if(b.fin!==null||b.hold||t-b.rt<.3)return;const moved=len(b.x-b.rx,b.y-b.ry)>R*.35;b.rx=b.x;b.ry=b.y;b.rt=t;if(moved)return;
+  if(b.x>g.xd){b.fin=t;b.lane=true}
+  else if(b.y>g.y5-1.6*R||b.kick>2){b.full=true;slotIn(b);b.fin=t}
+  else{b.kick++;b.vx+=(u()<.5?-1:1)*(.25+.2*u());b.vy-=.2}}
  // 彈珠互撞（質量與體積成正比，只計法向）
  function pair(a,b){const dx=b.x-a.x,dy=b.y-a.y,s=a.R+b.R,d2=dx*dx+dy*dy;if(d2>=s*s){if(a.sib.size&&a.sib.has(b)){a.sib.delete(b);b.sib.delete(a)}return}
   if(a.hold||b.hold||a.sib.has(b))return;const l=Math.sqrt(d2)||1e-9,nx=dx/l,ny=dy/l,M=a.m+b.m,o=s-l;a.x-=nx*o*b.m/M;a.y-=ny*o*b.m/M;b.x+=nx*o*a.m/M;b.y+=ny*o*a.m/M;
@@ -180,7 +186,7 @@ function launch(q,g,v0,sp,wh=[],u=Math.random,DT=1e-4,bh=[],tg=null,{box=null,pw
    else if(b.hold){const h=b.hold,f=(t-h.t)/.9,a=h.a0+(h.a1-h.a0)*Math.min(1,f)**2;b.x=h.x+h.c*Math.cos(a);b.y=h.y+h.c*Math.sin(a);if(f>=1){b.vx=h.v*Math.cos(a);b.vy=h.v*Math.sin(a);b.wx=b.wy=b.s=0;b.hold=null;ev.push({t,k:'fling',x:h.x,y:h.y})}}
    else if(b.y<yTop){for(let k=0;k<SUB&&b.t1===Infinity&&!b.hold;k++)step(b,DT/SUB)}else step(b,DT)}
   const A=balls.length>1?balls.filter(b=>b.t1===Infinity):balls;for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)pair(A[i],A[j]);
-  if(n%10===0){let last=0,all=true;for(const b of balls){if(b.t1<Infinity)continue;b.p.push(b.x,b.y);if(b.fin===null)all=false;else last=Math.max(last,b.fin)}if(all&&t-last>.7)break}}
+  if(n%10===0){let last=0,all=true;for(const b of balls){if(b.t1<Infinity)continue;b.p.push(b.x,b.y);rest(b);if(b.fin===null)all=false;else last=Math.max(last,b.fin)}if(all&&t-last>.7)break}}
  return{balls,ev,T:t}}
 function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const gauss=u=>Math.sqrt(-2*Math.log(1-u()))*Math.cos(2*Math.PI*u());
@@ -213,7 +219,13 @@ const best=()=>+(mem.best?.[mode])||0;
 // 音效
 let ac=null;
 function tone(f,d,v,type='sine',at=0){if(!sound||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
-function wake(){try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch{}}
+// iPhone 的靜音鍵會關掉網頁音效；宣告成「播放」類型就照常出聲。舊版 iOS 沒有這個宣告，改用循環播放的無聲音檔達到同樣效果。Android 的靜音模式本來就不影響遊戲聲音
+let hush=null;
+function loud(on){try{if(navigator.audioSession){const k=on?'playback':'ambient';if(navigator.audioSession.type!==k)navigator.audioSession.type=k}
+ else if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){if(on){if(!hush){const n=4000,s=String.fromCharCode,u=(v,k)=>Array.from({length:k},(_,i)=>s(v>>>8*i&255)).join('');hush=new Audio('data:audio/wav;base64,'+btoa('RIFF'+u(36+n,4)+'WAVEfmt '+u(16,4)+u(1,2)+u(1,2)+u(8000,4)+u(8000,4)+u(1,2)+u(8,2)+'data'+u(n,4)+s(128).repeat(n)));hush.loop=true;hush.setAttribute('playsinline','')}if(hush.paused)hush.play().catch(()=>{})}else hush?.pause()}}catch{}}
+function wake(){loud(sound);try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
+// 切到別的程式時停止出聲，回來再繼續
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){hush?.pause();ac.suspend().catch(()=>{})}else wake()});
 // 蓄力音效：小聲的彈簧繃緊聲。一圈圈鋼絲受力的「吱、喀」短聲，越拉音調越高、間隔越短，底下墊一點很輕的低鳴；拉滿後只剩偶爾的緊繃聲
 let chg=null,grit=null;
 function chargeOn(){chargeOff();if(!sound||!ac)return;const t=ac.currentTime,d=VMAX/RATE,a=ac.createGain(),o=ac.createOscillator();a.gain.setValueAtTime(.0005,t);a.gain.linearRampToValueAtTime(.012,t+.15);a.gain.linearRampToValueAtTime(.022,t+d);a.gain.linearRampToValueAtTime(.008,t+d+.5);
@@ -443,7 +455,7 @@ function ledDraw(now){lx.clearRect(0,0,LC,LR);const still=calm.matches;
  const x=lb*2,y=lb*1.6,W=lp*LC,h=lp*LR;cx.imageSmoothingEnabled=false;cx.drawImage(led,x,y,W,h);cx.imageSmoothingEnabled=true;cx.drawImage(mask,x,y,W,h);
  cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.28;cx.drawImage(led,x,y,W,h);cx.restore();cx.fillStyle='#ffffff10';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+W,y);cx.lineTo(x+W,y+h*.3);cx.lineTo(x,y+h*.5);cx.fill()}
 let looping=false,shown=0;
-function loop(){if(looping)return;looping=true;let l=performance.now();const f=t=>{
+function loop(){if(looping)return;looping=true;let l=performance.now();const f=t=>{try{frame(t)}catch(e){console.error(e);for(let i=0;i<9;i++)cx.restore();l=t;requestAnimationFrame(f)}},frame=t=>{ // 某一格出錯只跳過那一格，不讓整個遊戲停住
   if(power!==null){power=Math.min(VMAX,(performance.now()-held)/1000*RATE);chargeTick();gauge()}
   const dt=Math.min(.05,Math.max(0,t-l)/1000);if(!slot&&!chest)shift(dt);
   if(tgP!==null&&st==='ready'&&!calm.matches)tgP.t+=dt;
@@ -569,6 +581,7 @@ function shield(c,x,y,r,f,a){c.save();c.translate(x,y);
  c.restore()}
 function target(c,x,y,r,a,wing=1){c.save();c.translate(x,y);for(const s of[-1,1]){c.save();c.scale(s*wing,wing);c.rotate(-.25+Math.sin(a*13)*.45);c.fillStyle='#fff';c.strokeStyle='#5a3a20';c.lineWidth=r*.12;c.beginPath();c.moveTo(r*.7,0);c.quadraticCurveTo(r*1.5,-r*1.3,r*2.3,-r*.7);c.quadraticCurveTo(r*1.9,r*.1,r*.7,r*.35);c.closePath();c.fill();c.stroke();c.restore()}
  c.fillStyle='#3a140060';c.beginPath();c.arc(r*.25,r*.4,r*1.05,0,7);c.fill();[['#7e1510',1.12],['#e0251a',1],['#fff',.74],['#e0251a',.48],['#ffd23f',.22]].forEach(([k,f])=>{c.fillStyle=k;c.beginPath();c.arc(0,0,r*f,0,7);c.fill()});c.fillStyle='#ffffff70';c.beginPath();c.ellipse(-r*.35,-r*.5,r*.35,r*.18,-.6,0,7);c.fill();c.restore()}
+let clickT=-1;
 // 播放中的事件：撞釘聲、特殊釘、落槽計分
 function event(e){
  if(e.k==='nail'){if(e.v>.35)burst(e.x,e.y,'#fff6d8',Math.min(6,2+Math.round(e.v*3)),.2+e.v*.12,.24)}
@@ -579,7 +592,7 @@ function event(e){
  if(e.k==='chest'){box=null;notice('TREASURE!',AMB,1000);say('撿到寶盒！');burst(e.x,e.y,'#ffd23f',30,.36,.7,.12);buzz(40);openChest();return}
  if(e.k==='hole')buzz([30,30,60]);else if(e.k==='burst'){shakeA=4;shake=performance.now()+260;buzz(60)}else if(KD[e.k]||e.k==='worm')buzz(20);
  if(e.k==='nail')tone(1500+Math.random()*900,.06,Math.min(.12,e.v*.12),'triangle');
- else if(e.k==='click')tone(2600,.04,Math.min(.08,e.v*.08));
+ else if(e.k==='click'){if(Math.abs(e.t-clickT)>.03){clickT=e.t;tone(2600,.04,Math.min(.08,e.v*.08))}} // 擠在一起時每秒上百次碰撞，聲音要限量
  else if(e.k==='shield'){notice('BLOCKED!','#48d8ff',650);say('被保護罩擋住了，等它關閉再打');burst(e.x,e.y,'#7fe0ff',14,.3,.35);tone(1976,.12,.14,'triangle');tone(2960,.22,.08,'sine',.03);buzz(25)}
  else if(e.k==='thud'){burst(e.x,e.y,'#ffe9b8',12,.2,.35);tone(130,.14,.24,'sine');tone(900,.05,.1,'triangle')}
  else if(e.k==='fling')tone(300,.2,.16,'sawtooth');
@@ -900,7 +913,7 @@ cabN();wear(mem.skin);
 const help=$('help');$('hb').onclick=()=>{release(false);help.showModal();help.scrollTop=0};$('hx').onclick=()=>help.close();help.onclick=e=>{if(e.target===help)help.close()};help.onclose=()=>$('hb').blur(); // 說明：點外面、按「關閉」或 Esc 都能離開
 $('new').onclick=()=>{$('new').blur();if(shots>0&&st!=='over'&&!armed)arm(true);else start()};
 $('again').onclick=()=>{if(performance.now()-endAt>600){$('again').blur();start()}};
-$('snd').onclick=()=>{sound=!sound;mem.sound=sound;store();sndT();$('snd').blur();if(sound){wake();tone(660,.12,.1)}else{stopMusic();chargeOff()}};
+$('snd').onclick=()=>{sound=!sound;mem.sound=sound;store();sndT();$('snd').blur();if(sound){wake();tone(660,.12,.1)}else{stopMusic();chargeOff();loud(false)}};
 const sndT=()=>{$('snd').textContent='音效：'+(sound?'開':'關');$('snd').setAttribute('aria-pressed',sound)};
 addEventListener('keydown',e=>{if(help.open||cab.open)return;if(/^(Digit|Numpad)[123]$/.test(e.code)&&!e.repeat&&e.target!==$('nm')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){pickPw(PK[e.code.at(-1)-1]);return}if(e.code!=='Space')return;if(slot||pod||chest){e.preventDefault();if(!e.repeat)slot?stopSlot():chest?tapChest():tapPod(true);return}if(e.target.closest?.('#bs,#nm,#again,#new,#snd,#hb,#cb'))return;e.preventDefault();if(!e.repeat)press()});
 addEventListener('keyup',e=>{if(e.code==='Space'&&power!==null){e.preventDefault();release(true)}});
