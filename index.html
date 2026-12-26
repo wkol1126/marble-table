@@ -662,9 +662,11 @@ function light(){const a=n,b=off,D=STAGE[stageOf(score)];do{n=drawLamp(D.w);off=
  box=null;if(Math.random()<D.bx)for(let q=0;q<400&&!box;q++){const r=2+rnd(6),j=1+rnd(13),x=g.rows[r][j],y=g.y0+r*g.h;if(!sp.some(s=>len(g.rows[s.r][s.j]-x,g.y0+s.r*g.h-y)<.03)&&[...all,...bh].every(z=>{const c=holeAt(g,z);return len(c.x-x,c.y-y)>.028}))box={r,j}}}
 const ready=()=>{clearTimeout(timer);st='ready';tgCue();back=ball?.push.length&&!calm.matches?{t0:performance.now(),ids:ball.push.map(v=>v.id)}:null;ball=null;pops=[];flash=0;{const l=stageOf(score);if(l>level)notice('LEVEL '+(l+1),GRN,1300);else if(mv)notice('MOVING LIGHTS',AMB,1300);else if(lucky())notice('LUCKY WARP',AMB,1300);else if(tgP!==null)notice('HIT THE TARGET',AMB,1300);else if(box)notice('TREASURE BOX',AMB,1300);level=l;paint(l)}say(mv?`燈號會${mv>0?'往右':'往左'}移動，射中 ${num(PT*n*2)} 分、彈珠 +${gain()}`:n===16?`射進第 ${off+1} 槽，得 ${num(PT*16)} 分、彈珠 +${gain()}`:`每顆進亮燈槽，得 ${num(PT*n)} 分、彈珠 +${gain()}`);hud();if(sel)say(`${balls<1?'一般彈珠用完，':''}裝上${PW[sel][0]}，${balls<1?'繼續發射':PW[sel][1].split('，')[0]}`);draw();loop();tutGo()};
 function start(){stopMusic();chargeOff();closePod();slot=chest=null;$('slot').hidden=$('box').hidden=true;bag={clone:0,navi:0,drill:0};sel=null;mine=won=null;if(mem.draft)submit();else sync();$('nm').blur();board();level=0;clearTimeout(timer);score=shots=hits=streak=0;note=null;rec=false;fx=[];balls=5;power=null;$('fire').classList.remove('on');$('over').hidden=true;arm(false);light();ready();gauge()}
+// 流量統計：只有 build.py 產生的線上版才有 self.track，其他地方不做事
+const track=(n,p)=>{try{self.track?.(n,p)}catch{}};
 // 新手引導：第一次玩才出現。1 看目標、2 真的發射一次、3 看獎品；力道太小掉回通道就停在第 2 步再試
 let tut=0,tutS=0;
-function guide(n){tut=n;if(!n){$('tu').hidden=true;$('tu').className='';mem.tut=1;store();scrollTo(0,0);if($('fire').getBoundingClientRect().bottom>innerHeight)$('fire').scrollIntoView({block:'end'});return}if(st!=='ready')return;
+function guide(n){if(!n&&tut)track(tut===3?'tutorial_complete':'tutorial_skip',{step:tut});tut=n;if(!n){$('tu').hidden=true;$('tu').className='';mem.tut=1;store();scrollTo(0,0);if($('fire').getBoundingClientRect().bottom>innerHeight)$('fire').scrollIntoView({block:'end'});return}if(st!=='ready')return;
  const T=n===1?['讓彈珠掉進亮紅燈的槽','掉進去就得分，還會多拿彈珠。']:n===2?lastV!==null&&lastV<VMAX*.465&&tutS<0?['力道太小，彈珠掉回來了','彈珠還給你了。再按久一點，過了斜線區才放開。']:[matchMedia('(hover:hover)').matches?'按住空白鍵或黃色按鈕':'按住黃色按鈕，再放開','按越久射得越遠。力道條過了斜線區就放開。']:[round?.hit?'命中了！彈珠變多了':'沒中沒關係，再試幾次','彈珠用完就結算，分數越高，獎品越好。'];
  $('ts').textContent=`新手引導 ${n}／3`;$('th').textContent=T[0];$('tp').textContent=T[1];$('tn').hidden=n===2;$('tn').textContent=n===3?'開始玩':'下一步';$('tu').className=n===2?'go':'';$('tu').hidden=false;if(n===2)tutS=shots;
  const e=n===1?cv:n===2?$('bar').parentNode.parentNode:$('goal');const q=e.getBoundingClientRect();if(q.bottom>innerHeight)e.scrollIntoView({block:'end'});else if(q.top<0)e.scrollIntoView({block:'start'});aim();if(n===2)document.activeElement?.blur();else $('tn').focus({preventScroll:true})}
@@ -680,7 +682,7 @@ function press(){if(st==='result'){if(performance.now()-resAt>250){clearTimeout(
 function goldTimes(r){for(const b of r.balls)if(b.gold)b.gt=b.gAt??b.t0}
 function release(go){if(power===null)return;const v=Math.min(VMAX,(performance.now()-held)/1000*RATE);power=null;chargeOff();$('fire').classList.remove('on');
  if(!go){gauge();draw();return}
- lastV=v;gauge();$('tu').hidden=true;const pw=sel;round={pts:0,hit:0,add:0,base:score,b0:balls,bag:{...bag},pw};if(pw)bag[pw]--;else balls--;sel=null;shots++;st='fly';arm(false);
+ lastV=v;gauge();$('tu').hidden=true;const pw=sel;round={pts:0,hit:0,add:0,base:score,b0:balls,bag:{...bag},pw};if(pw)bag[pw]--;else balls--;sel=null;shots++;if(shots===1)track('game_start');st='fly';arm(false);
  const navi=pw==='navi'?{i:off+n*rnd(NS/n),mv,mvT}:null,r=launch(q,g,v,sp,wh,undefined,undefined,bh,tgP,{box,pw,navi});
  for(const b of r.balls){b.gt=b.gold?0:Infinity;if(b.t1===Infinity&&!b.lane&&b.bin>=0&&b.fin!==null)r.ev.push({t:b.fin,k:'land',b})}
  goldTimes(r);r.ev.sort((a,b)=>a.t-b.t);ball={navi,push:r.ev.filter(e=>e.k==='push'),balls:r.balls,ev:r.ev,sev:r.ev.filter(e=>KD[e.k]),ei:0,t:0,T:r.ev.some(e=>e.k==='land')?r.T-.5:r.T,won:new Set};tone(140,.16,.2,'square');note=null;if(pw)notice(PW[pw][3],AMB,900);say(pw?PW[pw][0]+'，發射！':'發射！');if(pw==='drill')for(let i=0;i<10;i++)tone(180+i*28,.09,.06,'sawtooth',i*.05);if(pw==='navi')for(let i=0;i<3;i++)tone(1400,.09,.08,'sine',i*.16);hud();loop()}
@@ -925,7 +927,7 @@ function drawPod(now){const p=pod,W=innerWidth,V=innerHeight,q=Math.min(devicePi
 $('pod').onpointerdown=e=>{if(e.button||e.target===$('pgo'))return;e.preventDefault();tapPod(false)};$('pgo').onclick=()=>tapPod(true);
 $('nm').onblur=()=>{if(podWait)openPod()};
 let endAt=0;const podIn=()=>calm.matches?1200:(OPEN+(prize===5?4.6:2.4))*1000;
-function end(){st='over';ball=null;pops=[];flash=0;endAt=performance.now();prize=prizeOf(score);draw1(prize);opened=false;conf=[];fw=[];fwNext=0;playMusic();enter();$('op').textContent=`發射 ${shots} 次，命中 ${hits} 次`+(won?.[0]==='線上'?'。名字會公開顯示':rec?'':`。最高紀錄 ${num(best())} 分`);$('over').hidden=false;say('彈珠用完了');hud();draw();drawPrize(endAt);$('again').focus({preventScroll:true});clearTimeout(podWait);podWait=won?.[0]==='線上'?setTimeout(()=>{if(document.activeElement!==$('nm')&&!cab.open)openPod()},podIn()):0;loop()}
+function end(){st='over';ball=null;pops=[];flash=0;endAt=performance.now();prize=prizeOf(score);draw1(prize);track('game_end',{score,shots,hits,prize_tier:prize+1,prize_name:KIT[prize][item][0],new_prize:fresh?1:0});opened=false;conf=[];fw=[];fwNext=0;playMusic();enter();$('op').textContent=`發射 ${shots} 次，命中 ${hits} 次`+(won?.[0]==='線上'?'。名字會公開顯示':rec?'':`。最高紀錄 ${num(best())} 分`);$('over').hidden=false;say('彈珠用完了');hud();draw();drawPrize(endAt);$('again').focus({preventScroll:true});clearTimeout(podWait);podWait=won?.[0]==='線上'?setTimeout(()=>{if(document.activeElement!==$('nm')&&!cab.open)openPod()},podIn()):0;loop()}
 // 重新開始：已有進度時要按第二下確認
 let armed=0;function arm(on){clearTimeout(armed);armed=on?setTimeout(()=>arm(false),3000):0;$('new').textContent=on?'確定重來？':'重新開始'}
 // 收藏櫃：每級 4 款；拿到的會動，還沒拿到的只有黑影

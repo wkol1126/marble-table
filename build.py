@@ -34,6 +34,16 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 cfg = root / 'online.json'
 if cfg.exists() and json.loads(cfg.read_text()).get('projectId'):
     r('<script>\n{let f=null', '<script>\nself.BOARD=' + json.dumps(json.loads(cfg.read_text())) + ';\n{let f=null')
+# 流量統計（Google Analytics）：online.json 有 gaId 才會啟用，而且只在正式網址計算；不送玩家名字，關閉廣告功能
+ga = json.loads(cfg.read_text()).get('gaId') if cfg.exists() else None
+if ga:
+    assert re.fullmatch(r'G-[A-Z0-9]+', ga), ga
+    r('</head>', '''<script>
+if(location.hostname==='wkol1126.github.io'){self.dataLayer=[];self.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());
+gtag('config','%s',{allow_google_signals:false,allow_ad_personalization_signals:false,app_mode:matchMedia('(display-mode:standalone)').matches||navigator.standalone?'installed':'browser'});
+self.track=(n,p)=>gtag('event',n,p||{});const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=%s';document.head.append(s)}
+</script></head>''' % (ga, ga))
+    r('<button id="tg">', '<h3>隱私</h3><ul><li>線上版用 Google Analytics（含 cookie）統計遊玩次數、分數和來源，不會傳送你輸入的名字。</li></ul><button id="tg">')
 (out / 'index.html').write_text(t)
 (out / 'manifest.webmanifest').write_text(json.dumps({'id': './', 'name': '夜市彈珠王', 'short_name': '夜市彈珠王', 'description': '發射彈珠，打進亮燈的槽，贏得獎品。', 'lang': 'zh-Hant', 'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'portrait', 'background_color': '#07494d', 'theme_color': '#07494d', 'categories': ['games'],
   'icons': [{'src': f'icon-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': p} for s, p in ((192, 'any'), (512, 'any'), (512, 'maskable'))]}, ensure_ascii=False, indent=1))
