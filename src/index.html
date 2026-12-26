@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>彈珠檯</title>
+<title>夜市彈珠王</title>
 <meta name="claude:search" content="Pinball-style arcade game, like a Taiwanese night-market marble table or pachinko. Hold the space bar or a button to charge, release to shoot a marble up the lane; it bounces through ten rows of nails into sixteen slots. Random special nails split, shatter, magnetise, kick or gild the marble. Paired wormholes teleport marbles across the board. Red lamps mark the winning slots each round; in some rounds the lamps march sideways; fewer lamps pay more points (200 to 3,200), and at game over the score wins an animated prize: candy, toy car, teddy bear, battle robot or fireworks; each hit earns one to eight extra marbles. Dot-matrix LED scoreboard on top, teal cabinet, pine playfield, sound effects. Text in Traditional Chinese.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
@@ -17,7 +17,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 main{min-height:100%;max-width:1280px;margin:auto;padding:16px max(16px,2.5vw);display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto 1fr;gap:12px 28px}
 header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:clamp(26px,3vw,36px);line-height:1.1;font-weight:900;margin:0}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;font-weight:900;margin:0}h1,header button{white-space:nowrap}@media(max-width:359px){h1{font-size:20px}header button{padding:0 7px;font-size:14px}}
 .box{position:relative;align-self:start;width:100%;max-width:calc((100vh - 100px)*1.03);justify-self:center}
 canvas{display:block;width:100%;border-radius:18px;box-shadow:0 5px 0 #7d1510,0 10px 0 #4f0b08,0 11px 0 #2a0503,0 22px 34px #00000073}
 aside{display:flex;flex-direction:column;gap:11px}
@@ -53,7 +53,7 @@ li.on{background:var(--r);border-color:var(--r);color:#fff;background:#b81d12;bo
 @media(max-width:400px){.dw{padding:0 12px 16px}#help #lad li{font-size:13px;padding:6px 7px}#help #lad{gap:5px}#kinds p,#gems p,#help ul li{font-size:14px}}
 @media(max-width:350px){#goal{column-gap:8px}#top{gap:4px}#top li{grid-template-columns:18px minmax(0,1fr);gap:0 3px;font-size:12px}#top canvas{width:18px;height:23.5px}}
 </style></head><body><main>
-<header><h1>彈珠檯</h1><div class="btn"><button id="snd" aria-pressed="true">音效：開</button><button id="new">重新開始</button></div></header>
+<header><h1>夜市彈珠王</h1><div class="btn"><button id="snd" aria-pressed="true">音效：開</button><button id="new">重新開始</button></div></header>
 <div class="box"><canvas id="cv" role="img" aria-label="彈珠檯：右側通道發射，底部十六個槽，亮紅燈的槽可以得分"></canvas>
 <div id="over" hidden><canvas id="pz" aria-hidden="true"></canvas><div id="ot"><h2 id="oh"></h2><p id="og"></p><p id="op"></p><div id="ob"><label for="nm">名字</label><input id="nm" hidden maxlength="8" autocomplete="off" enterkeyhint="done" aria-label="排行榜上的名字" placeholder="輸入名字"><button id="again">再玩一局</button></div></div></div></div>
 <aside>

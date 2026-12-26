@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "彈珠檯",
- "short_name": "彈珠檯",
+ "name": "夜市彈珠王",
+ "short_name": "夜市彈珠王",
  "description": "發射彈珠，打進亮燈的槽，贏得獎品。",
  "lang": "zh-Hant",
  "start_url": "./",
