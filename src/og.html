@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><title>連結預覽圖（截圖 1200×630 存成 og.jpg）</title><style>body{margin:0;background:#8a1712}svg{display:block}</style><script>
+// 主要內容都放在正中間 630×630 內，聊天軟體裁成方形也看得到完整名稱
+const R=Math.random,pin=(x,y)=>`<ellipse cx="${x+11}" cy="${y+13}" rx="13" ry="11" fill="#3a1400" opacity=".35"/><circle cx="${x}" cy="${y}" r="13" fill="url(#n)"/>`,
+arch='M40 512V250A212 212 0 0 1 252 38H948A212 212 0 0 1 1160 250V512',T='彈珠檯',
+text=(dy,a)=>[...T].map((c,i)=>`<text x="${600+(i-1)*190}" y="${440+dy+(i===1?-12:0)}" text-anchor="middle" ${a}>${c}</text>`).join('');
+let pins='';for(let r=0;r<5;r++)for(let i=0;i<14;i++){const x=80+i*80+(r%2?40:0),y=120+r*84;if(x>1120||Math.abs(x-600)<330&&y>90||x<252&&y<250&&Math.hypot(x-252,y-250)>180||x>948&&y<250&&Math.hypot(x-948,y-250)>180)continue;pins+=pin(x,y)}
+document.write(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs>
+<linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e84a3c"/><stop offset="1" stop-color="#8a1712"/></linearGradient>
+<radialGradient id="w" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#ffeec4"/><stop offset="1" stop-color="#dd9f52"/></radialGradient>
+<radialGradient id="m" cx=".34" cy=".3" r=".75"><stop offset="0" stop-color="#e6fbff"/><stop offset=".4" stop-color="#4fbce2"/><stop offset=".85" stop-color="#0d5c96"/><stop offset="1" stop-color="#06365e"/></radialGradient>
+<radialGradient id="l" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffc9b8"/><stop offset=".45" stop-color="#ff2414"/><stop offset="1" stop-color="#a00a02"/></radialGradient>
+<radialGradient id="g"><stop offset="0" stop-color="#ff5a3c" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a3c" stop-opacity="0"/></radialGradient>
+<radialGradient id="n" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#667088"/></radialGradient>
+<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffd93f"/><stop offset="1" stop-color="#ffae1a"/></linearGradient>
+<filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter><clipPath id="c"><path d="${arch}Z"/></clipPath></defs>
+<rect width="1200" height="630" fill="url(#f)"/><g clip-path="url(#c)"><rect width="1200" height="630" fill="url(#w)"/><g fill="#d8402b" opacity=".2">${[...Array(16)].map((_,i)=>{const p=a=>`${600+1200*Math.cos(a)} ${170+1200*Math.sin(a)}`,q=Math.PI/8;return`<path d="M600 170L${p(i*q)}L${p((i+.5)*q)}Z"/>`}).join('')}</g>${pins}</g>
+<path d="${arch}" fill="none" stroke="#7a4d00" stroke-width="20"/><path d="${arch}" fill="none" stroke="#ffd23f" stroke-width="11"/>
+<g transform="translate(600 158)"><ellipse cx="22" cy="28" rx="96" ry="90" fill="#3a1400" opacity=".45" filter="url(#s)"/><g transform="scale(.94) translate(-256 -246)"><circle cx="256" cy="246" r="98" fill="url(#m)"/><path d="M200 262C214 206 284 196 314 232C286 226 244 236 200 262Z" fill="#ffe36b" opacity=".85"/><path d="M214 290C250 254 296 252 322 266C296 296 246 312 214 290Z" fill="#ff8f7a" opacity=".85"/><ellipse cx="218" cy="196" rx="31" ry="18" transform="rotate(-38 218 196)" fill="#fff" opacity=".95"/><path d="M326 282A78 78 0 0 1 284 318" stroke="#c8f6ff" stroke-width="10" fill="none" stroke-linecap="round"/></g></g>
+<g font-family="WenQuanYi Zen Hei" font-weight="400" font-size="186" stroke-linejoin="round" paint-order="stroke">
+${text(20,'fill="#3a1400" stroke="#3a1400" stroke-width="44" opacity=".4" filter="url(#s)"')}${text(12,'fill="#5c0b07" stroke="#5c0b07" stroke-width="42"')}${text(0,'fill="#a3170f" stroke="#a3170f" stroke-width="42"')}${text(0,'fill="url(#y)" stroke="url(#y)" stroke-width="9"')}</g>
+${[...Array(9)].map((_,i)=>{const x=600+(i-4)*128,on=i%2===0;return(on?`<circle cx="${x}" cy="560" r="66" fill="url(#g)"/>`:'')+`<circle cx="${x}" cy="560" r="34" fill="#c0892a"/><circle cx="${x}" cy="560" r="26" fill="${on?'url(#l)':'#3d0806'}"/>`}).join('')}</svg>`)
+</script></html>

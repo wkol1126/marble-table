@@ -15,6 +15,10 @@
 2. 執行 `python3 build.py`，會重新產生根目錄的 `index.html`、`manifest.webmanifest` 和 `sw.js`。
 3. 提交並推送，手機上的版本之後開啟時會自動更新。
 
+## 連結預覽圖
+
+傳連結時顯示的圖片是 `og.jpg`，原稿在 `src/og.html`（1200×630）。改圖後請換新檔名，並同步修改 `build.py` 裡的 `og:image`，否則聊天軟體可能一直顯示舊圖。
+
 ## 線上排行榜
 
 分數存在 Firebase 的 Firestore，由 `online.json` 啟用：

@@ -13,6 +13,8 @@ r('content="width=device-width">', '''content="width=device-width,initial-scale=
 <meta name="theme-color" content="#07494d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="彈珠檯"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="發射彈珠，打進亮燈的槽，贏得獎品。">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wkol1126.github.io/marble-table/"><meta property="og:site_name" content="彈珠檯"><meta property="og:title" content="彈珠檯"><meta property="og:description" content="發射彈珠，打進亮燈的槽，贏得獎品。點開就能玩，免下載。"><meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://wkol1126.github.io/marble-table/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="彈珠檯標誌"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">''')
 r('</style>', '''/* 手機 App：避開瀏海與底部橫條，關掉選字、長按選單與下拉重新整理 */
 main{padding-top:max(10px,calc(env(safe-area-inset-top) + 6px));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(16px,2.5vw,env(safe-area-inset-left));padding-right:max(16px,2.5vw,env(safe-area-inset-right))}
