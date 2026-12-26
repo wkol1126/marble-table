@@ -61,7 +61,7 @@ html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}body{-webkit-user-
 <aside>
 <p class="vh">得分 <span id="score">0</span>，剩餘彈珠 <span id="balls">5</span></p>
 <p id="best" class="vh"></p>
-<div id="goal"><h2 id="bt">排行榜<button id="bs" hidden></button></h2><ol id="top"></ol><div id="gr"><p id="gt"></p><button id="cb" aria-haspopup="dialog">收藏 <b id="cbn"></b></button></div><div class="gb"><i id="gf"></i><b></b><b></b><b></b><b></b></div><ol id="gl"><li>小汽車<br>2,000</li><li>玩偶<br>5,000</li><li>機器人<br>9,000</li><li>煙火<br>15,000</li><li>傳說<br>30,000</li></ol></div>
+<div id="goal"><h2 id="bt">排行榜<button id="bs" hidden></button></h2><ol id="top"></ol><div id="gr"><p id="gt"></p><button id="cb" aria-haspopup="dialog">收藏 <b id="cbn"></b></button></div><div class="gb"><i id="gf"></i><b></b><b></b><b></b><b></b></div><ol id="gl"><li>小汽車<br>2,000</li><li>玩偶<br>5,000</li><li>機器人<br>9,000</li><li>煙火<br>15,000</li><li>傳說<br>20,000</li></ol></div>
 <p id="msg" role="status"></p>
 <div><button id="fire">按住蓄力，放開發射</button></div>
 <div id="pws"><button id="pw-clone" disabled aria-pressed="false"><canvas width="52" height="52" aria-hidden="true"></canvas><b>×0</b><span>分身</span></button><button id="pw-navi" disabled aria-pressed="false"><canvas width="52" height="52" aria-hidden="true"></canvas><b>×0</b><span>導航</span></button><button id="pw-drill" disabled aria-pressed="false"><canvas width="52" height="52" aria-hidden="true"></canvas><b>×0</b><span>迴旋</span></button><button id="hb" aria-haspopup="dialog">說明</button></div>
@@ -676,7 +676,7 @@ function music(A,out,t0,id,lead){const S=SONG[id],hz=n=>392*2**(n/12);
 function playMusic(){stopMusic();if(!sound||!ac)return;const cp=ac.createDynamicsCompressor();bus=ac.createGain();bus.gain.value=.9;bus.connect(cp).connect(ac.destination);music(ac,bus,ac.currentTime+.03,prize,calm.matches?0:OPEN)}
 // 結束獎品：[最低分, 名稱, LED 文字, 主色]
 // 等級：門檻、名稱、英文、顏色
-const PZ=[[0,'糖果','CANDY','#ff5fa2'],[2000,'玩具小汽車','TOY CAR','#ff3b2e'],[5000,'絨毛玩偶','PLUSH TOY','#c98a4b'],[9000,'戰鬥機器人','BATTLE ROBOT','#5c9bff'],[15000,'絢爛煙火','FIREWORKS','#ffd23f'],[30000,'傳說獎品','LEGEND','#ffe98a']],prizeOf=s=>PZ.findLastIndex(z=>s>=z[0]);
+const PZ=[[0,'糖果','CANDY','#ff5fa2'],[2000,'玩具小汽車','TOY CAR','#ff3b2e'],[5000,'絨毛玩偶','PLUSH TOY','#c98a4b'],[9000,'戰鬥機器人','BATTLE ROBOT','#5c9bff'],[15000,'絢爛煙火','FIREWORKS','#ffd23f'],[20000,'傳說獎品','LEGEND','#ffe98a']],prizeOf=s=>PZ.findLastIndex(z=>s>=z[0]);
 const OPEN=1.7,CNT=1.1;let prize=0,opened=false,conf=[],fw=[],fwNext=0; // OPEN：禮物盒打開的秒數；CNT：分數累加秒數
 let pc=$('pz').getContext('2d');const pz=$('pz'),pz0=pc,TAU=Math.PI*2,HUE=['#ff4d4d','#ffd23f','#4dff88','#4dc3ff','#d48bff','#ff8ac6','#fff2c0'];
 const P={
