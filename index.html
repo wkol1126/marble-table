@@ -68,7 +68,7 @@ html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}body{-webkit-user-
 <div id="pws"><button id="pw-clone" disabled aria-pressed="false"><canvas width="52" height="52" aria-hidden="true"></canvas><b>×0</b><span>分身</span></button><button id="pw-navi" disabled aria-pressed="false"><canvas width="52" height="52" aria-hidden="true"></canvas><b>×0</b><span>導航</span></button><button id="pw-drill" disabled aria-pressed="false"><canvas width="52" height="52" aria-hidden="true"></canvas><b>×0</b><span>迴旋</span></button><button id="hb" aria-haspopup="dialog">說明</button></div>
 <div><div class="g"><i id="bar"></i><u id="mark" hidden></u></div><div class="row"><span id="pw"></span><span id="lastp"></span></div></div>
 </aside></main>
-<dialog id="cab" class="dlg" aria-labelledby="ch"><div class="dw"><header><h2 id="ch">收藏櫃 <span id="cbt"></span></h2><button id="cx">關閉</button></header><p>每局結束依得分送一款獎品，每級隨機。紀錄只存在這台裝置。</p><h3>彈珠外觀<small>集滿一級 4 款就解鎖</small></h3><div id="sk" role="group" aria-label="彈珠外觀"></div><p id="skm" role="status"></p><div id="cbl"></div></div></dialog>
+<dialog id="cab" class="dlg" aria-labelledby="ch"><div class="dw"><header><h2 id="ch">收藏櫃 <span id="cbt"></span></h2><button id="cx">關閉</button></header><p>每局結束依得分送一款獎品，每級 4 款，由左到右機率是 50%、30%、15%、5%。紀錄只存在這台裝置。</p><h3>彈珠外觀<small>集滿一級 4 款就解鎖</small></h3><div id="sk" role="group" aria-label="彈珠外觀"></div><p id="skm" role="status"></p><div id="cbl"></div></div></dialog>
 <dialog id="help" class="dlg" aria-labelledby="hh"><div id="hw" class="dw"><header><h2 id="hh">說明</h2><button id="hx">關閉</button></header>
 <h3>怎麼玩</h3><ul><li>按住空白鍵或黃色按鈕蓄力，放開就發射。</li><li>有一顆落在亮燈槽就算命中，全沒中才失去彈珠。</li><li>燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。</li><li>分數越高，亮燈越少、黑洞越多。</li></ul>
 <h3>寶盒和特殊珠</h3><ul><li>碰到寶盒就能打開，隨機得到一顆特殊珠。</li><li>特殊珠可以留著，想用的那一回合先按它的按鈕再發射。</li><li>特殊珠不佔彈珠數，彈珠用完後還能繼續用。</li></ul><div id="gems"></div>
@@ -803,8 +803,8 @@ function cosmos(W,H,X0,Y0,sz,a,still){const al=Math.min(1,a*2.5),g=pc.createRadi
  pc.globalCompositeOperation='lighter';for(let i=0;i<70;i++){const n=i*2.4,f=(a*.35+Math.abs(Math.sin(i*91.7)*437.5)%1)%1,r=f*f*Math.max(W,H)*.75,x=X0+r*Math.cos(n),y=Y0+r*Math.sin(n),k=still?.98:.9;pc.globalAlpha=al*Math.min(1,f*2);P.line([[X0+r*k*Math.cos(n),Y0+r*k*Math.sin(n)],[x,y]],i%4?'#ffffff':HUE[i%7],1+f*1.6)}
  pc.translate(X0,Y0);pc.rotate(a*.2);pc.globalAlpha=al*.2;for(let i=0;i<14;i++){pc.rotate(TAU/14);P.poly([[0,0],[-sz*.3,-sz*2.6],[sz*.3,-sz*2.6]],item===3?HUE[i%7]:i%2?'#ffd23f':'#ff9d1f')}
  for(let i=0;i<3&&!still;i++){const f=a*.9-i*.22;if(f>0&&f<1){pc.globalAlpha=(1-f)*.8;pc.strokeStyle='#ffe98a';pc.lineWidth=5*(1-f)+1;pc.beginPath();pc.arc(0,0,f*sz*3,0,TAU);pc.stroke()}}pc.restore();if(!still&&a<.35){pc.save();pc.globalAlpha=(1-a/.35)*.55;pc.fillStyle='#fff6d0';pc.fillRect(0,0,W,H);pc.restore()}}
-// 每級 4 款，最後一款是稀有（機率 RARE）：[名稱, 記分板英文, 光芒顏色, 畫法]
-const RARE=.1,KIT=[
+// 每級 4 款，由左到右越來越難拿到（機率 ODDS），最後一款是稀有：[名稱, 記分板英文, 光芒顏色, 畫法]
+const ODDS=[.5,.3,.15,.05],KIT=[
  [['棒棒糖','LOLLIPOP','#ff5fa2',lolly],['牛奶糖','MILK CANDY','#8fd0ff',toffee],['棉花糖','COTTON CANDY','#ffb3d8',floss],['彩虹糖罐','RAINBOW JAR','#ffd23f',jar]],
  [['跑車','SPORTS CAR','#ff3b2e',race],['消防車','FIRE TRUCK','#ff6a3a',fire],['挖土機','DIGGER','#ffb800',digger],['黃金賽車','GOLD RACER','#ffd23f',f1]],
  [['小熊','TEDDY BEAR','#c98a4b',bear],['兔子','BUNNY','#ff9cc6',bunny],['企鵝','PENGUIN','#4dc3ff',penguin],['獨角獸','UNICORN','#d48bff',unicorn]],
@@ -815,8 +815,8 @@ const RARE=.1,KIT=[
 const got=()=>{const g=Array.isArray(mem.got)?mem.got:[];return KIT.map((k,i)=>k.map((_,j)=>+g[i]?.[j]||0))},gotN=()=>got().flat().filter(Boolean).length;
 // 外觀：mem.skin 是選用的編號，-1 為經典；是否解鎖由收藏紀錄推算
 const full=i=>got()[i].every(Boolean),wear=k=>{skin=Number.isInteger(k)&&k>=0&&k<SKIN.length&&full(k)?k:-1};
-let item=0,fresh=false,lastItem=[],fit4=-1; // fit4：這一局剛解鎖的外觀
-function draw1(t){let j=3;if(Math.random()>=RARE)do j=rnd(3);while(j===lastItem[t]);lastItem[t]=j;const g=got();fresh=!g[t][j];g[t][j]++;mem.got=g;item=j;fit4=fresh&&full(t)?t:-1;if(fit4>=0){mem.skin=fit4;wear(fit4)}store()}
+let item=0,fresh=false,fit4=-1; // fit4：這一局剛解鎖的外觀
+function draw1(t){let x=Math.random(),j=0;while(j<3&&(x-=ODDS[j])>=0)j++;const g=got();fresh=!g[t][j];g[t][j]++;mem.got=g;item=j;fit4=fresh&&full(t)?t:-1;if(fit4>=0){mem.skin=fit4;wear(fit4)}store()}
 
 // 煙火：位置以時間直接計算，不累積狀態
 function rocket(W,H,t){const n=()=>Math.random();fw.push({x:W*(.12+.76*n()),y:H*(.1+.42*n()),t,R:Math.min(W,H)*(.2+.17*n())*(item===3?.7:1),c:HUE[Math.floor(n()*7)],d:HUE[Math.floor(n()*7)],k:[0,3,4,Math.floor(n()*4)][item],s:n()*6,snd:false})}
