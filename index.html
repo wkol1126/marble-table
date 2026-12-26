@@ -59,7 +59,11 @@ li.on{background:var(--r);border-color:var(--r);color:#fff;background:#b81d12;bo
 /* 手機 App：避開瀏海與底部橫條，關掉選字、長按選單與下拉重新整理 */
 main{padding-top:max(10px,calc(env(safe-area-inset-top) + 6px));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(16px,2.5vw,env(safe-area-inset-left));padding-right:max(16px,2.5vw,env(safe-area-inset-right))}
 html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}
-</style></head><body><main>
+</style><script>
+if(location.hostname==='wkol1126.github.io'){self.dataLayer=[];self.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());
+gtag('config','G-QWLTNFH0D3',{allow_google_signals:false,allow_ad_personalization_signals:false,app_mode:matchMedia('(display-mode:standalone)').matches||navigator.standalone?'installed':'browser'});
+self.track=(n,p)=>gtag('event',n,p||{});const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-QWLTNFH0D3';document.head.append(s)}
+</script></head><body><main>
 <header><h1>夜市彈珠王</h1><div class="btn"><button id="snd" aria-pressed="true">音效：開</button><button id="new">重新開始</button></div></header>
 <div class="box"><canvas id="cv" role="img" aria-label="彈珠檯：右側通道發射，底部十六個槽，亮紅燈的槽可以得分"></canvas>
 <div id="over" hidden><canvas id="pz" aria-hidden="true"></canvas><div id="ot"><h2 id="oh"></h2><p id="og"></p><p id="op"></p><div id="ob"><label for="nm">名字</label><input id="nm" hidden maxlength="8" autocomplete="off" enterkeyhint="done" aria-label="排行榜上的名字" placeholder="輸入名字"><button id="again">再玩一局</button></div></div></div></div>
@@ -77,13 +81,13 @@ html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}body{-webkit-user-
 <h3>怎麼玩</h3><ul><li>按住空白鍵或黃色按鈕蓄力，放開就發射。</li><li>有一顆落在亮燈槽就算命中，全沒中才失去彈珠。</li><li>燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。</li><li>分數越高，亮燈越少、黑洞越多。</li></ul><button id="tg">重看新手引導</button>
 <h3>寶盒和特殊珠</h3><ul><li>碰到寶盒就能打開，隨機得到一顆特殊珠。</li><li>特殊珠可以留著，想用的那一回合先按它的按鈕再發射。</li><li>特殊珠不佔彈珠數，彈珠用完後還能繼續用。</li></ul><div id="gems"></div>
 <h3>亮燈得分（紅色是目前這一回合）</h3><ol id="lad"></ol>
-<h3>特殊釘和機關</h3><div id="kinds"></div></div></dialog>
+<h3>特殊釘和機關</h3><div id="kinds"></div><h3>隱私</h3><ul><li>線上版用 Google Analytics（含 cookie）統計遊玩次數、分數和來源，不會把你輸入的名字傳給 Google。</li></ul></div></dialog>
 <div id="tu" hidden><div id="tr"></div><div id="tb" role="dialog" aria-labelledby="th" aria-describedby="tp"><small id="ts"></small><h2 id="th"></h2><p id="tp" aria-live="polite"></p><div><button id="tk">略過</button><button id="tn">下一步</button></div></div></div>
 <div id="pod" hidden role="dialog" aria-modal="true" aria-label="頒獎台"><canvas id="pdc" aria-hidden="true"></canvas><div id="pb"><p id="pm" role="status"></p><button id="pgo">繼續</button></div></div>
 <div id="box" hidden role="dialog" aria-modal="true" aria-label="開寶盒"><canvas id="xc" aria-hidden="true"></canvas><div id="bb"><p id="bm" role="status"></p><button id="bgo">打開</button></div></div>
 <div id="slot" hidden role="dialog" aria-modal="true" aria-label="吃角子老虎機"><canvas id="sc" aria-hidden="true"></canvas><div id="sb"><p id="sm" role="status"></p><button id="stop">停！</button></div></div>
 <script>
-self.BOARD={"projectId": "marble-table-cb90b"};
+self.BOARD={"projectId": "marble-table-cb90b", "gaId": "G-QWLTNFH0D3"};
 {let f=null,data=null;const K='marble-table-run';try{data=JSON.parse(localStorage.getItem(K)||'null')}catch{}
 const save=()=>{if(f)try{const s=f();localStorage.setItem(K,JSON.stringify(s.over?null:s))}catch{}};
 window.claude={hot:{data,snapshot:g=>{f=g}}};document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save)}

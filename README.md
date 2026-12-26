@@ -28,3 +28,7 @@
 ```
 
 沒有這個檔案時，遊戲只用裝置上的排行榜。資料庫規則在 `firestore.rules`，要貼到 Firebase 主控台的 Firestore Database →「規則」並發布。要刪除不當的名字或假分數，在主控台的 `scores` 集合裡刪除那一筆即可。
+
+## 流量統計
+
+`online.json` 的 `gaId` 是 Google Analytics 的評估 ID，只在正式網址計算，不傳送玩家名字。拿掉 `gaId` 再執行 `python3 build.py` 就會停用。自訂事件：`tutorial_complete`、`tutorial_skip`、`game_start`、`game_end`。
