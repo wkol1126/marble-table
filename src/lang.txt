@@ -252,3 +252,6 @@
 黑貓 | Black cat | 黒猫 | 검은 고양이
 天燈 | Sky lantern | ランタン | 천등
 經典彈珠 | Classic marble | クラシックビー玉 | 클래식 구슬
+每次打破本機最高紀錄，就隨機解鎖一款。 | Each time you beat this device's best score, one is unlocked at random. | この端末の最高記録を更新するたびに、ランダムで1つ解放されます。 | 이 기기의 최고 기록을 깰 때마다 하나가 무작위로 해제됩니다.
+打破本機最高紀錄就能解鎖 | Beat this device's best score to unlock | この端末の最高記録を更新すると解放 | 이 기기의 최고 기록을 깨면 해제됩니다
+。解鎖新頭像：{0} | . New avatar: {0} | 。新アイコン：{0} | . 새 아바타: {0}
