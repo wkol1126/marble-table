@@ -233,3 +233,22 @@
 冠軍！ | Champion! | 優勝！ | 우승!
 亞軍！ | 2nd place! | 準優勝！ | 준우승!
 季軍！ | 3rd place! | 3位！ | 3위!
+# 頭像
+頭像 | Avatar | アイコン | 아바타
+換頭像 | Change avatar | アイコンを変える | 아바타 변경
+選擇頭像 | Choose avatar | アイコンを選ぶ | 아바타 선택
+線上排行榜的頭像，下次破自己的紀錄時才會更新。 | Your avatar on the online ranking updates the next time you beat your own record. | オンライン順位のアイコンは、次に自己記録を更新したときに変わります。 | 온라인 순위의 아바타는 다음에 자기 기록을 깰 때 바뀝니다.
+夜市角色 | Night market characters | 夜市のキャラクター | 야시장 캐릭터
+獎品頭像 | Prize avatars | 景品アイコン | 상품 아바타
+收藏櫃拿到哪款獎品，就解鎖哪款頭像。 | Win a prize to unlock its avatar. | 景品を手に入れると、そのアイコンが使えます。 | 상품을 얻으면 그 아바타가 해제됩니다.
+使用中：{0} | In use: {0} | 使用中：{0} | 사용 중: {0}
+這是「{0}」級的獎品，拿到就解鎖 | A prize in the {0} tier. Win it to unlock | 「{0}」ランクの景品。手に入れると解放 | "{0}" 등급 상품입니다. 얻으면 해제됩니다
+珍珠奶茶 | Bubble tea | タピオカミルクティー | 버블티
+香雞排 | Fried chicken | 台湾唐揚げ | 닭튀김
+金魚 | Goldfish | 金魚 | 금붕어
+醒獅 | Lion dancer | 獅子舞 | 사자춤
+柴犬 | Shiba | 柴犬 | 시바견
+夜市老闆 | Stall owner | 屋台の店主 | 노점 사장님
+黑貓 | Black cat | 黒猫 | 검은 고양이
+天燈 | Sky lantern | ランタン | 천등
+經典彈珠 | Classic marble | クラシックビー玉 | 클래식 구슬
