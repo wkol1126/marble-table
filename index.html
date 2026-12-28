@@ -43,7 +43,6 @@ li.on{background:var(--r);border-color:var(--r);color:#fff;background:#b81d12;bo
 .btn{display:flex;gap:8px}
 #over{position:absolute;inset:0;top:var(--led,0);display:grid;grid-template-columns:minmax(0,1fr);place-items:end center;overflow:hidden;background:#042a30ed;border-radius:0 0 18px 18px;text-align:center;padding:16px}
 #go{position:absolute;inset:0;z-index:14;display:grid;place-items:center;pointer-events:none;opacity:0;font:italic 900 clamp(72px,22vw,170px)/1 "Arial Black",Impact,"Noto Sans TC",sans-serif;letter-spacing:-.03em;color:#ffd93f;-webkit-text-stroke:.14em #a3170f;paint-order:stroke fill;text-shadow:0 .07em 0 #5c0b07,0 .16em .2em #0009}#go.on{animation:go 1.5s ease-out both}@keyframes go{0%{opacity:0;transform:scale(1.9)}14%{opacity:1;transform:scale(.94)}22%,55%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){#go.on{animation-name:gof}@keyframes gof{0%,60%{opacity:1}100%{opacity:0}}}
-#wg{position:absolute;inset:0;z-index:13;display:grid;place-content:start center;padding-top:13%;justify-items:center;gap:6px;pointer-events:none;opacity:0;font-size:clamp(26px,7vw,44px);line-height:1.2;font-weight:900;color:#ffe36b;text-shadow:0 3px 0 #5c0b07,0 4px 12px #000}#wg canvas{width:clamp(54px,15vw,120px);height:auto;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 10px #000a)}#wg span{padding:4px 18px;border-radius:14px;background:#04181ce0}#wg.on{animation:wg 3s ease-out both}@keyframes wg{0%{opacity:0;transform:translateY(-60px) scale(.5)}10%{opacity:1;transform:translateY(0) scale(1.15)}16%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}@media(prefers-reduced-motion:reduce){#wg.on{animation-name:gof}}
 #lb{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:center;font-size:15px;font-weight:700}#lb span+span{color:var(--soft);font-weight:500}:root[lang=en] #lb span+span{display:none}#lg{min-height:44px;font:700 16px/1.2 inherit;font-family:inherit;padding:0 10px;border-radius:10px;border:2px solid var(--soft);background:var(--bg);color:var(--ink)}:root[lang=en] #lb{grid-template-columns:auto minmax(0,1fr)}
 :root[lang=zh-Hans] body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}:root:not([lang^=zh]) body{font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans KR","Malgun Gothic",sans-serif}:root:not([lang^=zh]) :is(#cbl b,#gl li){white-space:normal;overflow-wrap:anywhere;line-height:1.2}#ob label{flex:none;white-space:nowrap}@media(max-width:420px){:root:not([lang^=zh]) h1{font-size:20px}}@media(max-width:359px){:root:not([lang^=zh]) h1{font-size:17px}:root:not([lang^=zh]) #gl li{font-size:10px}:root:not([lang^=zh]) #sk button{font-size:11px}:root:not([lang^=zh]) #ob label{display:none}}:root[lang=ko] body{word-break:keep-all}:root:not([lang^=zh]) #sk{grid-template-columns:repeat(4,minmax(0,1fr))}:root:not([lang^=zh]) #gl li{font-size:11.5px}:root:not([lang^=zh]) #help p{line-height:1.35}
 #tu{position:fixed;inset:0;z-index:15;overflow:hidden}#tu[hidden]{display:none}#tu.go{pointer-events:none}#tr{position:absolute;box-sizing:border-box;border:3px solid var(--y);border-radius:14px;box-shadow:0 0 0 200vmax #020a10b8;pointer-events:none;animation:tur 1.1s ease-in-out infinite alternate}#tu.ok #tr{border-color:#4dff88}@keyframes tur{to{outline:7px solid #ffd23f55}}@media(prefers-reduced-motion:reduce){#tr{animation:none}}
@@ -76,7 +75,7 @@ self.track=(n,p)=>gtag('event',n,p||{});const s=document.createElement('script')
 </script></head><body><main>
 <header><h1>夜市彈珠王</h1><div class="btn"><button id="snd" aria-pressed="true">音效：開</button><button id="new">重新開始</button></div></header>
 <div class="box"><canvas id="cv" role="img" aria-label="彈珠檯：右側通道發射，底部十六個槽，亮紅燈的槽可以得分"></canvas>
-<div id="go" aria-hidden="true">Start!</div><div id="wg" role="status"></div>
+<div id="go" aria-hidden="true">Start!</div>
 <div id="over" hidden><canvas id="pz" aria-hidden="true"></canvas><div id="ot"><h2 id="oh"></h2><p id="og"></p><p id="op"></p><div id="ob"><label for="nm" class="vh">名字</label><input id="nm" hidden maxlength="8" autocomplete="off" enterkeyhint="done" aria-label="排行榜上的名字" placeholder="輸入名字"><button id="av" aria-haspopup="dialog" aria-label="換頭像"></button><button id="again">再玩一局</button></div></div></div></div>
 <aside>
 <p class="vh">得分 <span id="score">0</span>，剩餘彈珠 <span id="balls">5</span></p>
@@ -95,7 +94,7 @@ self.track=(n,p)=>gtag('event',n,p||{});const s=document.createElement('script')
 <h3>怎麼玩</h3><ul><li>按住空白鍵或黃色按鈕蓄力，放開就發射。</li><li>有一顆落在亮燈槽就算命中，全沒中才失去彈珠。</li><li>燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。</li><li>分數越高，亮燈越少、黑洞越多。</li></ul><button id="tg">重看新手引導</button>
 <h3>寶盒和特殊珠</h3><ul><li>碰到寶盒就能打開，隨機得到一顆特殊珠。</li><li>特殊珠可以留著，想用的那一回合先按它的按鈕再發射。</li><li>特殊珠不佔彈珠數，彈珠用完後還能繼續用。</li></ul><div id="gems"></div>
 <h3>亮燈得分（紅色是目前這一回合）</h3><ol id="lad"></ol>
-<h3>特殊釘和機關</h3><div id="kinds"></div><h3>隱私</h3><ul><li>線上版用 Google Analytics（含 cookie）統計遊玩次數、分數和來源，不會把你輸入的名字傳給 Google。</li></ul><p id="ver">V1.2</p></div></dialog>
+<h3>特殊釘和機關</h3><div id="kinds"></div><h3>隱私</h3><ul><li>線上版用 Google Analytics（含 cookie）統計遊玩次數、分數和來源，不會把你輸入的名字傳給 Google。</li></ul><p id="ver">V1.2.1</p></div></dialog>
 <div id="tu" hidden><div id="tr"></div><div id="tb" role="dialog" aria-labelledby="th" aria-describedby="tp"><small id="ts"></small><h2 id="th"></h2><p id="tp" aria-live="polite"></p><div><button id="tk">略過</button><button id="tn">下一步</button></div></div></div>
 <div id="hof" hidden role="dialog" aria-modal="true" aria-label="名人堂"><canvas id="hfc" aria-hidden="true"></canvas><div id="hfb"><p id="hfm" role="status"></p><button id="hfgo">繼續</button></div></div>
 <div id="pod" hidden role="dialog" aria-modal="true" aria-label="頒獎台"><canvas id="pdc" aria-hidden="true"></canvas><div id="pb"><p id="pm" role="status"></p><button id="pgo">繼續</button></div></div>
@@ -570,7 +569,7 @@ function enter(){const L=TOP(),n=mem.name||TR('玩家');mine=null;$('nm').hidden
  const can=k=>fits(k,score,n)||LST(k).filter(v=>v.s>=score).length<3;if(NET&&(can('net')||!wkOff&&can('wk')))mem.draft={n,s:score,a:myAv(),w:curW()};store();won=place();if(won||mem.draft){$('nm').value=mem.name||'';$('nm').hidden=false}}else won=null;avBtn();board()}
 $('nm').oninput=()=>{const v=$('nm').value.trim(),n=v||TR('玩家');mem.name=v;if(mine)mine.n=n;if(mem.draft)mem.draft.n=n;won=place();store();board()};
 // 名字打完就送出；沒改名字則在按「再玩一局」時送出
-$('nm').onchange=()=>{if(avd.open||avGo)return;if(!podWait&&!famed&&won?.[0]==='名人堂')podWait=1;if(podWait)openPod();if(mem.draft){$('nm').hidden=true;submit()}};
+$('nm').onchange=()=>{if(avd.open||avGo)return;if(!podWait&&!famed&&cer())podWait=1;if(podWait)openPod();if(mem.draft){$('nm').hidden=true;submit()}};
 addEventListener('online',sync);
 $('nm').onfocus=()=>$('nm').select();
 $('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('nm').blur()}};
@@ -717,7 +716,7 @@ const hint=()=>say(mv>0?TR`燈號會往右移動，射中 ${num(PT*n*2)} 分、�
 const ready=()=>{clearTimeout(timer);st='ready';tgCue();back=ball?.push.length&&!calm.matches?{t0:performance.now(),ids:ball.push.map(v=>v.id)}:null;ball=null;pops=[];flash=0;{const l=stageOf(score);if(l>level)notice('LEVEL '+(l+1),GRN,1300);else if(mv)notice('MOVING LIGHTS',AMB,1300);else if(lucky())notice('LUCKY WARP',AMB,1300);else if(tgP!==null)notice('HIT THE TARGET',AMB,1300);else if(box)notice('TREASURE BOX',AMB,1300);level=l;paint(l)}hint();hud();if(sel)say(balls<1?TR`一般彈珠用完，裝上${PW[sel][0]}，繼續發射`:TR`裝上${PW[sel][0]}：${PW[sel][1].split('，')[0]}`);draw();loop();tutGo()};
 let goP=false,booted=false;const goShow=()=>{goP=false;const e=$('go');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
 $('go').onanimationend=()=>$('go').classList.remove('on');
-function start(){clearTimeout(wkT);$('wg').classList.remove('on');goP=true;stopMusic();chargeOff();closePod();slot=chest=null;$('slot').hidden=$('box').hidden=true;bag={clone:0,navi:0,drill:0};sel=null;mine=won=null;if(mem.draft)submit();else sync();$('nm').blur();board();level=0;clearTimeout(timer);score=shots=hits=streak=0;note=null;rec=false;fx=[];balls=5;power=null;$('fire').classList.remove('on');$('over').hidden=true;arm(false);light();avGot=0;if(booted&&mem.avp)unlockAv();ready();gauge();if(booted&&!tut)goShow()}
+function start(){goP=true;stopMusic();chargeOff();closePod();slot=chest=null;$('slot').hidden=$('box').hidden=true;bag={clone:0,navi:0,drill:0};sel=null;mine=won=null;if(mem.draft)submit();else sync();$('nm').blur();board();level=0;clearTimeout(timer);score=shots=hits=streak=0;note=null;rec=false;fx=[];balls=5;power=null;$('fire').classList.remove('on');$('over').hidden=true;arm(false);light();avGot=0;if(booted&&mem.avp)unlockAv();ready();gauge();if(booted&&!tut)goShow()}
 // 流量統計：只有 build.py 產生的線上版才有 self.track，其他地方不做事
 const track=(n,p)=>{try{self.track?.(n,p)}catch{}};
 // 新手引導：第一次玩才出現。1 看目標、2 真的發射一次、3 看獎品；力道太小掉回通道就停在第 2 步再試
@@ -924,14 +923,15 @@ function drawPrize(now){const W=pz.clientWidth,H=pz.clientHeight;if(!W)return;if
  if(fit4>=0&&a>.9){const f=still?1:Math.min(1,(a-.9)/.35),e=1+2.7*(f-1)**3+1.7*(f-1)**2;pc.save();pc.translate(-1.28,-.72);pc.scale(e,e);for(let i=0;i<10;i++){pc.rotate(TAU/10);P.poly([[-.07,-.3],[.07,-.3],[0,-.56]],'#ffd23f')}P.circ(0,0,.38,'#ffe98a');dress(pc,0,0,.33,fit4,still?0:a*1.6);pc.font='900 .23px "Noto Sans TC",sans-serif';pc.textAlign='center';pc.textBaseline='middle';pc.lineWidth=.08;pc.lineJoin='round';pc.strokeStyle='#1a0d2c';pc.strokeText(TR('新彈珠'),0,.52);pc.fillStyle='#ffe98a';pc.fillText(TR('新彈珠'),0,.52);pc.restore()}
  pc.restore();
  if(a>0&&a<3.2)for(const c of conf){const x=X0+c.vx*(1-Math.exp(-2*a))/2*1.6,y=Y0+c.vy*(1-Math.exp(-2*a))/2*1.6+sz*.55*a*a;pc.save();pc.translate(x,y);pc.rotate(c.r+c.w*a);pc.globalAlpha=Math.min(1,(3.2-a));pc.scale(1,Math.cos(a*7+c.r));pc.fillStyle=c.c;pc.fillRect(-4,-2.5,8,5);pc.restore()}}
-// 頒獎台：名人堂前三名才頒獎，接在名人堂動畫之後。台上是當下名人堂的前三名，分別拿金、銀、銅獎盃；玩家是第一名時可以開香檳
+// 頒獎台：只頒給本週前三名（進名人堂的改播名人堂動畫）。台上是本週榜當下的前三名，分別拿金、銀、銅獎盃；玩家是第一名時可以開香檳
 const PMET=[['#fff6b8','#ffc21f','#a86400'],['#ffffff','#b9c6d6','#5d6b80'],['#ffd9b0','#d9803a','#7a3a10']],PSUIT=['#e0251a','#1f7fd1','#1f9a5b'],PX=[0,-3,3],PH=[3.1,2.35,1.8],PON=[1.3,1,.7],PCUP=[2.9,2.4,1.9],PEND=3.4;
 let pod=null,podWait=0,hof=null,famed=false; // famed：這一局已經播過名人堂動畫
 const latePod=()=>{if(podWait&&st==='over'&&performance.now()-endAt>podIn())openPod()};
-// 登上名人堂：先播名人堂動畫，前三名再接頒獎台
-function openPod(){if(!podWait)return;clearTimeout(podWait);podWait=0;if(won?.[0]!=='名人堂'||st!=='over')return;shut();const{L,me}=netTop('net'),r=L.indexOf(me);if(r<0)return;famed=true;hof={L,r,t0:performance.now(),snd:0};stopMusic();$('hof').hidden=false;$('hfm').textContent=TR`名人堂第 ${r+1} 名`;$('hfgo').focus({preventScroll:true});
+// 典禮：進名人堂只播名人堂動畫；沒進名人堂但在本週前三名，上頒獎台
+const cer=()=>won?.[0]==='名人堂'||won?.[0]==='本週'&&won[1]<4;
+function openPod(){if(!podWait)return;clearTimeout(podWait);podWait=0;if(!cer()||st!=='over')return;shut();const at=k=>{const{L,me}=netTop(k);return[L,L.indexOf(me)]},[L,r]=at('net');if(r<0){const[w,n]=wkOn()?at('wk'):[[],-1];if(n<0||n>2)return;famed=true;stopMusic();showPod(w,n);return}famed=true;stopMusic();hof={L,r,t0:performance.now(),snd:0};$('hof').hidden=false;$('hfm').textContent=TR`名人堂第 ${r+1} 名`;$('hfgo').focus({preventScroll:true});
  if(calm.matches){hof.t0-=99e3;say(TR`名人堂第 ${r+1} 名`);drawHof(performance.now())}else{hofTune();loop()}}
-function showPod(L,r){pod={L,r,t0:performance.now(),ct:0,pop:0,till:0,drops:[],em:0,snd:0};$('pod').hidden=false;$('pm').textContent=TR`名人堂第 ${r+1} 名`;$('pgo').textContent=r?TR('繼續'):TR('開香檳！');$('pgo').focus({preventScroll:true});
+function showPod(L,r){pod={L:L.slice(0,3),r,t0:performance.now(),ct:0,pop:0,till:0,drops:[],em:0,snd:0};$('pod').hidden=false;$('pm').textContent=TR`本週第 ${r+1} 名`;$('pgo').textContent=r?TR('繼續'):TR('開香檳！');$('pgo').focus({preventScroll:true});
  if(calm.matches){pod.t0-=99e3;say(TR`頒獎：第 ${r+1} 名`);drawPod(performance.now())}else{fanfare();loop()}}
 function closePod(){pod=hof=null;clearTimeout(podWait);podWait=0;$('pod').hidden=$('hof').hidden=true}
 // 名人堂動畫：聚光燈亮起、布幕拉開，刻著玩家頭像的金牌落下，桂冠一片片長出來，名字刻上銅牌，最後點亮牆上那一格
@@ -939,7 +939,7 @@ const HSLAM=1.95,HTTL=4.1,HEND=4.9,hq=$('hfc').getContext('2d');
 function hofTune(){tone(62,.5,.4,'sine',.05);noise(1.3,.09,'lowpass',500,.45,.4);tone(80,.45,.45,'sine',HSLAM);tone(1568,1.2,.05,'sine',HSLAM);noise(.18,.35,'lowpass',900,HSLAM);
  [0,4,7,12,16,19,24,28,31].forEach((n,i)=>tone(262*2**(n/12),.6,.08,'triangle',2.15+i*.095));for(let i=0;i<9;i++)tone(2300+i%3*420,.05,.035,'square',3.1+i*.1);
  for(const[n,at]of[[0,0],[7,0],[12,0],[16,0],[5,.55],[9,.55],[12,.55],[17,.55],[7,1.1],[12,1.1],[16,1.1],[24,1.1]])tone(196*2**(n/12),at>1?2.4:.8,.06,'sawtooth',HTTL+at);[24,28,31,36].forEach((n,i)=>tone(523*2**(n/12-1),.7,.06,'sine',HTTL+1.2+i*.09))}
-function tapHof(btn){const h=hof,now=performance.now();if(!h||now-h.t0<500)return;wake();const t=(now-h.t0)/1000;if(t<HEND){h.t0=now-HEND*1000;return}if(btn||t>HEND+.4){hof=null;$('hof').hidden=true;if(h.r<3)showPod(h.L.slice(0,3),h.r)}}
+function tapHof(btn){const h=hof,now=performance.now();if(!h||now-h.t0<500)return;wake();const t=(now-h.t0)/1000;if(t<HEND){h.t0=now-HEND*1000;return}if(btn||t>HEND+.4){hof=null;$('hof').hidden=true}}
 $('hof').onpointerdown=e=>{if(e.button||e.target===$('hfgo'))return;e.preventDefault();tapHof(false)};$('hfgo').onclick=()=>tapHof(true);
 function drawHof(now){const h=hof,W=innerWidth,V=innerHeight,q=Math.min(devicePixelRatio||1,2),c=hq,el=$('hfc'),still=calm.matches;if(!h)return;if(el.width!==Math.round(W*q)||el.height!==Math.round(V*q)){el.width=Math.round(W*q);el.height=Math.round(V*q)}
  const t=(now-h.t0)/1000,u=Math.min(W*.098,(V-128)/14.2,58),y0=(V-128-14*u)/2,X=W/2,my=y0+5.75*u,v=h.L[h.r],cl=x=>Math.max(0,Math.min(1,x)),out=x=>1-(1-cl(x))**3,back=x=>{x=cl(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2},GO=(y,r)=>{const g=c.createLinearGradient(0,y-r,0,y+r);g.addColorStop(0,'#fff3b8');g.addColorStop(.45,'#ffc93a');g.addColorStop(1,'#9a5a06');return g},fit=(s,x,y,z,w)=>{c.font=`900 ${z}px "Noto Sans TC",sans-serif`;const l=c.measureText(s).width;if(l>w)c.font=`900 ${z*w/l}px "Noto Sans TC",sans-serif`;c.fillText(s,x,y);return Math.min(l,w)};
@@ -976,10 +976,6 @@ function drawHof(now){const h=hof,W=innerWidth,V=innerHeight,q=Math.min(devicePi
  // 布幕
  {const o=still?1:out((t-.5)/1.15),bw=W/2+4,ow=bw*(1-o)+Math.min(.35*u,W*.04)*o;for(const s of[-1,1]){c.save();if(s>0){c.translate(W,0);c.scale(-1,1)}const n=9;for(let i=0;i<n;i++){const x=ow*i/n,g=c.createLinearGradient(x,0,x+ow/n,0);g.addColorStop(0,'#5e0a12');g.addColorStop(.45,'#c21f2a');g.addColorStop(1,'#4a060e');c.fillStyle=g;c.fillRect(x,0,ow/n+1,V)}c.fillStyle='#ffc93a';c.fillRect(ow-.12*u,0,.12*u,V);c.restore()}if(!still&&t<.5){c.fillStyle=`rgba(5,1,4,${.75*(1-t/.5)})`;c.fillRect(0,0,W,V)}}
  if(!still&&!h.snd&&sl>0){h.snd=1;buzz([60,40,120])}}
-// 進入本週前三名：結算畫面上跳出獎盃，幾秒後自己消失，不擋操作
-let wkT=0;
-function showWk(){if(st!=='over'||won?.[0]!=='本週'||won[1]>3||cab.open||avd.open||$('rkd').open)return;const e=$('wg'),s=document.createElement('span');s.textContent=TR`本週第 ${won[1]} 名`;e.replaceChildren(trophy(won[1]-1),s);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');[523,659,784,1047].forEach((f,i)=>tone(f,.25,.09,'triangle',i*.09));buzz([30,30,60])}
-$('wg').onanimationend=()=>$('wg').classList.remove('on');
 function noise(d,v,type,fq,at=0,atk=.01){if(!sound||!ac)return;const t=ac.currentTime+at,b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;f.type=type;f.frequency.value=fq;a.gain.setValueAtTime(.0005,t);a.gain.linearRampToValueAtTime(v,t+atk);a.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(f).connect(a).connect(ac.destination);s.start(t)}
 function fanfare(){for(const[n,at,d]of[[0,.1,.16],[0,.28,.16],[0,.46,.16],[5,.64,.5],[9,1.16,.3],[12,1.48,.9]])for(const k of[0,4,7])tone(392*2**((n+k)/12),d,.045,'sawtooth',at);noise(3.4,.05,'bandpass',1100,.6,.9)}
 // 按鈕或點畫面：動畫未完先快轉；第一名先開香檳，再點畫面可以繼續噴，按鈕則是離開
@@ -1033,7 +1029,7 @@ $('pod').onpointerdown=e=>{if(e.button||e.target===$('pgo'))return;e.preventDefa
 $('nm').onblur=()=>{if(podWait&&!avd.open&&!avGo)openPod()};
 let endAt=0;const podIn=()=>calm.matches?1200:(OPEN+(prize===5?4.6:2.4))*1000;
 const opText=()=>$('op').textContent=TR`發射 ${shots} 次，命中 ${hits} 次`+(mem.draft?TR('。名字會公開顯示'):rec?'':TR`。最高紀錄 ${num(best())} 分`)+(avGot?TR`。解鎖新頭像：${AVN[avGot]}`:'');
-function end(){st='over';ball=null;pops=[];flash=0;endAt=performance.now();prize=prizeOf(score);draw1(prize);track('game_end',{score,shots,hits,prize_tier:prize+1,prize_name:KIT[prize][item][0],new_prize:fresh?1:0});opened=false;conf=[];fw=[];fwNext=0;playMusic();avGot=0;if(mem.avp)unlockAv();enter();opText();$('over').hidden=false;say(TR('彈珠用完了'));hud();draw();drawPrize(endAt);$('again').focus({preventScroll:true});clearTimeout(podWait);famed=false;clearTimeout(wkT);if(won?.[0]==='本週'&&won[1]<4)wkT=setTimeout(showWk,calm.matches?600:(OPEN+.9)*1000);podWait=won?.[0]==='名人堂'?setTimeout(()=>{if(document.activeElement!==$('nm')&&!cab.open&&!avd.open&&!$('rkd').open)openPod()},podIn()):0;loop()}
+function end(){st='over';ball=null;pops=[];flash=0;endAt=performance.now();prize=prizeOf(score);draw1(prize);track('game_end',{score,shots,hits,prize_tier:prize+1,prize_name:KIT[prize][item][0],new_prize:fresh?1:0});opened=false;conf=[];fw=[];fwNext=0;playMusic();avGot=0;if(mem.avp)unlockAv();enter();opText();$('over').hidden=false;say(TR('彈珠用完了'));hud();draw();drawPrize(endAt);$('again').focus({preventScroll:true});clearTimeout(podWait);famed=false;podWait=cer()?setTimeout(()=>{if(document.activeElement!==$('nm')&&!cab.open&&!avd.open&&!$('rkd').open)openPod()},podIn()):0;loop()}
 // 重新開始：已有進度時要按第二下確認
 let armed=0;function arm(on){clearTimeout(armed);armed=on?setTimeout(()=>arm(false),3000):0;$('new').textContent=on?TR('確定重來？'):TR('重新開始')}
 // 收藏櫃：每級 4 款；拿到的會動，還沒拿到的只有黑影
