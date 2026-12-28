@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""由 src/index.html 產生根目錄的手機主畫面版。改遊戲後重跑這支即可，版本號會自動更新。"""
+"""由 src/index.html 產生根目錄的手機主畫面版。改遊戲後重跑這支即可，快取識別碼會自動更新。"""
 import hashlib, json, pathlib, re
 root = out = pathlib.Path(__file__).parent
 # 翻譯表 src/lang.txt → src/index.html 的 DIC；簡體用字表轉換
@@ -69,4 +69,4 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.al
 self.addEventListener('fetch',e=>{{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
  e.respondWith(caches.open(V).then(async c=>(e.request.mode==='navigate'?await c.match('./'):await c.match(e.request,{{ignoreSearch:true}}))||fetch(e.request)))}});
 ''')
-print('版本', h)
+print('快取識別碼', h)
