@@ -1,22 +1,33 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
+    // 名人堂：歷來最高分，不重置
     match /scores/{id} {
       // 任何人都能看排行榜，一次最多 10 筆
       allow list: if request.query.limit <= 10;
       // 同一台裝置的同一個名字只有一筆，而且只能被更高的分數取代；不能刪除
-      allow create: if ok();
-      allow update: if ok() && request.resource.data.s > resource.data.s;
-      function ok() {
-        let d = request.resource.data;
-        return id.matches('^[0-9a-f]{16}-[0-9a-f]{2,64}$')
-          && d.keys().hasOnly(['n', 's', 't', 'a']) && d.keys().hasAll(['n', 's', 't'])
-          && d.n is string && d.n.size() >= 1 && d.n.size() <= 8
-          && d.s is int && d.s > 0 && d.s <= 300000 && d.s % 100 == 0
-          // a 是頭像編號，可以沒有
-          && (!('a' in d) || (d.a is int && d.a >= 0 && d.a <= 99))
-          && d.t == request.time;
-      }
+      allow create: if ok(id);
+      allow update: if ok(id) && request.resource.data.s > resource.data.s;
+    }
+    // 每週榜：每週一 00:00（台灣時間）換到下一個週次，只有當週可以寫入
+    match /weeks/{w}/scores/{id} {
+      allow list: if request.query.limit <= 10;
+      allow create: if ok(id) && thisWeek(w);
+      allow update: if ok(id) && thisWeek(w) && request.resource.data.s > resource.data.s;
+    }
+    function thisWeek(w) {
+      let t = request.time.toMillis() + 288000000;
+      return w.matches('^[0-9]{4}$') && t >= int(w) * 604800000 && t < (int(w) + 1) * 604800000;
+    }
+    function ok(id) {
+      let d = request.resource.data;
+      return id.matches('^[0-9a-f]{16}-[0-9a-f]{2,64}$')
+        && d.keys().hasOnly(['n', 's', 't', 'a']) && d.keys().hasAll(['n', 's', 't'])
+        && d.n is string && d.n.size() >= 1 && d.n.size() <= 8
+        && d.s is int && d.s > 0 && d.s <= 300000 && d.s % 100 == 0
+        // a 是頭像編號，可以沒有
+        && (!('a' in d) || (d.a is int && d.a >= 0 && d.a <= 99))
+        && d.t == request.time;
     }
   }
 }
