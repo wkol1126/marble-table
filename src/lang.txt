@@ -23,7 +23,6 @@
 煙火 | Fireworks | 花火 | 불꽃
 傳說 | Legend | 伝説 | 전설
 按住蓄力，放開發射 | Hold, then release | 長押しして、離す | 길게 눌렀다 놓기
-按一下，繼續 | Tap to continue | タップして次へ | 눌러서 계속
 分身 | Clone | 分身 | 분신
 導航 | Homing | 誘導 | 유도
 迴旋 | Drill | ドリル | 회전
