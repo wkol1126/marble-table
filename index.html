@@ -94,7 +94,7 @@ self.track=(n,p)=>gtag('event',n,p||{});const s=document.createElement('script')
 <h3>怎麼玩</h3><ul><li>按住空白鍵或黃色按鈕蓄力，放開就發射。</li><li>有一顆落在亮燈槽就算命中，全沒中才失去彈珠。</li><li>燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。</li><li>分數越高，亮燈越少、黑洞越多。</li></ul><button id="tg">重看新手引導</button>
 <h3>寶盒和特殊珠</h3><ul><li>碰到寶盒就能打開，隨機得到一顆特殊珠。</li><li>特殊珠可以留著，想用的那一回合先按它的按鈕再發射。</li><li>特殊珠不佔彈珠數，彈珠用完後還能繼續用。</li></ul><div id="gems"></div>
 <h3>亮燈得分（紅色是目前這一回合）</h3><ol id="lad"></ol>
-<h3>特殊釘和機關</h3><div id="kinds"></div><h3>隱私</h3><ul><li>線上版用 Google Analytics（含 cookie）統計遊玩次數、分數和來源，不會把你輸入的名字傳給 Google。</li></ul><p id="ver">V1.2.4</p></div></dialog>
+<h3>特殊釘和機關</h3><div id="kinds"></div><h3>隱私</h3><ul><li>線上版用 Google Analytics（含 cookie）統計遊玩次數、分數和來源，不會把你輸入的名字傳給 Google。</li></ul><p id="ver">V1.2.5</p></div></dialog>
 <div id="tu" hidden><div id="tr"></div><div id="tb" role="dialog" aria-labelledby="th" aria-describedby="tp"><small id="ts"></small><h2 id="th"></h2><p id="tp" aria-live="polite"></p><div><button id="tk">略過</button><button id="tn">下一步</button></div></div></div>
 <div id="hof" hidden role="dialog" aria-modal="true" aria-label="名人堂"><canvas id="hfc" aria-hidden="true"></canvas><div id="hfb"><p id="hfm" role="status"></p><button id="hfgo">繼續</button></div></div>
 <div id="pod" hidden role="dialog" aria-modal="true" aria-label="頒獎台"><canvas id="pdc" aria-hidden="true"></canvas><div id="pb"><p id="pm" role="status"></p><button id="pgo">繼續</button></div></div>
@@ -575,7 +575,7 @@ $('nm').onfocus=()=>$('nm').select();
 $('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('nm').blur()}};
 function ladder(){$('lad').innerHTML=LV.map(([m,t,a])=>`<li class="${m===n?'on':''}"${m===n?' aria-current="true"':''}><b>${m===2&&n===2?TR(off?'偶數槽':'單數槽'):TR(t)}</b><span>${TR`${num(PT*m*(mv?2:1))} 分・彈珠 +${a*(mv?2:1)}`}</span></li>`).join('')}
 function hud(){$('score').textContent=score;$('balls').textContent=balls;$('best').textContent=TR`最高紀錄 ${num(Math.max(best(),score))} 分`; ladder();goal();bagUI();
- $('fire').disabled=st!=='ready'&&power===null;$('fire').textContent=TR('按住蓄力，放開發射');save()}
+ $('fire').disabled=st!=='ready'&&power===null&&!(st==='fly'&&ball?.fail);$('fire').textContent=TR('按住蓄力，放開發射');save()}
 // 吃角子老虎機：打中飛靶後彈出，彈珠先停在半空；按一下依序停下三個轉輪，三個相同送 JACK 顆彈珠
 const TGP=.2,WINP=1/6,JACK=8,SN=6;let tgP=null,slot=null;
 // 飛靶登場音效：翅膀拍動、往上滑的哨音、兩聲提示。瀏覽器要玩家先按過一次才准出聲，所以還不能播時留到按下蓄力那一刻
@@ -731,7 +731,8 @@ function aim(){if($('tu').hidden)return;const c=cv.getBoundingClientRect(),f=$('
  Object.assign(B.style,{left:x+'px',top:(up?Math.max(6,t-h-24):u+22)+'px'});B.style.setProperty('--ax',Math.max(24,Math.min(w0-24,m-x))+'px')}
 function tutGo(){if(!tut)return;if(tut===1)guide(1);else if(shots>tutS)guide(3);else{tutS=-1;guide(2)}}
 $('tn').onclick=()=>guide(tut===1?2:0);$('tk').onclick=()=>guide(0);$('tu').onpointerdown=e=>e.stopPropagation();addEventListener('resize',aim);addEventListener('scroll',aim,{passive:true});
-function press(){if(st!=='ready'||power!==null)return;wake();tgCue();chargeOn();power=0;held=performance.now();$('fire').classList.add('on');loop()}
+function press(){if(st==='fly'&&ball?.fail&&!slot&&!chest)land(); // 沒射進盤面的彈珠還在掉，也能直接重射
+ if(st!=='ready'||power!==null)return;wake();tgCue();chargeOn();power=0;held=performance.now();$('fire').classList.add('on');loop()}
 // 變金色的時刻：出生時就是金色的從出生算起，其餘找最接近的黃金釘事件
 function goldTimes(r){for(const b of r.balls)if(b.gold)b.gt=b.gAt??b.t0}
 function release(go){if(power===null)return;const v=Math.min(VMAX,(performance.now()-held)/1000*RATE);power=null;chargeOff();$('fire').classList.remove('on');
@@ -739,7 +740,7 @@ function release(go){if(power===null)return;const v=Math.min(VMAX,(performance.n
  lastV=v;gauge();$('tu').hidden=true;const pw=sel;round={pts:0,hit:0,add:0,base:score,b0:balls,bag:{...bag},pw};if(pw)bag[pw]--;else balls--;sel=null;shots++;if(shots===1)track('game_start');st='fly';arm(false);
  const navi=pw==='navi'?{i:off+n*rnd(NS/n),mv,mvT}:null,r=launch(q,g,v,sp,wh,undefined,undefined,bh,tgP,{box,pw,navi});
  for(const b of r.balls){b.gt=b.gold?0:Infinity;if(b.t1===Infinity&&!b.lane&&b.bin>=0&&b.fin!==null)r.ev.push({t:b.fin,k:'land',b})}
- goldTimes(r);r.ev.sort((a,b)=>a.t-b.t);ball={navi,push:r.ev.filter(e=>e.k==='push'),balls:r.balls,ev:r.ev,sev:r.ev.filter(e=>KD[e.k]),ei:0,t:0,T:r.ev.some(e=>e.k==='land')||!r.balls.some(b=>b.sunk)?r.T-.5:r.T,won:new Set};tone(140,.16,.2,'square');note=null;if(pw)notice(PW[pw][3],AMB,900);say(pw?TR`${PW[pw][0]}，發射！`:TR('發射！'));if(pw==='drill')for(let i=0;i<10;i++)tone(180+i*28,.09,.06,'sawtooth',i*.05);if(pw==='navi')for(let i=0;i<3;i++)tone(1400,.09,.08,'sine',i*.16);hud();loop()}
+ goldTimes(r);r.ev.sort((a,b)=>a.t-b.t);ball={navi,push:r.ev.filter(e=>e.k==='push'),balls:r.balls,ev:r.ev,sev:r.ev.filter(e=>KD[e.k]),ei:0,t:0,T:r.ev.some(e=>e.k==='land')||!r.balls.some(b=>b.sunk)?r.T-.5:r.T,won:new Set,fail:!r.ev.length&&!r.balls.some(b=>b.sunk||b.bin>=0&&!b.lane)};tone(140,.16,.2,'square');note=null;if(pw)notice(PW[pw][3],AMB,900);say(pw?TR`${PW[pw][0]}，發射！`:TR('發射！'));if(pw==='drill')for(let i=0;i<10;i++)tone(180+i*28,.09,.06,'sawtooth',i*.05);if(pw==='navi')for(let i=0;i<3;i++)tone(1400,.09,.08,'sine',i*.16);hud();loop()}
 function land(){st='result';if(tgP!==null)tgP.t+=ball.t;const seen=ball.balls.filter(b=>b.t1===Infinity&&!b.lane&&b.bin>=0).length,sunk=ball.balls.filter(b=>b.sunk).length;
  if(!seen&&!sunk){if(round.pw){bag[round.pw]++;sel=round.pw}else balls++;shots--;tone(220,.2,.1);ready()} // 沒射進盤面：彈珠還給玩家，直接可以再射
  else{const{pts,hit}=round;if(hit){const a=round.add;hits++;if(hit>1){const T=Math.max(1,tierOf(pts));pops=[{s:'+'+num(pts),x:w*.47,y:(Y(g.top)+Y(g.y5))/2,t0:performance.now(),T}];impact(T,0,(g.top+g.y5)/2,true)}say(seen>1?TR`${seen} 顆中 ${hit} 顆，得 ${num(pts)} 分，彈珠加 ${a} 顆`:TR`命中！得 ${num(pts)} 分，彈珠加 ${a} 顆`);const nb=!rec&&best()>0&&score>best();if(score>best()){if(!rec)mem.avp=1;rec=true}setTimeout(()=>{if(st==='result')nb?notice('NEW BEST!',AMB,750):notice('BALLS',GRN,750,'+'+a)},700);if(score>best()){mem.best={...mem.best,[mode]:score};store()}}
