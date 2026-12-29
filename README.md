@@ -11,6 +11,11 @@
 - iPhone：用 Safari 開啟網址，按「分享」→「加入主畫面」。
 - Android：用 Chrome 開啟網址，按右上選單 →「安裝應用程式」。
 
+## 文件
+
+- `CLAUDE.md`：給 Claude Code 的精簡摘要，每次對話自動載入。
+- `docs/HISTORY.md`：開發歷程、決策原因和踩過的坑。
+
 ## 版次
 
 版次顯示在「說明」最下方，改 `src/index.html` 的 `id="ver"` 和這份 README，再加上同名的 git 標籤（例如 `v1.0`）。`build.py` 印出的版本是離線快取用的識別碼，和版次無關。
@@ -19,7 +24,8 @@
 
 1. 修改 `src/index.html`（遊戲本體）。
 2. 執行 `python3 build.py`，會重新產生根目錄的 `index.html`、`manifest.webmanifest` 和 `sw.js`。
-3. 提交並推送，手機上的版本之後開啟時會自動更新。
+3. 執行 `tests/run.sh` 測試（需要 Playwright，只印失敗的項目）。
+4. 提交並推送，手機上的版本之後開啟時會自動更新。
 
 ## 多語言
 
