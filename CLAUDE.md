@@ -5,7 +5,7 @@
 
 ## 省 token 規則
 
-- `src/index.html` 約 264 KB，**不要整份讀**。有些行超過 1,000 字，`const DIC=` 那行約 50 KB：grep 一定加 `| cut -c1-300`，並排除 `const DIC`。
+- `src/index.html` 約 264 KB，**不要整份讀**。有些行超過 1,000 字，`const DIC=` 那行約 50 KB、`const LOGO=` 約 25 KB：grep 一定加 `| cut -c1-300`，並排除這兩行。
 - 程式有中文註解當路標，先 `grep -n "^// " src/index.html | cut -c1-90` 找位置，再用 `sed -n` 讀那幾行。
 - 根目錄的 `index.html`、`sw.js`、`manifest.webmanifest` 是產生檔，不要讀，也不要手改。
 - 修改用 python 腳本做「唯一字串取代」（`assert t.count(a)==1`），比重寫整段省。刪除整段時先比對 diff，避免多刪。
@@ -36,6 +36,7 @@
 - 文字一律寫繁中並包 `TR('…')` 或 TR`…${v}`；`src/lang.txt` 每行是 `繁中 | English | 日本語 | 한국어`，簡體由 `build.py` 的字表轉換（缺字要補字表）。
 - 狀態 `st`：`ready` → `fly` → `result` → `ready`／`over`。玩家資料在 `mem`（localStorage `marble-table`）。
 - 頭像和獎品編號已存在線上紀錄，只能往後加，不能改順序。
+- 上方標題是 SVG 招牌，由 `src/logo.py` 產生（改名稱或樣式後重跑，再 `build.py`）。
 - 尊重 `prefers-reduced-motion`（`calm.matches`）；最窄支援 320 px。
 - 不傳送玩家名字給 GA；規則檔 `firestore.rules` 改了要請開發者自己貼到 Firebase 主控台。
 
