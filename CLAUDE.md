@@ -27,7 +27,7 @@
 | board | 排行榜視窗、上傳、離線 | pwa | 安裝、離線重開 |
 | avatar | 頭像選擇與顯示 | result | 結算後自動進下一發 |
 | unlock | 頭像解鎖 | fail、retry | 沒射進盤面、立刻重射 |
-| tutorial | 新手引導 | | |
+| tutorial | 新手引導 | music | 背景音樂開關、音量、換局 |
 
 `tests/hook.py` 會在遊戲裡加測試入口，例如 `END(分數)` 直接結束一局、`HOF()`、`POD()`、`STT()`、`G()`。
 
@@ -37,6 +37,7 @@
 - 狀態 `st`：`ready` → `fly` → `result` → `ready`／`over`。玩家資料在 `mem`（localStorage `marble-table`）。
 - 頭像和獎品編號已存在線上紀錄，只能往後加，不能改順序。
 - 上方標題是 SVG 招牌，由 `src/logo.py` 產生（改名稱或樣式後重跑，再 `build.py`）。
+- 聲音分兩個開關：`sound`（音效和結束的獎品音樂，`mem.sound`）、`tune`（背景音樂，`mem.music`）。背景音樂由 `bgm()` 即時演奏，沒有音檔；音量是 `BVOL`。
 - 尊重 `prefers-reduced-motion`（`calm.matches`）；最窄支援 320 px。
 - 不傳送玩家名字給 GA；規則檔 `firestore.rules` 改了要請開發者自己貼到 Firebase 主控台。
 

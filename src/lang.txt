@@ -2,8 +2,8 @@
 # --- 主畫面 ---
 夜市彈珠王 | Marble King | ビー玉キング | 구슬왕
 夜市彈珠王（全名） | Night Market Marble King | 夜市ビー玉キング | 야시장 구슬왕
-音效：開 | Sound: on | 音：オン | 소리: 켬
-音效：關 | Sound: off | 音：オフ | 소리: 끔
+音效 | Sound effects | 効果音 | 효과음
+音樂 | Music | 音楽 | 음악
 重新開始 | Restart | やり直す | 다시 시작
 確定重來？ | Sure? | 本当に？ | 정말요?
 彈珠檯：右側通道發射，底部十六個槽，亮紅燈的槽可以得分 | Marble table: shoot from the right lane; slots with a red light at the bottom score points | ビー玉台：右のレーンから発射。下の16スロットのうち赤く光る所が得点 | 구슬판: 오른쪽 통로에서 발사, 아래 16칸 중 빨간 불이 켜진 칸이 득점
