@@ -52,6 +52,12 @@ namespace Marble.View
             stageAt = 0; if (famed) return; famed = true; Row me; var L = ranks.List(Board3.Hall, out me); bool hall = me != null; if (!hall) L = ranks.List(Board3.Week, out me); int i = me == null ? -1 : L.IndexOf(me); if (i < 0 || !hall && i > 2) return;
             stage.Open(hall, hall ? L : L.GetRange(0, Mathf.Min(3, L.Count)), i); HideGift(true); Frame();
         }
+        /// <summary>編輯器選單用：直接播放典禮，名字和分數是範例，不影響遊戲與排行榜。rank 從 0 起。</summary>
+        public void Preview(bool hall, int rank)
+        {
+            if (cabOpen) CloseCab(); rankOpen = setOpen = false; power = -1; var L = new List<Row>(); for (int i = 0; i < (hall ? Ranks.Top : 3); i++) L.Add(new Row { N = i == rank ? T("你") : T("玩家") + " " + (i + 1), S = hall ? 48900 - i * 2300 : 14600 - i * 3200 });
+            stage.Open(hall, L, rank); HideGift(true); Frame();
+        }
         void CloseStage() { stage.Close(); HideGift(false); Frame(); }
         void HideGift(bool hide) { if (show != null) show.gameObject.SetActive(!hide); if (gift != null) gift.gameObject.SetActive(!hide); }
         void RankFrame()

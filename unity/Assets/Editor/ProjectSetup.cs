@@ -26,6 +26,15 @@ public static class ProjectSetup
         Debug.Log("夜市彈珠王：場景已建立，按 Play 就能玩。");
     }
 
+    // 預覽典禮：要先按 Play。畫面上的名字和分數是範例
+    const string P = "夜市彈珠王/預覽/";
+    static void Show(bool hall, int rank) { var g = Object.FindFirstObjectByType<Marble.View.GameMain>(); if (g != null) g.Preview(hall, rank); }
+    [MenuItem(P + "頒獎台：第一名（開香檳）")] static void First() { Show(false, 0); }
+    [MenuItem(P + "頒獎台：第二名")] static void Second() { Show(false, 1); }
+    [MenuItem(P + "頒獎台：第三名")] static void Third() { Show(false, 2); }
+    [MenuItem(P + "名人堂")] static void Fame() { Show(true, 2); }
+    [MenuItem(P + "頒獎台：第一名（開香檳）", true), MenuItem(P + "頒獎台：第二名", true), MenuItem(P + "頒獎台：第三名", true), MenuItem(P + "名人堂", true)] static bool Playing() { return Application.isPlaying; }
+
     [MenuItem("夜市彈珠王/輸出 Windows 版")]
     public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/MarbleKing.exe", BuildTargetGroup.Standalone); }
 
