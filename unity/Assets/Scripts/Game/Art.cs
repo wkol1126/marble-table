@@ -24,7 +24,7 @@ namespace Marble.View
             {
                 Color c; ColorUtility.TryParseHtmlString(m.color, out c); Material q;
                 if (m.alpha < 1) { c.a = m.alpha; q = new Material(glow); q.SetColor("_Color", c); }
-                else { q = new Material(lit); q.SetColor("_Color", c); q.SetFloat("_Metallic", m.metal); q.SetFloat("_Glossiness", m.smooth); q.SetFloat("_Glow", m.glow); }
+                else { q = new Material(lit); q.SetColor("_Color", c); q.SetFloat("_Metallic", m.metal); q.SetFloat("_Glossiness", m.smooth); q.SetFloat("_Glow", m.glow); q.enableInstancing = true; } // 一百多根釘子合併繪製
                 q.name = m.name; mats[m.name] = q;
             }
             mats["wood"].SetTexture("_MainTex", Resources.Load<Texture2D>("board"));

@@ -54,6 +54,11 @@ def board_png(path, n=1024):
     base = np.array([.96, .82, .58]); c = np.repeat(base[None, None], n * n, 0).reshape(n, n, 3)
     c = c * (1 + .03 * g[..., None]) - ray[..., None] * np.array([.03, .11, .13]) - plank[..., None] * .07
     c *= (1 - .25 * np.clip(np.hypot(x - .5, y - .5) - .42, 0, 1))[..., None] + .02 * rng.random((n, n, 1))
+    # 每根釘子根部的暗影（畫在木紋上，不增加繪圖負擔）；被迴旋珠拔起時看起來像釘孔
+    px, py = (x - .5) * (W + WR) * K + (WR - W) / 2 * K, (FLOOR - TOP) * K * y + TOP * K; dark = np.ones((n, n))
+    for r, L in enumerate(ROWS):
+        for v in L: d = np.hypot(px - v * K, py - (Y0 + r * H) * K); dark *= 1 - .4 * np.exp(-(d / .05) ** 2) - .3 * np.exp(-(d / .022) ** 4)
+    c *= dark[..., None]
     img = bpy.data.images.new('board', n, n); img.pixels = np.concatenate([np.clip(c, 0, 1)[::-1], np.ones((n, n, 1))], 2).astype(np.float32).ravel()
     img.filepath_raw = path; img.file_format = 'PNG'; img.save(); return img
 
@@ -174,7 +179,9 @@ for z in (-.27, .27): LN.append(lathe([(.1, z - .03), (.1, z + .03)], 'gold', Ma
 for i in range(9): a = i * 2 * math.pi / 9; LN.append(tube([(.2 * math.cos(a), .2 * math.sin(a), -.17), (.262 * math.cos(a), .262 * math.sin(a), 0), (.2 * math.cos(a), .2 * math.sin(a), .17)], .005, 'darkred', res=0))
 LN += [tube([(0, 0, .3), (0, 0, .5)], .012, 'gold'), lathe([(.02, -.3), (.035, -.5), (.03, -.56)], 'gold', Matrix(), 10)]; part('lantern', LN)
 # ---------- 檯面零件（中心在檯面表面，朝玩家凸出） ----------
-part('nail', [lathe([(.01, 0), (.01, .15), (.022, .155), (.02, .172), (0, .18)], 'steel', FACE, 8, True)])
+# 釘子：銅底座、鋼釘身、銅環托著圓頂釘頭。釘頭比釘身寬，但高過彈珠，不影響看到的碰撞位置
+part('nail', [lathe([(.031, -.01), (.031, .006), (.021, .018), (.013, .022)], 'gold', FACE, 12), lathe([(.011, .0), (.011, .132)], 'steel', FACE, 10, True), lathe([(.017, .124), (.031, .131), (.031, .137), (.0275, .141)], 'gold', FACE, 16),
+              lathe([(.027, .137), (.027, .145), (.0253, .154), (.0203, .163), (.0112, .169), (0, .171)], 'steel', FACE, 16, True)])
 part('lamp_on', [lathe([(.075, 0), (.07, .035), (.04, .06), (0, .068)], 'lampon', FACE, 16, True)]); part('lamp_off', [lathe([(.075, 0), (.07, .035), (.04, .06), (0, .068)], 'lampoff', FACE, 16, True)])
 F = at(0, 0, -.13)
 def disc(m, r=.1): return [lathe([(r * .55, 0), (r, .05), (r, .1), (r * .9, .115)], m, FACE, 24), torus(r, .012, 'white', at(0, 0, -.1)), ]
