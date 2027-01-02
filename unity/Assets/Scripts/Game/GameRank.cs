@@ -76,8 +76,8 @@ namespace Marble.View
             float t = stage.T, s = cam.WorldToScreenPoint(Stage.NameAt(0) + Vector3.right).x - cam.WorldToScreenPoint(Stage.NameAt(0)).x; int n = stage.Rank + 1;
             if (stage.Hall)
             {
-                var v = stage.Rows[stage.Rank]; float a = Mathf.Clamp01((t - 3.3f) / .3f); var p = cam.WorldToScreenPoint(Stage.PlaqueAt(.16f)); var q = cam.WorldToScreenPoint(Stage.PlaqueAt(-.26f)); var ink = new Color(.2f, .07f, .02f, a);
-                Text(new Rect(p.x - 1.55f * s, H - p.y - .35f * s, 3.1f * s, .7f * s), v.N, .46f * s, ink); Text(new Rect(q.x - 1.5f * s, H - q.y - .2f * s, 3 * s, .4f * s), T("{0} 分", v.S.ToString("N0")), .27f * s, ink);
+                var v = stage.Rows[stage.Rank]; float a = Mathf.Clamp01((t - 3.3f) / .3f); var p = cam.WorldToScreenPoint(Stage.PlaqueAt(.16f)); var q = cam.WorldToScreenPoint(Stage.PlaqueAt(-.26f)); var ink = new Color(1, .95f, .75f, a);
+                Text(new Rect(p.x - 1.55f * s, H - p.y - .35f * s, 3.1f * s, .7f * s), v.N, .46f * s, ink, TextAnchor.MiddleCenter, true); Text(new Rect(q.x - 1.5f * s, H - q.y - .2f * s, 3 * s, .4f * s), T("{0} 分", v.S.ToString("N0")), .27f * s, ink, TextAnchor.MiddleCenter, true);
                 if (t > Stage.Title) { float z = 1 + 1.2f * Mathf.Pow(1 - Mathf.Clamp01((t - Stage.Title) / .28f), 3); Text(new Rect(x, 3 * u, w, 13 * u), T("名人堂"), 11 * u * z, Gold, TextAnchor.MiddleCenter, true); Text(new Rect(x, 16 * u, w, 8 * u), RankText(Board3.Hall, n), 5.5f * u, Color.white, TextAnchor.MiddleCenter, true); }
             }
             else
