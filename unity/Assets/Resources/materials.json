@@ -1,0 +1,270 @@
+{
+"items": [
+{
+"name": "red",
+"color": "#c3201a",
+"metal": 0.1,
+"smooth": 0.68,
+"glow": 0
+},
+{
+"name": "darkred",
+"color": "#6e0f0c",
+"metal": 0.1,
+"smooth": 0.55,
+"glow": 0
+},
+{
+"name": "gold",
+"color": "#ffc13a",
+"metal": 1,
+"smooth": 0.75,
+"glow": 0
+},
+{
+"name": "steel",
+"color": "#d5dbe2",
+"metal": 1,
+"smooth": 0.78,
+"glow": 0
+},
+{
+"name": "wood",
+"color": "#ffffff",
+"metal": 0,
+"smooth": 0.45,
+"glow": 0
+},
+{
+"name": "darkwood",
+"color": "#8a4f26",
+"metal": 0,
+"smooth": 0.4,
+"glow": 0
+},
+{
+"name": "black",
+"color": "#15100e",
+"metal": 0.2,
+"smooth": 0.6,
+"glow": 0
+},
+{
+"name": "white",
+"color": "#fff8ea",
+"metal": 0,
+"smooth": 0.6,
+"glow": 0
+},
+{
+"name": "cream",
+"color": "#ffe9bd",
+"metal": 0,
+"smooth": 0.5,
+"glow": 0
+},
+{
+"name": "lampon",
+"color": "#ff3a22",
+"metal": 0,
+"smooth": 0.7,
+"glow": 2.6
+},
+{
+"name": "lampoff",
+"color": "#4a0f0c",
+"metal": 0,
+"smooth": 0.75,
+"glow": 0
+},
+{
+"name": "bulb",
+"color": "#ffdf8a",
+"metal": 0,
+"smooth": 0.7,
+"glow": 3
+},
+{
+"name": "lantern",
+"color": "#f0281a",
+"metal": 0,
+"smooth": 0.5,
+"glow": 0.9
+},
+{
+"name": "signglow",
+"color": "#ffd93f",
+"metal": 0,
+"smooth": 0.6,
+"glow": 0.8
+},
+{
+"name": "split",
+"color": "#8d4bef",
+"metal": 0.2,
+"smooth": 0.7,
+"glow": 0.25
+},
+{
+"name": "burst",
+"color": "#ff6a14",
+"metal": 0.2,
+"smooth": 0.7,
+"glow": 0.25
+},
+{
+"name": "magnet",
+"color": "#2458e0",
+"metal": 0.2,
+"smooth": 0.7,
+"glow": 0.25
+},
+{
+"name": "bump",
+"color": "#10a35c",
+"metal": 0.2,
+"smooth": 0.7,
+"glow": 0.25
+},
+{
+"name": "goldpin",
+"color": "#ffb400",
+"metal": 0.8,
+"smooth": 0.75,
+"glow": 0.2
+},
+{
+"name": "wormA",
+"color": "#00c2e6",
+"metal": 0.1,
+"smooth": 0.7,
+"glow": 1.2
+},
+{
+"name": "wormB",
+"color": "#f0389c",
+"metal": 0.1,
+"smooth": 0.7,
+"glow": 1.2
+},
+{
+"name": "void",
+"color": "#0a0618",
+"metal": 0,
+"smooth": 0.1,
+"glow": 0
+},
+{
+"name": "voidring",
+"color": "#ff9a2e",
+"metal": 0.1,
+"smooth": 0.6,
+"glow": 1.5
+},
+{
+"name": "marble",
+"color": "#2f9fd8",
+"metal": 0.1,
+"smooth": 0.92,
+"glow": 0.05
+},
+{
+"name": "swirl",
+"color": "#fff2b0",
+"metal": 0.1,
+"smooth": 0.9,
+"glow": 0.1
+},
+{
+"name": "marblegold",
+"color": "#ffc02a",
+"metal": 0.9,
+"smooth": 0.86,
+"glow": 0.15
+},
+{
+"name": "clone",
+"color": "#a45cff",
+"metal": 0.1,
+"smooth": 0.9,
+"glow": 0.25
+},
+{
+"name": "navi",
+"color": "#12b886",
+"metal": 0.1,
+"smooth": 0.9,
+"glow": 0.25
+},
+{
+"name": "drill",
+"color": "#ff6a1a",
+"metal": 0.1,
+"smooth": 0.9,
+"glow": 0.25
+},
+{
+"name": "shield",
+"color": "#48c8ff",
+"metal": 0,
+"smooth": 0.9,
+"glow": 1
+},
+{
+"name": "chest",
+"color": "#a5622a",
+"metal": 0,
+"smooth": 0.5,
+"glow": 0
+},
+{
+"name": "pink",
+"color": "#ff6fae",
+"metal": 0,
+"smooth": 0.65,
+"glow": 0
+},
+{
+"name": "blue",
+"color": "#3f8dff",
+"metal": 0.3,
+"smooth": 0.7,
+"glow": 0
+},
+{
+"name": "brown",
+"color": "#b9783f",
+"metal": 0,
+"smooth": 0.15,
+"glow": 0
+},
+{
+"name": "tan",
+"color": "#f0c894",
+"metal": 0,
+"smooth": 0.15,
+"glow": 0
+},
+{
+"name": "eye",
+"color": "#ff4a3a",
+"metal": 0,
+"smooth": 0.7,
+"glow": 2
+},
+{
+"name": "glass",
+"color": "#a8dcf5",
+"metal": 0.2,
+"smooth": 0.92,
+"glow": 0
+},
+{
+"name": "green",
+"color": "#2fa84f",
+"metal": 0,
+"smooth": 0.5,
+"glow": 0
+}
+]
+}

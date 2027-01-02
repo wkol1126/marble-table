@@ -1,0 +1,204 @@
+using System.Collections.Generic;
+using Marble.Core;
+using UnityEngine;
+
+namespace Marble.View
+{
+    /// <summary>遊戲進入點。按下 Play 會自動建立，任何場景都可以執行，不需要手動擺物件。</summary>
+    public sealed class GameMain : MonoBehaviour
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            foreach (var o in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                foreach (var c in o.GetComponentsInChildren<Camera>()) c.gameObject.SetActive(false);
+                foreach (var l in o.GetComponentsInChildren<Light>()) l.gameObject.SetActive(false);
+            }
+            new GameObject("夜市彈珠王").AddComponent<GameMain>();
+        }
+
+        static readonly string[] PrizeName = { "糖果", "玩具小汽車", "絨毛玩偶", "戰鬥機器人", "絢爛煙火", "傳說獎品" }, PowerName = { "", "分身珠", "導航珠", "迴旋珠" };
+        static readonly string[] PowerNote = { "", "射出後變成 5 顆", "自動轉向亮燈槽", "推開釘子，筆直落下" }, Sym = { "７", "♥", "♣", "★", "◆", "●" };
+        static readonly Color[] SymC = { new Color(.85f, .1f, .1f), new Color(.9f, .15f, .35f), new Color(.15f, .6f, .2f), new Color(.95f, .65f, 0), new Color(.1f, .5f, .9f), new Color(.1f, .6f, .5f) };
+        static readonly Color[] Back = { Hex(0x07494d), Hex(0x143c7c), Hex(0x4a2473), Hex(0x613810), Hex(0x1d1a26) }; static readonly Color Gold = Hex(0xffd23f), Red = new Color(1, .29f, .21f), Green = new Color(.27f, 1, .47f), Cyan = new Color(.28f, .85f, 1);
+        static Color Hex(int v) { return new Color((v >> 16 & 255) / 255f, (v >> 8 & 255) / 255f, (v & 255) / 255f); }
+
+        sealed class Pop { public string S; public Vector3 P; public float At; public int Tier; }
+        Game g; Art art; BoardView view; Sfx sfx; Camera cam; string msg = ""; float power = -1, held, shake, shakeUntil, overAt, freeze; int level, best; bool newBest; double clickAt = -1;
+        readonly List<Pop> pops = new List<Pop>(); Transform show, loot; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot; GameObject veil;
+
+        void Awake()
+        {
+            Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; best = PlayerPrefs.GetInt("best", 0);
+            art = new Art(); view = new BoardView(art); sfx = new Sfx(gameObject); cam = new GameObject("Camera").AddComponent<Camera>(); cam.gameObject.AddComponent<AudioListener>(); cam.fieldOfView = 26; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Back[0]; cam.allowHDR = true;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.5f, .5f, .55f); RenderSettings.ambientEquatorColor = new Color(.42f, .38f, .36f); RenderSettings.ambientGroundColor = new Color(.22f, .18f, .18f);
+            QualitySettings.shadowDistance = 60; QualitySettings.shadows = ShadowQuality.All; QualitySettings.antiAliasing = 4;
+            Lamp(LightType.Directional, new Vector3(38, 28, 0), new Color(1, .94f, .84f), .95f, true); Lamp(LightType.Directional, new Vector3(-10, -50, 0), new Color(.55f, .75f, 1), .25f, false);
+            veil = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(veil.GetComponent<Collider>()); veil.name = "Veil"; veil.transform.SetParent(cam.transform, false); veil.transform.localPosition = new Vector3(0, 0, 9.5f); veil.transform.localScale = new Vector3(40, 40, 1); veil.GetComponent<Renderer>().sharedMaterial = art.Glow(new Color(.03f, .02f, .05f, .8f)); veil.SetActive(false);
+            dot = new Texture2D(1, 1); dot.SetPixel(0, 0, Color.white); dot.Apply();
+            g = new Game((uint)System.Environment.TickCount); g.OnEvent = OnEvent; g.OnSettled = OnSettled; g.OnReady = OnReady; g.OnOver = OnOver; Restart();
+        }
+        static void Lamp(LightType k, Vector3 rot, Color c, float power, bool shadow) { var l = new GameObject("Light").AddComponent<Light>(); l.type = k; l.transform.rotation = Quaternion.Euler(rot); l.color = c; l.intensity = power; l.shadows = shadow ? LightShadows.Soft : LightShadows.None; l.shadowStrength = .6f; l.shadowBias = .01f; l.shadowNormalBias = .1f; }
+
+        void Restart() { if (show != null) Destroy(show.gameObject); if (loot != null) Destroy(loot.gameObject); show = loot = null; power = -1; level = 0; newBest = false; pops.Clear(); g.Start(); view.Led.Note("START!", Gold, 1.2f); }
+
+        // ---------- 遊戲事件 ----------
+        void OnReady()
+        {
+            view.Build(g.L); var L = g.L;
+            if (g.Level > level) view.Led.Note("LEVEL " + (g.Level + 1), Green, 1.3f); else if (L.Mv != 0) view.Led.Note("MOVING", Gold, 1.3f); else if (L.Lucky) view.Led.Note("LUCKY WARP", Gold, 1.3f); else if (L.Tg != null) { view.Led.Note("TARGET", Gold, 1.3f); sfx.Cue(); } else if (L.Box != null) view.Led.Note("TREASURE", Gold, 1.3f);
+            level = g.Level; msg = (L.Mv != 0 ? "燈號會移動，射中 " : L.N == 16 ? "射進第 " + (L.Off + 1) + " 槽，得 " : "每顆進亮燈槽，得 ") + L.Worth.ToString("N0") + " 分、彈珠 +" + L.Gain;
+        }
+        static int Tier(int v) { return Mathf.Clamp(Mathf.FloorToInt(Mathf.Log(v / 200f, 2)), 0, 5); }
+        void Shake(float a, float sec) { shake = a; shakeUntil = Time.time + sec; }
+        void OnEvent(SimEvent e)
+        {
+            switch (e.K)
+            {
+                case Ev.Nail: if (e.V > .35) view.Burst(e.X, e.Y, new Color(1, .96f, .85f), 2, 1.1f, .035f); sfx.Nail(e.V * 1.5); return;
+                case Ev.Click: if (System.Math.Abs(e.T - clickAt) > .03) { clickAt = e.T; sfx.Click(e.V); } return;
+                case Ev.Land: Landed(e); return;
+                case Ev.Push: view.Push(e); view.Burst(e.X, e.Y, Gold, 4, 1.6f, .05f); break;
+                case Ev.Worm: msg = e.Lucky ? "幸運蟲洞！直達亮燈槽" : "蟲洞！從另一端吐出"; view.Led.Note(e.Lucky ? "LUCKY!" : "WORMHOLE", Cyan, .8f); view.Burst(e.X, e.Y, e.I == 0 ? Cyan : new Color(.94f, .22f, .6f), 14, 1.2f); break;
+                case Ev.Out: view.Burst(e.X, e.Y, e.I == 0 ? Cyan : new Color(.94f, .22f, .6f), 14, 1.4f); break;
+                case Ev.Hole: msg = "黑洞！彈珠被吸走，消失了"; view.Led.Note("BLACK HOLE", Red, .9f); view.Burst(e.X, e.Y, new Color(1, .7f, .2f), 12, .9f); break;
+                case Ev.Shield: msg = "被保護罩擋住了，等它關閉再打"; view.Led.Note("BLOCKED", Cyan, .7f); view.Burst(e.X, e.Y, Cyan, 14, 1.8f); break;
+                case Ev.Target: msg = "打中飛靶！"; view.Burst(e.X, e.Y, Color.white, 26, 2.6f, .1f); Open(); break;
+                case Ev.Chest: msg = "撿到寶盒！"; view.Used(e.X, e.Y); view.Burst(e.X, e.Y, Gold, 30, 2.4f, .1f); Open(); loot = art.Spawn("chest", cam.transform, new Vector3(0, -.25f, 8), 7, false); break;
+                case Ev.Clone: msg = "分身！一顆變五顆"; view.Led.Note("CLONE x5", new Color(.75f, .55f, 1), .9f); view.Burst(e.X, e.Y, new Color(.75f, .55f, 1), 30, 2.4f); break;
+                case Ev.Thud: view.Burst(e.X, e.Y, new Color(1, .9f, .7f), 12, 1.4f); break;
+                case Ev.Split: case Ev.Burst: case Ev.Magnet: case Ev.Bump: case Ev.Gold:
+                    int k = (int)e.K - (int)Ev.Split; if (e.Left <= 0) view.Used(e.R, e.J); view.Burst(e.X, e.Y, BoardView.PinColor[k], e.K == Ev.Burst ? 40 : 18, e.K == Ev.Burst ? 3 : 1.8f, .09f); if (e.K == Ev.Burst) Shake(.05f, .26f);
+                    view.Led.Note(new[] { "SPLIT!", "BOOM!", "CAUGHT", "BIG JUMP", "SCORE x2" }[k], BoardView.PinColor[k] * 1.3f, .8f); msg = new[] { "分裂釘！分裂成 3 顆", "爆炸釘！碎成 6 顆，每顆半分", "磁吸釘！吸住後隨機射出", "彈射釘！飛越 3 排釘子", "黃金釘！得分 2 倍" }[k]; break;
+            }
+            sfx.Event(e.K);
+        }
+        void Landed(SimEvent e)
+        {
+            int v = (int)e.V; if (v <= 0) { sfx.Land(); return; } int t = Tier(v); sfx.Score(t); pops.Add(new Pop { S = "+" + v.ToString("N0"), P = Art.P(e.X, Board.Y5 - .01, .3f), At = Time.time, Tier = t });
+            view.Burst(e.X, Board.Floor - .01, e.B.Gold ? Gold : Red, 14 + 11 * t, 1.6f + .4f * t, .08f + .015f * t); view.Led.Note("+" + v, e.B.Gold ? Gold : Red, 1); if (t > 1) { Shake(.015f * t, .2f + .055f * t); freeze = .025f * t; }
+            if (g.Score > best) { newBest = best > 0; best = g.Score; PlayerPrefs.SetInt("best", best); PlayerPrefs.Save(); }
+        }
+        void OnSettled(bool inside)
+        {
+            if (!inside) return;
+            if (g.RoundHit > 0) { msg = (g.RoundSeen > 1 ? g.RoundSeen + " 顆中 " + g.RoundHit + " 顆，得 " : "命中！得 ") + g.RoundPts.ToString("N0") + " 分，彈珠加 " + g.RoundAdd + " 顆"; view.Led.Note("BALLS +" + g.RoundAdd, Green, .9f); if (g.RoundHit > 1) { int t = Mathf.Max(1, Tier(g.RoundPts)); pops.Clear(); pops.Add(new Pop { S = "+" + g.RoundPts.ToString("N0"), P = Art.P(0, .09, .6f), At = Time.time, Tier = t + 1 }); sfx.Score(t); } }
+            else { msg = g.RoundSeen == 0 ? "彈珠被黑洞吸走，沒有得分" : g.RoundSeen > 1 ? g.RoundSeen + " 顆都沒中" : "沒有落在亮燈的槽"; view.Led.Note("MISS", Red, 1); sfx.Lost(); }
+        }
+        void OnOver() { overAt = Time.time; msg = ""; show = art.Spawn("prize_" + g.Prize, cam.transform, new Vector3(0, -.45f, 7), 1.35f, false); sfx.Prize(g.Prize); view.Led.Note("GAME OVER", Gold, 2); }
+
+        // ---------- 老虎機與寶盒 ----------
+        void Open() { power = -1; openAt = Time.time; stopped = opened = false; stopAt = doneAt = 0; reelHit = 0; }
+        void Tap()
+        {
+            float t = Time.time; if (t - openAt < .45f) return;
+            if (g.Over == Overlay.Slot)
+            {
+                if (!stopped) { stopped = true; stopAt = t; g.Spin(); sfx.Launch(); } else if (doneAt > 0 && t - doneAt > .6f) CloseSlot();
+            }
+            else if (!opened) { opened = true; openAt = t; if (loot != null) Destroy(loot.gameObject); loot = art.Spawn(new[] { "", "ball_clone", "ball_navi", "ball_drill" }[(int)g.Loot], cam.transform, new Vector3(0, 0, 8), 1, false); sfx.Open(); }
+            else if (t - openAt > .9f) { if (loot != null) Destroy(loot.gameObject); loot = null; g.CloseChest(); msg = "得到" + PowerName[(int)g.Loot] + "，可以留到任何一回合使用"; }
+        }
+        bool Reach { get { return g.Reels != null && g.Reels[0] == g.Reels[1]; } }
+        bool Jackpot { get { return Reach && g.Reels[1] == g.Reels[2]; } }
+        float ReelEnd(int i) { return stopAt + .55f + i * .42f + (i == 2 && Reach ? 1.1f : 0); }
+        void CloseSlot() { msg = Jackpot ? "大獎！獲得 8 顆彈珠" : "沒有中獎，下次再來"; g.CloseSlot(); }
+        void Overlays()
+        {
+            float t = Time.time;
+            if (g.Over == Overlay.Slot && stopped)
+            {
+                while (reelHit < 3 && t >= ReelEnd(reelHit)) sfx.Reel(reelHit++);
+                if (reelHit == 3 && doneAt == 0) { doneAt = t; if (Jackpot) sfx.Jackpot(); } if (doneAt > 0 && t - doneAt > (Jackpot ? 3.6f : 1.3f)) CloseSlot();
+            }
+            veil.SetActive(loot != null || show != null);
+            if (loot != null)
+            {
+                float k = t - openAt; if (opened) { loot.localPosition = new Vector3(0, .15f + .3f * Mathf.Min(1, k * 2), 7.9f); loot.localScale = Vector3.one * 7 * Mathf.Min(1, k * 3); loot.localRotation = Quaternion.Euler(20, k * 120, 0); }
+                else { float s = Mathf.Min(1, k / .3f); loot.localScale = Vector3.one * 7 * s; loot.localRotation = Quaternion.Euler(-14, 20, k % 1.1f < .5f ? Mathf.Sin(k * 46) * 5 : 0); }
+            }
+            if (show != null) { float k = t - overAt, s = Mathf.Min(1, k / .5f); show.localScale = Vector3.one * 1.35f * (s * (2.2f - 1.2f * s)); show.localRotation = Quaternion.Euler(-8, k * 50, 0); }
+        }
+
+        // ---------- 每格 ----------
+        void Update()
+        {
+            float dt = Mathf.Min(Time.deltaTime, .05f); if (freeze > 0) freeze -= dt; else if (g.Over == Overlay.None) g.Tick(dt);
+            if (power >= 0) { power = Mathf.Min(1, held += dt * (float)(Board.RATE / Board.VMAX)); sfx.Creak(power); }
+            Overlays(); view.Frame(g, Mathf.Max(0, power)); view.Led.Draw(g.Score, g.Balls); pops.RemoveAll(p => Time.time - p.At > 1.3f);
+            sfx.Update(g.Level, g.Phase == Phase.Over ? 0 : g.Over != Overlay.None ? .35f : 1); cam.backgroundColor = Color.Lerp(cam.backgroundColor, Back[g.Level], dt * 3);
+            if (shown.x != Screen.width || shown.y != Screen.height) { shown = new Vector2Int(Screen.width, Screen.height); Frame(); }
+            cam.transform.position = camPos + (Time.time < shakeUntil ? Random.insideUnitSphere * shake : Vector3.zero);
+        }
+        float U { get { return Mathf.Min(Screen.width / 100f, Screen.height / 170f); } }
+        /// <summary>把整台機器放進按鈕以上的畫面，任何長寬比都適用。</summary>
+        void Frame()
+        {
+            camRot = Quaternion.Euler(3, -4, 0); cam.transform.rotation = camRot; cam.ResetAspect(); var box = new Bounds(new Vector3(.13f, -.28f, 0), new Vector3(5.9f, 6.2f, .9f)); float d = 16; var at = box.center; float u = U, y0 = 33 * u / Screen.height, y1 = 1 - 11 * u / Screen.height;
+            for (int k = 0; k < 14; k++)
+            {
+                cam.transform.position = at - camRot * Vector3.forward * d; Vector2 lo = Vector2.one * 9, hi = Vector2.one * -9;
+                for (int i = 0; i < 8; i++) { var v = cam.WorldToViewportPoint(box.center + Vector3.Scale(box.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2 & 1) * 2 - 1))); lo = Vector2.Min(lo, v); hi = Vector2.Max(hi, v); }
+                float h = 2 * d * Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad); var off = (lo + hi) / 2 - new Vector2(.5f, (y0 + y1) / 2); at += camRot * new Vector3(off.x * h * cam.aspect, off.y * h, 0); d *= Mathf.Max((hi.x - lo.x) / .97f, (hi.y - lo.y) / (y1 - y0));
+            }
+            camPos = at - camRot * Vector3.forward * d; cam.transform.position = camPos;
+        }
+
+        // ---------- 介面 ----------
+        void Press() { if (g.Phase == Phase.Over) { if (Time.time - overAt > .8f) Restart(); return; } if (g.Over != Overlay.None) { Tap(); return; } if (power < 0 && g.CanCharge()) { power = held = 0; } }
+        void Release() { if (power < 0) return; double v = held * Board.VMAX; power = -1; sfx.Launch(); g.Fire(v); msg = "發射！"; }
+        void OnApplicationFocus(bool on) { if (!on) power = -1; }
+
+        void Fill(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(r, dot); GUI.color = Color.white; }
+        void Text(Rect r, string s, float size, Color c, TextAnchor a = TextAnchor.MiddleCenter, bool edge = false)
+        {
+            label.fontSize = Mathf.Max(8, (int)size); label.alignment = a; if (edge) { label.normal.textColor = new Color(.15f, .03f, .02f, c.a); float o = Mathf.Max(1, size * .05f); for (int i = 0; i < 8; i++) GUI.Label(new Rect(r.x + Mathf.Cos(i * .785f) * o, r.y + Mathf.Sin(i * .785f) * o, r.width, r.height), s, label); }
+            label.normal.textColor = c; GUI.Label(r, s, label);
+        }
+        bool Button(Rect r, string s, float size, Color back, Color ink, bool hit)
+        {
+            Fill(r, back); Text(r, s, size, ink); return hit && r.Contains(Event.current.mousePosition);
+        }
+        void OnGUI()
+        {
+            if (label == null) label = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Overflow, padding = new RectOffset() };
+            var e = Event.current; float u = U, W = Screen.width, H = Screen.height, w = Mathf.Min(W, 100 * u), x = (W - w) / 2; bool down = e.type == EventType.MouseDown && e.button == 0, used = false;
+            if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Space) { Press(); e.Use(); return; } if (e.rawType == EventType.KeyUp && e.keyCode == KeyCode.Space || e.rawType == EventType.MouseUp && e.button == 0) { Release(); return; }
+            bool modal = g.Over != Overlay.None || g.Phase == Phase.Over;
+            if (!modal)
+            {
+                // 上排：下一個獎品、聲音開關
+                int p = g.Prize; Text(new Rect(x + 3 * u, 2 * u, w * .55f, 7 * u), p < 5 ? "再 " + (Game.PrizeMin[p + 1] - g.Score).ToString("N0") + " 分拿到" + PrizeName[p + 1] : "已拿到最高的傳說獎品", 4 * u, Gold, TextAnchor.MiddleLeft);
+                if (Button(new Rect(x + w - 42 * u, 1.5f * u, 12 * u, 8 * u), sfx.Music ? "音樂" : "音樂關", 3.4f * u, new Color(0, 0, 0, .35f), sfx.Music ? Color.white : Color.gray, down)) { sfx.ToggleMusic(); used = true; }
+                if (Button(new Rect(x + w - 29 * u, 1.5f * u, 12 * u, 8 * u), sfx.Sound ? "音效" : "音效關", 3.4f * u, new Color(0, 0, 0, .35f), sfx.Sound ? Color.white : Color.gray, down)) { sfx.ToggleSound(); used = true; }
+                if (Button(new Rect(x + w - 16 * u, 1.5f * u, 13 * u, 8 * u), "重新開始", 2.9f * u, new Color(0, 0, 0, .35f), Color.white, down)) { Restart(); used = true; }
+                // 下排：訊息、特殊珠、力道、發射
+                Text(new Rect(x, H - 33 * u, w, 7 * u), msg, 4.3f * u, Color.white, TextAnchor.MiddleCenter, true);
+                for (int k = 1; k < 4; k++) { var r = new Rect(x + 3 * u + (k - 1) * 31.5f * u, H - 25.5f * u, 31 * u, 7 * u); bool sel = g.Sel == (Power)k; if (Button(r, PowerName[k] + " ×" + g.Bag[k], 3.6f * u, sel ? Gold : new Color(0, 0, 0, g.Bag[k] > 0 ? .5f : .22f), sel ? Color.black : g.Bag[k] > 0 ? Color.white : Color.gray, down)) { if (power < 0) { g.Pick((Power)k); if (g.Sel == (Power)k) msg = PowerName[k] + "：" + PowerNote[k]; } used = true; } }
+                var bar = new Rect(x + 3 * u, H - 17.5f * u, w - 6 * u, 2.2f * u); Fill(bar, new Color(0, 0, 0, .5f)); Fill(new Rect(bar.x, bar.y, bar.width * .465f, bar.height), new Color(1, 1, 1, .18f)); if (power > 0) Fill(new Rect(bar.x, bar.y, bar.width * power, bar.height), Color.Lerp(Gold, Red, power));
+                var fire = new Rect(x + 3 * u, H - 14.5f * u, w - 6 * u, 12 * u); Fill(new Rect(fire.x, fire.yMax - u, fire.width, u), Hex(0xb88a00)); if (Button(new Rect(fire.x, fire.y, fire.width, fire.height - u), power >= 0 ? "放開發射！" : "按住蓄力，放開發射", 5.2f * u, power >= 0 ? Hex(0xff9d3f) : Gold, Hex(0x3a2000), down)) { Press(); used = true; }
+                foreach (var q in pops) { float t = Time.time - q.At, s = (5 + 2.2f * q.Tier) * u * (t < .15f ? .5f + t / .15f * .7f : Mathf.Max(1, 1.2f - (t - .15f))); var v = cam.WorldToScreenPoint(q.P); Text(new Rect(v.x - 200, H - v.y - t * 9 * u - 50, 400, 100), q.S, s, new Color(1, .88f, .3f, Mathf.Clamp01((1.3f - t) * 3)), TextAnchor.MiddleCenter, true); }
+            }
+            else
+            {
+                Fill(new Rect(0, 0, W, H), new Color(.03f, .02f, .05f, g.Over == Overlay.Slot ? .78f : 0)); float cy = H * .45f;
+                if (g.Over == Overlay.Slot)
+                {
+                    Fill(new Rect(x + 6 * u, cy - 27 * u, 88 * u, 54 * u), Hex(0xb81f17)); Text(new Rect(x, cy - 25 * u, w, 11 * u), doneAt > 0 && Jackpot ? "JACKPOT!" : "LUCKY SLOT", 8 * u, Gold, TextAnchor.MiddleCenter, true);
+                    for (int i = 0; i < 3; i++) { bool fin = stopped && Time.time >= ReelEnd(i); int s = fin ? g.Reels[i] : (int)(Time.time * (15 + i * 2.5f) + i * 2) % Game.Symbols; var r = new Rect(x + (10 + i * 27.5f) * u, cy - 12 * u, 25 * u, 34 * u); Fill(r, fin && Jackpot && doneAt > 0 && (int)(Time.time * 8) % 2 == 0 ? Gold : Hex(0xfff8e4)); var c = SymC[s]; if (!fin) c.a = .55f; Text(r, Sym[s], 18 * u, c); }
+                    Text(new Rect(x, cy + 29 * u, w, 8 * u), doneAt > 0 ? Jackpot ? "大獎！獲得 8 顆彈珠" : "沒有中獎，下次再來" : reelHit == 2 && Reach ? "前兩個相同…！" : stopped ? "轉輪停下中" : "三個相同送 8 顆，按一下停輪", 5 * u, Color.white, TextAnchor.MiddleCenter, true);
+                }
+                else if (g.Over == Overlay.Chest) Text(new Rect(x, H * .62f, w, 14 * u), opened ? "得到" + PowerName[(int)g.Loot] + "！\n" + PowerNote[(int)g.Loot] : "撿到寶盒！按一下打開", 5.5f * u, Color.white, TextAnchor.MiddleCenter, true);
+                else
+                {
+                    Text(new Rect(x, H * .14f, w, 12 * u), "獲得" + PrizeName[g.Prize] + "！", 10 * u, Gold, TextAnchor.MiddleCenter, true); Text(new Rect(x, H * .66f, w, 12 * u), g.Score.ToString("N0") + " 分", 11 * u, Color.white, TextAnchor.MiddleCenter, true);
+                    Text(new Rect(x, H * .66f + 12 * u, w, 7 * u), newBest ? "打破最高分！" : "最高分 " + best.ToString("N0"), 5 * u, newBest ? Gold : Color.white, TextAnchor.MiddleCenter, true);
+                    Button(new Rect(x + 20 * u, H - 18 * u, 60 * u, 12 * u), "再玩一局", 6 * u, Gold, Hex(0x3a2000), false);
+                }
+                if (down) { Press(); used = true; }
+            }
+            if (used) e.Use();
+        }
+    }
+}

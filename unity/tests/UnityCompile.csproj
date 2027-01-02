@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 不用 Unity 編輯器，只確認 C# 能對著 Unity 的組件編譯。RefDir、EditorDir 由 compile.sh 傳入 -->
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><LangVersion>9.0</LangVersion><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>CS1701;CS1702;MSB3277;CS0436</NoWarn></PropertyGroup>
+  <ItemGroup><Compile Include="../Assets/Scripts/**/*.cs" /><Compile Include="../Assets/Editor/**/*.cs" /><Reference Include="$(RefDir)/UnityEngine*.dll" /><Reference Include="$(EditorDir)/UnityEditor.dll" /></ItemGroup>
+</Project>

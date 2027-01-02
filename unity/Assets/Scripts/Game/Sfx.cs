@@ -1,0 +1,82 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Marble.Core;
+using UnityEngine;
+
+namespace Marble.View
+{
+    /// <summary>音效與背景音樂，全部即時合成。音樂在背景執行緒算好再播，換等級時換成更快、更多聲部的版本。</summary>
+    public sealed class Sfx
+    {
+        readonly AudioSource fx, bgm; readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>(); Task<float[]> job; int jobLevel = -1, level = -1; float creakAt;
+        public bool Sound, Music;
+
+        public Sfx(GameObject o)
+        {
+            fx = o.AddComponent<AudioSource>(); bgm = o.AddComponent<AudioSource>(); bgm.loop = true; bgm.volume = 0; fx.playOnAwake = bgm.playOnAwake = false; fx.spatialBlend = bgm.spatialBlend = 0;
+            Sound = PlayerPrefs.GetInt("sound", 1) == 1; Music = PlayerPrefs.GetInt("music", 1) == 1;
+        }
+        public void ToggleSound() { Sound = !Sound; PlayerPrefs.SetInt("sound", Sound ? 1 : 0); PlayerPrefs.Save(); if (!Sound) fx.Stop(); else Play("on", new Tone(660, .12, .1)); }
+        public void ToggleMusic() { Music = !Music; PlayerPrefs.SetInt("music", Music ? 1 : 0); PlayerPrefs.Save(); }
+
+        static AudioClip Clip(string n, float[] d) { var c = AudioClip.Create(n, d.Length, 1, Synth.Rate, false); c.SetData(d, 0); return c; }
+        AudioClip Get(string key, Tone[] t) { AudioClip c; if (!cache.TryGetValue(key, out c)) cache[key] = c = Clip(key, Synth.Render(t)); return c; }
+        void Play(string key, params Tone[] t) { Play(key, 1, t); }
+        void Play(string key, float vol, Tone[] t) { if (Sound) fx.PlayOneShot(Get(key, t), vol); }
+        /// <summary>依序播一串音：f 是頻率、gap 是間隔。</summary>
+        void Run(string key, double d, double v, Wave w, double gap, params double[] f) { var t = new Tone[f.Length]; for (int i = 0; i < f.Length; i++) t[i] = new Tone(f[i], d, v, w, i * gap); Play(key, 1, t); }
+        static double[] Ladder(int n, double f, double q) { var a = new double[n]; for (int i = 0; i < n; i++) a[i] = f * System.Math.Pow(q, i); return a; }
+
+        public void Nail(double v) { int k = Random.Range(0, 8); Play("nail" + k, Mathf.Min(1, (float)v), new[] { new Tone(1500 + k * 115, .06, .12, Wave.Triangle) }); }
+        public void Click(double v) { Play("click", Mathf.Min(1, (float)v), new[] { new Tone(2600, .04, .08) }); }
+        public void Creak(float p) { if (!Sound || Time.time < creakAt) return; int k = Mathf.Min(7, (int)(p * 8)); string n = "creak" + k; AudioClip c; if (!cache.TryGetValue(n, out c)) cache[n] = c = Clip(n, Synth.Creak(k / 7.0, k)); fx.PlayOneShot(c, .45f); creakAt = Time.time + (p >= 1 ? .3f : .11f - .05f * p); }
+        public void Launch() { Play("launch", new Tone(140, .16, .2, Wave.Square)); }
+        public void Lost() { Play("lost", new Tone(196, .18, .12, Wave.Triangle), new Tone(147, .3, .12, Wave.Triangle, .15)); }
+        public void Land() { Play("land", new Tone(180, .12, .08, Wave.Triangle)); }
+        public void Score(int tier)
+        {
+            var t = new List<Tone>(); int[] n = { 0, 4, 7, 12, 16, 19 }; for (int i = 0; i < Mathf.Min(6, 3 + tier); i++) t.Add(new Tone(523 * System.Math.Pow(2, n[i] / 12.0), .25 + tier * .03, .12, Wave.Triangle, i * .075));
+            if (tier > 1) { t.Add(new Tone(62, .18 + tier * .05, .16 + tier * .025)); t.Add(new Tone(93, .18 + tier * .05, .1 + tier * .02)); } Play("score" + tier, 1, t.ToArray());
+        }
+        public void Event(Ev k)
+        {
+            switch (k)
+            {
+                case Ev.Split: Run("split", .12, .12, Wave.Triangle, .06, 660, 880, 1100); break;
+                case Ev.Burst: Run("burst", .35, .2, Wave.Saw, 0, 90, 130, 70); break;
+                case Ev.Magnet: Run("magnet", .1, .07, Wave.Sine, .1, 220, 265, 310, 355, 400, 445, 490, 535, 580); break;
+                case Ev.Bump: Run("bump", .07, .11, Wave.Triangle, .035, Ladder(8, 300, 1.1487)); break;
+                case Ev.Gold: Run("gold", .3, .12, Wave.Triangle, .09, 988, 1319); break;
+                case Ev.Worm: Run("worm", .09, .09, Wave.Sine, .035, 900, 760, 620, 480, 340); break;
+                case Ev.Out: Run("out", .09, .09, Wave.Sine, .03, 380, 550, 720, 890); break;
+                case Ev.Hole: Run("hole", .12, .13, Wave.Saw, .05, Ladder(9, 520, .78)); break;
+                case Ev.Shield: Play("shield", new Tone(1976, .12, .14, Wave.Triangle), new Tone(2960, .22, .08, Wave.Sine, .03)); break;
+                case Ev.Target: Play("target", new Tone(1200, .1, .18, Wave.Square), new Tone(110, .25, .25)); break;
+                case Ev.Clone: Run("clone", .13, .11, Wave.Triangle, .06, Ladder(5, 660, 1.1487)); break;
+                case Ev.Push: Play("push", new Tone(600, .07, .07, Wave.Triangle), new Tone(3300, .05, .03)); break;
+                case Ev.Thud: Play("thud", new Tone(130, .14, .24), new Tone(900, .05, .1, Wave.Triangle)); break;
+                case Ev.Fling: Play("fling", new Tone(300, .2, .16, Wave.Saw)); break;
+                case Ev.Chest: Run("chest", .14, .1, Wave.Triangle, .07, 523, 659, 784, 1047); break;
+            }
+        }
+        public void Cue() { Run("cue", .08, .085, Wave.Sine, .045, Ladder(9, 700, 1.1041)); }
+        public void Reel(int i) { Play("reel" + i, new Tone(180, .1, .2, Wave.Square), new Tone(620 + i * 160, .12, .12, Wave.Triangle)); }
+        public void Jackpot() { Run("jackpot", .2, .13, Wave.Square, .09, 523, 659, 784, 1047, 784, 1047, 1319, 1568, 1319, 1568, 2093); }
+        public void Open() { Run("open", .3, .09, Wave.Triangle, .07, 523, 659, 784, 1047, 1319, 1568, 2093, 2637); }
+        public void Prize(int p) { Run("prize" + p, .28, .1, Wave.Triangle, .13, p == 0 ? new double[] { 523, 659, 784, 1047 } : p < 3 ? new double[] { 523, 523, 659, 784, 1047, 784, 1047 } : new double[] { 784, 1047, 988, 1047, 1175, 1319, 1568, 1319, 1568, 2093 }); }
+
+        /// <summary>每格呼叫：want 是這時候的目標音量，0 為靜音。</summary>
+        public void Update(int lv, float want)
+        {
+            if (!Music) want = 0;
+            if (Music && job == null && lv != level) { jobLevel = lv; job = Task.Run(() => Synth.Music(lv)); }
+            if (job != null && job.IsCompleted)
+            {
+                if (!job.IsFaulted) { float at = bgm.clip != null ? bgm.time / bgm.clip.length : 0; var old = bgm.clip; bgm.clip = Clip("bgm", job.Result); bgm.time = at * bgm.clip.length; bgm.Play(); if (old != null) Object.Destroy(old); }
+                level = jobLevel; job = null;
+            }
+            bgm.volume = Mathf.MoveTowards(bgm.volume, want, Time.unscaledDeltaTime * 2); if (bgm.clip == null) return;
+            if (bgm.volume <= 0 && want <= 0) { if (bgm.isPlaying) bgm.Pause(); } else if (!bgm.isPlaying) bgm.UnPause();
+        }
+    }
+}

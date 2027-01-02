@@ -1,0 +1,10 @@
+# Blender 模型
+
+`build_models.py` 會產生 `marble_table.blend`，以及給 Unity 的 `marble_table.fbx`、`materials.json`、`board.png`。用 Blender 4.0 測試過。
+
+    blender -b -P blender/build_models.py
+    blender -b -P blender/build_models.py -- --render 預覽.png --res 840 1120 --samples 120
+
+招牌用文泉驛正黑轉成外框，字型路徑在腳本開頭的 `FONT`；Windows 或 Mac 請改成電腦上的中文字型。
+
+想在 Blender 裡手動修模型：改 `marble_table.blend` 後自行匯出 FBX，物件名稱、材質名稱和 `mk0`、`mkx`、`mky`、`mkz` 要保留。之後重跑腳本會蓋掉手動修改。

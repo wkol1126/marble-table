@@ -1,0 +1,1 @@
+{ "name": "Marble.Game", "rootNamespace": "Marble.View", "references": ["Marble.Core"], "autoReferenced": true }

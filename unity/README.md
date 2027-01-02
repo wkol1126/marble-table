@@ -1,0 +1,36 @@
+# 夜市彈珠王：Unity 版（重製中）
+
+網頁版的 3D 重製，在 `unity` 分支開發。網頁版留在 `main`，照常運作，兩邊互不影響。
+
+## 怎麼開
+
+1. 安裝 Unity Hub 和 **Unity 6.3 LTS**（6000.3.x，Personal 授權免費）。
+2. 取得 `unity` 分支，在 Unity Hub 選 Add → 這個 `unity` 資料夾。版本號不完全相同時，選你安裝的 6000.3 版即可。
+3. 第一次開啟會自動建立 `Assets/Scenes/Main.unity`。按 **Play** 就能玩。
+4. 輸出：選單「夜市彈珠王 → 輸出 Windows 版／輸出 Android 版」（Android 要先在 Hub 加裝 Android Build Support）。
+
+操作：按住空白鍵或黃色按鈕蓄力，放開發射。
+
+第一次開啟後，Unity 會替每個檔案產生 `.meta`，請一起提交。
+
+## 架構
+
+| 位置 | 內容 |
+|---|---|
+| `Assets/Scripts/Core` | 物理、每回抽籤、計分規則、聲音合成。純 C#，不依賴 Unity，可單獨測試 |
+| `Assets/Scripts/Game` | 畫面、操作、音效播放。`GameMain` 會自動啟動，不需要在場景裡擺東西 |
+| `Assets/Resources` | Blender 產生的模型、材質表、木紋貼圖，以及 shader（內建渲染管線） |
+| `../blender/build_models.py` | 用程式建立所有模型。改完重跑就會更新 FBX |
+
+彈珠不用 Unity 內建物理：發射時由 `Sim.Launch` 一次算完，再照時間播放。這樣難度和機率與網頁版完全相同，也可以測試。
+
+## 測試（不需要 Unity）
+
+- `unity/tests/run.sh`：和網頁版的原始程式比對，抽籤、每顆彈珠的路徑和落點要逐位元相同；另外自動玩 60 局。需要 Node 和 .NET 8 SDK。
+- `unity/tests/compile.sh`：對著 Unity 2022.3 的參考組件編譯，抓語法和 API 錯誤。
+
+## 進度
+
+已完成：物理、五種特殊釘、蟲洞、黑洞、幸運蟲洞、飛靶與保護罩、老虎機、寶盒與三種特殊珠、移動燈號、五個等級、計分、背景音樂與音效、每級一款 3D 獎品、本機最高分。
+
+還沒做：線上排行榜、頒獎台與名人堂動畫、頭像、收藏櫃（網頁版每級四款）、新手引導、多語言、存檔續玩。

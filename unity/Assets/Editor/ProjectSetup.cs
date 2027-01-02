@@ -1,0 +1,45 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+/// <summary>第一次開啟專案時建立場景與基本設定；選單「夜市彈珠王」可以直接輸出。</summary>
+[InitializeOnLoad]
+public static class ProjectSetup
+{
+    const string Scene = "Assets/Scenes/Main.unity";
+    static ProjectSetup() { EditorApplication.delayCall += Setup; }
+
+    static void Setup()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(Scene)) return;
+        PlayerSettings.productName = "夜市彈珠王";
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        PlayerSettings.bundleVersion = "0.1.0";
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        Directory.CreateDirectory("Assets/Scenes");
+        var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        EditorSceneManager.SaveScene(s, Scene);
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
+        AssetDatabase.SaveAssets();
+        Debug.Log("夜市彈珠王：場景已建立，按 Play 就能玩。");
+    }
+
+    [MenuItem("夜市彈珠王/輸出 Windows 版")]
+    public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/MarbleKing.exe", BuildTargetGroup.Standalone); }
+
+    [MenuItem("夜市彈珠王/輸出 Android 版 (APK)")]
+    public static void BuildAndroid() { Build(BuildTarget.Android, "Builds/Android/MarbleKing.apk", BuildTargetGroup.Android); }
+
+    static void Build(BuildTarget target, string path, BuildTargetGroup group)
+    {
+        Setup();
+        EditorUserBuildSettings.SwitchActiveBuildTarget(group, target);
+        PlayerSettings.applicationIdentifier = "com.nightmarket.marbleking"; // 上架前可以改，上架後就不能再改
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        var r = BuildPipeline.BuildPlayer(new[] { Scene }, path, target, BuildOptions.None);
+        Debug.Log("輸出結果：" + r.summary.result + "，位置：" + Path.GetFullPath(path));
+        if (r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorUtility.RevealInFinder(path);
+    }
+}
