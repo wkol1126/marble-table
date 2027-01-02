@@ -26,7 +26,7 @@ namespace Marble.View
 
         sealed class Pop { public string S; public Vector3 P; public float At; public int Tier; }
         Game g; Art art; BoardView view; Sfx sfx; Camera cam; string msg = ""; float power = -1, held, shake, shakeUntil, overAt, freeze; int level, best; bool newBest; double clickAt = -1;
-        readonly List<Pop> pops = new List<Pop>(); Transform show, gift, lid; TreasureChest chest; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot, gems; SlotMachine slot; float tickAt; bool rig; GameObject veil; Material sky; Crowd crowd;
+        readonly List<Pop> pops = new List<Pop>(); Transform show, gift, lid; TreasureChest chest; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, quitAsk, quitting, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot, gems; SlotMachine slot; float tickAt; bool rig; GameObject veil; Material sky; Crowd crowd;
 
         void Awake()
         {
@@ -230,7 +230,7 @@ namespace Marble.View
         // ---------- 每格 ----------
         void Update()
         {
-            float dt = Mathf.Min(Time.deltaTime, .05f); if (cabOpen || setOpen || rankOpen || avOpen || stage.On) { } else if (freeze > 0) freeze -= dt; else if (g.Over == Overlay.None) g.Tick(dt);
+            float dt = Mathf.Min(Time.deltaTime, .05f); if (cabOpen || setOpen || quitAsk || rankOpen || avOpen || stage.On) { } else if (freeze > 0) freeze -= dt; else if (g.Over == Overlay.None) g.Tick(dt);
             if (power >= 0) { power = Mathf.Min(1, held += dt * (float)(Board.RATE / Board.VMAX)); sfx.Creak(power); }
             if (hintAt > 0 && Time.time > hintAt) { hintAt = 0; if (g.Phase == Phase.Ready && g.Sel == Power.None) Hint(); }
             Overlays(); RankFrame(); view.Frame(g, Mathf.Max(0, power)); view.Led.Draw(g.Score, g.Balls); pops.RemoveAll(p => Time.time - p.At > 1.3f);
@@ -253,7 +253,7 @@ namespace Marble.View
         }
 
         // ---------- 介面 ----------
-        void Press() { if (cabOpen || setOpen || rankOpen || avOpen || editing) return; if (stage.On) { TapStage(true); return; } if (tut == 1 || tut == 3) { if (g.Phase == Phase.Ready && Time.time - tutAt > .4f) TutNext(); return; } if (g.Phase == Phase.Over) { if (Time.time - overAt > OpenSec + .8f) { if (Honored && !famed) OpenStage(); else Restart(); } return; } if (g.Over != Overlay.None) { Tap(); return; } if (power < 0 && g.CanCharge()) { power = held = 0; } }
+        void Press() { if (cabOpen || setOpen || quitAsk || rankOpen || avOpen || editing) return; if (stage.On) { TapStage(true); return; } if (tut == 1 || tut == 3) { if (g.Phase == Phase.Ready && Time.time - tutAt > .4f) TutNext(); return; } if (g.Phase == Phase.Over) { if (Time.time - overAt > OpenSec + .8f) { if (Honored && !famed) OpenStage(); else Restart(); } return; } if (g.Over != Overlay.None) { Tap(); return; } if (power < 0 && g.CanCharge()) { power = held = 0; } }
         void Release() { if (power < 0) return; double v = held * Board.VMAX; power = -1; lastV = v; hintAt = 0; sfx.Launch(); var k = g.Sel; g.Fire(v); msg = T("發射！"); if (k == Power.None) return;
             msg = T("{0}，發射！", T(PowerName[(int)k])); view.Led.Note(new[] { "", "CLONE x5", "RADAR LOCK", "POWER SPIN" }[(int)k], Gold, .9f); sfx.Power(k);
         }
@@ -283,7 +283,33 @@ namespace Marble.View
             Text(new Rect(a, y, b, 6 * u), T("語言"), 4.5f * u, Color.white, TextAnchor.MiddleLeft); y += 8 * u;
             for (int i = 0; i < 5; i++) if (Button(new Rect(a + i % 3 * (b + 2 * u) / 3, y + i / 3 * 11 * u, (b - 4 * u) / 3, 9.5f * u), Names[i], 4.2f * u, Now == i ? Gold : off, Now == i ? ink : Color.white, down) && Now != i) SetLang(i); y += 27 * u;
             if (Button(new Rect(a, y, b, 11 * u), T("重看新手引導"), 4.6f * u, off, Color.white, down)) { setOpen = false; tut = 1; tutWeak = false; lastV = -1; Restart(); } y += 15 * u;
+            if (CanQuit) { if (Button(new Rect(a, y, b, 11 * u), T("離開遊戲"), 4.6f * u, off, Color.white, down)) { setOpen = false; AskQuit(); } y += 15 * u; }
             if (Button(new Rect(a, y, b, 12 * u), T("關閉"), 5 * u, Hex(0x7a2416), Gold, down)) setOpen = false;
+        }
+
+        // ---------- 離開遊戲 ----------
+        /// <summary>iPhone 不允許 App 自己關閉，網頁也關不掉，這兩種就不顯示按鈕。</summary>
+        static bool CanQuit { get { return Application.platform != RuntimePlatform.IPhonePlayer && Application.platform != RuntimePlatform.WebGLPlayer; } }
+        void AskQuit() { if (!CanQuit) return; power = -1; space = dragging = false; quitAsk = true; }
+        void QuitGUI(Event e, float u, float W, float H, float w, float x, bool down)
+        {
+            Fill(new Rect(0, 0, W, H), new Color(.02f, .05f, .06f, .86f)); float a = x + 8 * u, b = w - 16 * u, y = H / 2 - 30 * u;
+            if (quitting) { Text(new Rect(a, y, b, 60 * u), T("正在離開…"), 6 * u, Color.white); return; }
+            Text(new Rect(a, y, b, 12 * u), T("要離開遊戲嗎？"), 8 * u, Gold); y += 15 * u;
+            Text(new Rect(a, y, b, 8 * u), g.Phase == Phase.Over ? T("紀錄和收藏都已保存") : T("進度會保存，下次可以接著玩"), 4.6f * u, Color.white); y += 15 * u;
+            if (Button(new Rect(a, y, b * .48f, 13 * u), T("離開"), 5.4f * u, Hex(0x7a2416), Gold, down)) StartCoroutine(Quit());
+            else if (Button(new Rect(a + b * .52f, y, b * .48f, 13 * u), T("繼續玩"), 5.4f * u, Gold, Hex(0x3a2000), down) || e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) quitAsk = false;
+        }
+        /// <summary>先存檔；成績還沒送出就送出，最多等 3 秒，送不完的下次開啟會補送。</summary>
+        System.Collections.IEnumerator Quit()
+        {
+            quitting = true; SaveRun(); SendScore(); float end = Time.realtimeSinceStartup + 3; while (talking && Time.realtimeSinceStartup < end) yield return null;
+            PlayerPrefs.Save();
+#if UNITY_EDITOR
+            quitting = quitAsk = false; UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         // ---------- 新手引導：1 看目標、2 真的發射一次、3 看獎品 ----------
@@ -321,6 +347,8 @@ namespace Marble.View
             if (avOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) CloseAvatars(); else AvatarGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
             if (rankOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) rankOpen = false; RankGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
             if (setOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) setOpen = false; SetGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
+            if (quitAsk) { QuitGUI(e, u, W, H, w, x, down); if (down || e.type == EventType.KeyDown) e.Use(); return; }
+            if (!editing && !stage.On && e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { AskQuit(); e.Use(); return; } // 電腦的 Esc、Android 的返回鍵
             if (!editing && e.type == EventType.KeyDown && e.keyCode == KeyCode.Space) { if (!space) { space = true; Press(); } e.Use(); return; } if (e.rawType == EventType.KeyUp && e.keyCode == KeyCode.Space) space = false;
             if (e.rawType == EventType.KeyUp && e.keyCode == KeyCode.Space || e.rawType == EventType.MouseUp && e.button == 0) { if (power >= 0) { Release(); return; } }
             if (stage.On) { StageGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
@@ -356,6 +384,7 @@ namespace Marble.View
                     Text(new Rect(x, H * .66f + 12 * u, w, 7 * u), (newBest ? T("打破最高分！") : T("最高紀錄 {0} 分", best.ToString("N0"))) + (gotAv > 0 ? "　" + T("解鎖新頭像：{0}", T(Avatars.NameOf(gotAv))) : ""), 5 * u, newBest ? Gold : Color.white, TextAnchor.MiddleCenter, true);
                     if (revealed)
                     {
+                        if (CanQuit && Button(new Rect(x + w - 20 * u, 1.5f * u, 17 * u, 8 * u), T("離開"), 3.6f * u, new Color(0, 0, 0, .35f), Color.white, down)) { AskQuit(); e.Use(); return; }
                         bool name = NameGUI(e, u, x, w, H * .66f + 19.5f * u, down); if (e.type == EventType.Used) return; var again = new Rect(x + 56 * u, H - 15 * u, 40 * u, 12 * u); Button(again, T("再玩一局"), 5.6f * u, Gold, Hex(0x3a2000), false);
                         if (Button(new Rect(x + 4 * u, H - 15 * u, 24.5f * u, 12 * u), T("收藏櫃"), 4.6f * u, Hex(0x7a2416), Gold, down)) { OpenCab(); e.Use(); return; }
                         if (Button(new Rect(x + 30 * u, H - 15 * u, 24.5f * u, 12 * u), T("排行榜"), 4.6f * u, Hex(0x1c5a8a), Color.white, down)) { OpenRank(); e.Use(); return; }

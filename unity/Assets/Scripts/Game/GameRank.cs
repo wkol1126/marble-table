@@ -46,6 +46,8 @@ namespace Marble.View
             ClaimAvatar(); ranks.Enter(g.Score, T("玩家"), avs.Mine); won = ranks.Place(out wonAt); nameText = ranks.Name; dirty = false; askName = won > 0 || ranks.Draft != null; famed = false; stageAt = Honored ? Time.time + OpenSec + 2.8f : 0; SaveRanks();
         }
         void RankRestart() { stage.Close(); stageAt = won = 0; askName = editing = false; if (ranks.Submit()) { SaveRanks(); Sync(); } else if (Time.realtimeSinceStartup - talkAt > 300) Sync(); }
+        /// <summary>離開前把還沒送出的成績送出（名字照目前輸入的）。</summary>
+        void SendScore() { if (dirty) { dirty = false; nameText = Ranks.Clean(nameText); ranks.Rename(nameText, T("玩家")); } editing = askName = false; if (ranks.Submit()) { SaveRanks(); Sync(); } }
         void SendName() { if (dirty) { dirty = false; nameText = Ranks.Clean(nameText); ranks.Rename(nameText, T("玩家")); SaveRanks(); } GUI.FocusControl(""); Input.imeCompositionMode = IMECompositionMode.Auto; editing = false; askName = false; if (Honored && !famed) OpenStage(); if (ranks.Submit()) { SaveRanks(); Sync(); } }
         void OpenStage()
         {
@@ -55,7 +57,7 @@ namespace Marble.View
         /// <summary>編輯器選單用：直接播放典禮，名字和分數是範例，不影響遊戲與排行榜。rank 從 0 起。</summary>
         public void Preview(bool hall, int rank)
         {
-            if (cabOpen) CloseCab(); rankOpen = setOpen = avOpen = false; power = -1; var L = new List<Row>(); for (int i = 0; i < (hall ? Ranks.Top : 3); i++) L.Add(new Row { N = i == rank ? T("你") : T("玩家") + " " + (i + 1), S = hall ? 48900 - i * 2300 : 14600 - i * 3200, A = i == rank && avs.Mine > 0 ? avs.Mine : i * 4 + 1 });
+            if (cabOpen) CloseCab(); rankOpen = setOpen = quitAsk = avOpen = false; power = -1; var L = new List<Row>(); for (int i = 0; i < (hall ? Ranks.Top : 3); i++) L.Add(new Row { N = i == rank ? T("你") : T("玩家") + " " + (i + 1), S = hall ? 48900 - i * 2300 : 14600 - i * 3200, A = i == rank && avs.Mine > 0 ? avs.Mine : i * 4 + 1 });
             stage.Open(hall, L, rank); HideGift(true); Frame();
         }
         void CloseStage() { stage.Close(); HideGift(false); Frame(); }
