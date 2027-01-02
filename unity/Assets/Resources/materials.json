@@ -431,6 +431,22 @@
 "smooth": 0.5,
 "glow": 0,
 "alpha": 1
+},
+{
+"name": "bronze",
+"color": "#c9783a",
+"metal": 1,
+"smooth": 0.7,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "bottleglass",
+"color": "#0f6a34",
+"metal": 0.2,
+"smooth": 0.9,
+"glow": 0,
+"alpha": 1
 }
 ]
 }

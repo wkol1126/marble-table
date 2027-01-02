@@ -65,6 +65,26 @@ namespace Marble.View
         public void Open() { Run("open", .3, .09, Wave.Triangle, .07, 523, 659, 784, 1047, 1319, 1568, 2093, 2637); }
         public void Prize(int p) { Run("prize" + p, .28, .1, Wave.Triangle, .13, p == 0 ? new double[] { 523, 659, 784, 1047 } : p < 3 ? new double[] { 523, 523, 659, 784, 1047, 784, 1047 } : new double[] { 784, 1047, 988, 1047, 1175, 1319, 1568, 1319, 1568, 2093 }); }
 
+        // ---------- 頒獎台與名人堂 ----------
+        void Mix(string key, System.Func<float[]> make) { if (!Sound) return; AudioClip c; if (!cache.TryGetValue(key, out c)) cache[key] = c = Clip(key, make()); fx.PlayOneShot(c); }
+        static double Up(double f, int n) { return f * System.Math.Pow(2, n / 12.0); }
+        public void Fanfare()
+        {
+            Mix("fanfare", () => { var t = new List<Tone>(); double[,] a = { { 0, .1, .16 }, { 0, .28, .16 }, { 0, .46, .16 }, { 5, .64, .5 }, { 9, 1.16, .3 }, { 12, 1.48, .9 } }; for (int i = 0; i < 6; i++) foreach (int k in new[] { 0, 4, 7 }) t.Add(new Tone(Up(392, (int)a[i, 0] + k), a[i, 2], .05, Wave.Saw, a[i, 1])); return Synth.Noise(Synth.Render(t.ToArray()), .6, 3.4, .06, 1, 1100, .9); });
+        }
+        public void Cheer(int i) { Run("cheer" + i, .25, .09, Wave.Triangle, .07, Up(523, i * 4), Up(659, i * 4), Up(784, i * 4)); }
+        public void Cork() { Mix("cork", () => { var t = new List<Tone> { new Tone(150, .16, .35), new Tone(640, .07, .2, Wave.Square) }; int[] n = { 0, 4, 7, 12, 16, 19, 24 }; for (int i = 0; i < 7; i++) t.Add(new Tone(Up(523, n[i]), .3, .09, Wave.Triangle, .25 + i * .07)); return Synth.Noise(Synth.Noise(Synth.Noise(Synth.Render(t.ToArray()), 0, .09, .4, 2, 900), .1, 2.6, .08, 1, 1200, .4), 0, 1.3, .1, 2, 3200, .05); }); }
+        public void Spray() { Mix("spray", () => Synth.Noise(new float[1], 0, 1.3, .12, 2, 3200, .05)); }
+        public void Hall()
+        {
+            Mix("hall", () =>
+            {
+                double s = Stage.Slam, e = Stage.Title; var t = new List<Tone> { new Tone(62, .5, .3, Wave.Sine, .05), new Tone(80, .45, .4, Wave.Sine, s), new Tone(1568, 1.2, .05, Wave.Sine, s) }; int[] up = { 0, 4, 7, 12, 16, 19, 24, 28, 31 }; for (int i = 0; i < 9; i++) { t.Add(new Tone(Up(262, up[i]), .6, .08, Wave.Triangle, 2.15 + i * .095)); t.Add(new Tone(2300 + i % 3 * 420, .05, .03, Wave.Square, 3.1 + i * .1)); }
+                int[] c = { 0, 7, 12, 16, 5, 9, 12, 17, 7, 12, 16, 24 }; for (int i = 0; i < 12; i++) t.Add(new Tone(Up(196, c[i]), i > 7 ? 2.4 : .8, .055, Wave.Saw, e + i / 4 * .55)); for (int i = 0; i < 4; i++) t.Add(new Tone(Up(523, new[] { 12, 16, 19, 24 }[i]), .7, .06, Wave.Sine, e + 1.2 + i * .09));
+                return Synth.Noise(Synth.Noise(Synth.Render(t.ToArray()), .45, 1.3, .09, 0, 500, .4), s, .18, .35, 0, 900);
+            });
+        }
+
         public void Tick() { Play("tick", new Tone(1100, .03, .035, Wave.Square)); }
         public void Drum(int i) { Play("drum" + i % 4, new Tone(90 + i % 4 * 12, .09, .12)); }
         public void Rare() { var t = new Tone[14]; int[] n = { 0, 4, 7, 12 }; for (int i = 0; i < 14; i++) t[i] = new Tone(1568 * System.Math.Pow(2, n[i % 4] / 12.0), .12, .05, Wave.Triangle, i * .07); Play("rare", 1, t); }

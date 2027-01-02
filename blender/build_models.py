@@ -33,7 +33,8 @@ MATS = {
     'shield': ('48c8ff', 0, .1, 1), 'chest': ('a5622a', 0, .5, 0), 'pink': ('ff6fae', 0, .35, 0), 'blue': ('3f8dff', .3, .3, 0), 'brown': ('b9783f', 0, .85, 0), 'tan': ('f0c894', 0, .85, 0), 'eye': ('ff4a3a', 0, .3, 2), 'glass': ('a8dcf5', .2, .08, 0), 'green': ('2fa84f', 0, .5, 0),
     'orange': ('ff8a1f', 0, .4, 0), 'yellow': ('ffcf24', 0, .4, 0), 'mint': ('86ecb0', 0, .5, 0), 'lilac': ('a866ff', 0, .35, 0), 'navy': ('20407f', 0, .5, 0), 'sky': ('58b6ff', 0, .4, 0),
     'plushpink': ('ffd3e0', 0, .85, 0), 'plushwhite': ('fff4f2', 0, .85, 0), 'pinksoft': ('ff9fc2', 0, .8, 0), 'lilacsoft': ('cdb2ff', 0, .85, 0), 'skysoft': ('b4e2ff', 0, .85, 0),
-    'fxred': ('ff4a34', 0, .4, 1.1), 'fxpink': ('ff5fa2', 0, .4, 1.1), 'jar': ('d8f4ff', 0, .05, 0), 'casewood': ('5b3320', 0, .7, 0), 'casefront': ('2b1510', 0, .5, 0)}
+    'fxred': ('ff4a34', 0, .4, 1.1), 'fxpink': ('ff5fa2', 0, .4, 1.1), 'jar': ('d8f4ff', 0, .05, 0), 'casewood': ('5b3320', 0, .7, 0), 'casefront': ('2b1510', 0, .5, 0),
+    'bronze': ('c9783a', 1, .3, 0), 'bottleglass': ('0f6a34', .2, .1, 0)}
 ALPHA = {'shield': .3, 'jar': .22}  # 半透明材質
 
 def rgb(h):
@@ -198,6 +199,7 @@ part('plunger', [tube(SPR, .01, 'steel'), lathe([(.075, .3), (.075, .33)], 'gold
 # ---------- 獎品、禮物盒、展示櫃 ----------
 def up(z=0, x=0, y=0): return Matrix.Translation((x, y, z))
 exec(compile(open(os.path.join(ROOT, 'blender', 'prizes.py'), encoding='utf-8').read(), 'prizes.py', 'exec'))
+exec(compile(open(os.path.join(ROOT, 'blender', 'ceremony.py'), encoding='utf-8').read(), 'ceremony.py', 'exec'))
 # 方向標記：Unity 依它們換算方向和比例，不必管匯入設定
 for n, p in (('mk0', (0, 0, 0)), ('mkx', (1, 0, 0)), ('mkz', (0, 0, 1)), ('mky', (0, 1, 0))): o = box(0, 0, 0, .01, .01, .01, 'black', 0); part(n, [o]); o.location = p
 bpy.context.view_layer.update()
@@ -218,6 +220,25 @@ if '--prizes' in A:  # 24 款放進展示櫃的總覽
     cam = bpy.data.cameras.new('cam'); cam.lens = 70; co = bpy.data.objects.new('cam', cam); co.location = (0, -21, 5); co.rotation_euler = (math.radians(89), 0, 0); scene.collection.objects.link(co); scene.camera = co
     scene.render.engine = 'CYCLES'; scene.cycles.samples = 24; scene.cycles.use_denoising = False; scene.render.resolution_x, scene.render.resolution_y = 1000, 1750; scene.view_settings.view_transform = 'Standard'
     scene.render.filepath = os.path.abspath(A[A.index('--prizes') + 1]); bpy.ops.render.render(write_still=True)
+if '--ceremony' in A:  # 頒獎台和名人堂動畫結束時的樣子，擺法和 Stage.cs 相同
+    for n, o in PARTS.items(): o.hide_render = True
+    def put(n, x, y, z, s=1, rot=(0, 0, 0)):
+        o = bpy.data.objects.new(n, PARTS[n].data); o.location = (x, y, z); o.scale = s if isinstance(s, tuple) else (s,) * 3; o.rotation_euler = [math.radians(a) for a in rot]; scene.collection.objects.link(o)
+    put('podium_back', 0, 0, 0)
+    for i, x in enumerate((0, -2.05, 2.05)):
+        put('podium_%d' % i, x, 0, 0); put('racer_%d' % i, x, -.1, HIGH[i], 1.1)
+        for s, a in ((-1, -14), (1, 14)): put('racer_arm_%d' % i, x + s * .33, -.1, HIGH[i] + 1.02, 1.1, (0, a, 0))
+        put('cup_%d' % i, x - .47, -.15, HIGH[i] + 1.6, 1)
+    put('bottle', .47, -.15, HIGH[0] + 1.5)
+    D = 9; put('hall_back', D, 0, 0); put('curtain', D - 2.75, 0, 0, (.2, 1, 1)); put('curtain', D + 2.75, 0, 0, (-.2, 1, 1)); put('medal', D, -.15, 3.35); put('marble', D, -.25, 3.35, .6 / (R * K)); put('plaque', D, -.25, 1.3)
+    for i in range(10): put('hall_lit' if i == 2 else 'hall_cell', D - 2.7 + i * .6, .3, 6.55)
+    for s in (-1, 1):
+        for i in range(11): a = math.radians(-78 + i * 15.5); put('leaf', D + s * 1.32 * math.cos(a), -.2, 3.35 + 1.32 * math.sin(a), 1, (0, s * (-math.degrees(a) + 28), 0))
+    w = scene.world = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.35, .38, .42, 1)
+    l = bpy.data.lights.new('l', 'SUN'); l.energy = 3; l.angle = .2; o = bpy.data.objects.new('l', l); o.rotation_euler = (math.radians(50), 0, math.radians(-25)); scene.collection.objects.link(o)
+    cam = bpy.data.cameras.new('cam'); cam.lens = 70; co = bpy.data.objects.new('cam', cam); co.location = (4.5, -33, 4.6); co.rotation_euler = (math.radians(88), 0, 0); scene.collection.objects.link(co); scene.camera = co
+    scene.render.engine = 'CYCLES'; scene.cycles.samples = 24; scene.cycles.use_denoising = False; scene.render.resolution_x, scene.render.resolution_y = 1500, 800; scene.view_settings.view_transform = 'Standard'
+    scene.render.filepath = os.path.abspath(A[A.index('--ceremony') + 1]); bpy.ops.render.render(write_still=True)
 if '--render' in A:
     keep = {'board', 'cabinet', 'sign_0'}
     for n, o in PARTS.items(): o.hide_render = n not in keep

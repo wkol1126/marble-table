@@ -19,3 +19,5 @@
 磁吸釘！吸住後隨機射出 | Magnet! Caught, then fired at random | 磁石ピン！くっついて別方向へ発射 | 자석 핀! 붙었다가 무작위로 발사
 彈射釘！飛越 3 排釘子 | Jumper! Leaps over 3 rows | ジャンプピン！3列を飛び越える | 점프 핀! 못 3줄을 뛰어넘음
 黃金釘！得分 2 倍 | Gold nail! Double points | ゴールドピン！得点2倍 | 황금 핀! 점수 2배
+送出 | Submit | 送信 | 등록
+名字會公開顯示 | Your name will be public | 名前は公開されます | 이름이 공개됩니다

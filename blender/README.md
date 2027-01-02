@@ -5,8 +5,9 @@
     blender -b -P blender/build_models.py
     blender -b -P blender/build_models.py -- --render 預覽.png --res 840 1120 --samples 120
     blender -b -P blender/build_models.py -- --prizes 獎品總覽.png
+    blender -b -P blender/build_models.py -- --ceremony 頒獎台與名人堂.png
 
-24 款獎品、禮物盒和展示櫃在 `prizes.py`，由 `build_models.py` 一起執行。
+24 款獎品、禮物盒和展示櫃在 `prizes.py`，頒獎台、小賽車手、獎盃和名人堂在 `ceremony.py`，都由 `build_models.py` 一起執行。
 
 招牌用文泉驛正黑轉成外框，字型路徑在腳本開頭的 `FONT`；Windows 或 Mac 請改成電腦上的中文字型。
 

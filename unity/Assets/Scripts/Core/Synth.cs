@@ -39,6 +39,11 @@ namespace Marble.Core
             }
             public double Run(double x) { double y = a * x + b * x1 + c * x2 - d * y1 - e * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }
         }
+        /// <summary>在 at 秒混入一段濾過的雜訊（掌聲、噴氣、撞擊）。kind：0 低通、1 帶通、2 高通。</summary>
+        public static float[] Noise(float[] o, double at, double d, double v, int kind, double f, double atk = .01)
+        {
+            int s = (int)(at * Rate), n = (int)(d * Rate), a = Math.Max(1, (int)(atk * Rate)); if (o.Length < s + n) Array.Resize(ref o, s + n); var q = new Biquad(kind, f); var r = new Random(s + n); for (int i = 0; i < n; i++) o[s + i] += (float)(q.Run(r.NextDouble() * 2 - 1) * v * Env(i, n, a)); return o;
+        }
         static double Env(int i, int n, int atk) { return i < atk ? (double)i / atk : Math.Pow(1e-3, (double)(i - atk) / Math.Max(1, n - atk)); }
         static void Note(float[] o, double t, int midi, double v, double d, Wave w, double lp)
         {
