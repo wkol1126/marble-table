@@ -105,9 +105,9 @@
 音效	音效	Sound effects	効果音	효과음
 語言	语言	Language	言語	언어
 重看新手引導	重看新手引导	Replay the tutorial	チュートリアルをもう一度	튜토리얼 다시 보기
-離開遊戲	离开游戲	Quit game	ゲームを終了	게임 종료
+離開遊戲	离开游戏	Quit game	ゲームを終了	게임 종료
 正在離開…	正在离开…	Quitting…	終了しています…	종료하는 중…
-要離開遊戲嗎？	要离开游戲嗎？	Quit the game?	ゲームを終了しますか？	게임을 종료할까요?
+要離開遊戲嗎？	要离开游戏吗？	Quit the game?	ゲームを終了しますか？	게임을 종료할까요?
 紀錄和收藏都已保存	纪录和收藏都已保存	Your records and prizes are saved	記録とコレクションは保存済みです	기록과 수집품이 저장되었어요
 進度會保存，下次可以接著玩	进度会保存，下次可以接着玩	Your progress is saved for next time	続きは次回プレイできます	진행 상황이 저장되어 이어서 할 수 있어요
 離開	离开	Quit	終了	종료
