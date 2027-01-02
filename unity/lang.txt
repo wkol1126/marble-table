@@ -22,3 +22,4 @@
 送出 | Submit | 送信 | 등록
 名字會公開顯示 | Your name will be public | 名前は公開されます | 이름이 공개됩니다
 試玩模式，分數不會上傳 | Test mode: scores are not uploaded | テストモード：スコアは送信されません | 테스트 모드: 점수를 올리지 않아요
+解鎖新頭像：{0} | New avatar: {0} | 新アイコン：{0} | 새 아바타: {0}

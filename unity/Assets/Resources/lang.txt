@@ -1,3 +1,12 @@
+經典彈珠	经典弹珠	Classic marble	クラシックビー玉	클래식 구슬
+珍珠奶茶	珍珠奶茶	Bubble tea	タピオカミルクティー	버블티
+香雞排	香鸡排	Fried chicken	台湾唐揚げ	닭튀김
+金魚	金鱼	Goldfish	金魚	금붕어
+醒獅	醒狮	Lion dancer	獅子舞	사자춤
+柴犬	柴犬	Shiba	柴犬	시바견
+夜市老闆	夜市老板	Stall owner	屋台の店主	노점 사장님
+黑貓	黑猫	Black cat	黒猫	검은 고양이
+天燈	天灯	Sky lantern	ランタン	천등
 糖果	糖果	Candy	キャンディ	사탕
 玩具小汽車	玩具小汽车	Toy car	おもちゃの車	장난감 자동차
 絨毛玩偶	绒毛玩偶	Plush toy	ぬいぐるみ	봉제 인형
@@ -32,6 +41,16 @@
 機甲	机甲	Mecha	メカ	메카
 煙火	烟火	Fireworks	花火	불꽃
 傳說	传说	Legend	伝説	전설
+選擇頭像	选择头像	Choose avatar	アイコンを選ぶ	아바타 선택
+關閉	关闭	Close	閉じる	닫기
+使用中：{0}	使用中：{0}	In use: {0}	使用中：{0}	사용 중: {0}
+夜市角色	夜市角色	Night market characters	夜市のキャラクター	야시장 캐릭터
+獎品頭像	奖品头像	Prize avatars	景品アイコン	상품 아바타
+每次打破本機最高紀錄，就隨機解鎖一款。	每次打破本机最高纪录，就随机解锁一款。	Each time you beat this device's best score, one is unlocked at random.	この端末の最高記録を更新するたびに、ランダムで1つ解放されます。	이 기기의 최고 기록을 깰 때마다 하나가 무작위로 해제됩니다.
+收藏櫃拿到哪款獎品，就解鎖哪款頭像。	收藏柜拿到哪款奖品，就解锁哪款头像。	Win a prize to unlock its avatar.	景品を手に入れると、そのアイコンが使えます。	상품을 얻으면 그 아바타가 해제됩니다.
+打破本機最高紀錄就能解鎖	打破本机最高纪录就能解锁	Beat this device's best score to unlock	この端末の最高記録を更新すると解放	이 기기의 최고 기록을 깨면 해제됩니다
+這是「{0}」級的獎品，拿到就解鎖	这是「{0}」级的奖品，拿到就解锁	A prize in the {0} tier. Win it to unlock	「{0}」ランクの景品。手に入れると解放	"{0}" 등급 상품입니다. 얻으면 해제됩니다
+線上排行榜的頭像，下次破自己的紀錄時才會更新。	在线排行榜的头像，下次破自己的纪录时才会更新。	Your avatar on the online ranking updates the next time you beat your own record.	オンライン順位のアイコンは、次に自己記録を更新したときに変わります。	온라인 순위의 아바타는 다음에 자기 기록을 깰 때 바뀝니다.
 分身珠	分身珠	Clone marble	分身ビー玉	분신 구슬
 導航珠	导航珠	Homing marble	誘導ビー玉	유도 구슬
 迴旋珠	回旋珠	Drill marble	ドリルビー玉	회전 구슬
@@ -73,7 +92,6 @@
 拿到 {0} 次，左右拖曳可以轉動	拿到 {0} 次，左右拖曳可以转动	Won {0}×. Drag to rotate	{0}回獲得。ドラッグで回転	{0}번 획득. 드래그해서 회전
 未取得	未取得	Not yet	未入手	미획득
 返回	返回	Back	戻る	뒤로
-關閉	关闭	Close	閉じる	닫기
 得到{0}，任何一回合都能用	得到{0}，任何一回合都能用	You got: {0}. Use it on any shot	{0}をゲット。いつでも使えます	{0} 획득. 언제든 쓸 수 있어요
 大獎！獲得 {0} 顆彈珠	大奖！获得 {0} 颗弹珠	Jackpot! You win {0} marbles	大当たり！ビー玉{0}個獲得	잭팟! 구슬 {0}개 획득
 沒有中獎，下次再來	没有中奖，下次再来	No match. Better luck next time	残念、また次回	아쉽네요, 다음 기회에
@@ -122,6 +140,7 @@
 {0} 分	{0} 分	{0} pts	{0}点	{0}점
 打破最高分！	打破最高分！	New best score!	自己ベスト更新！	최고 기록 경신!
 最高紀錄 {0} 分	最高纪录 {0} 分	Best score {0}	最高記録 {0}点	최고 기록 {0}점
+解鎖新頭像：{0}	解锁新头像：{0}	New avatar: {0}	新アイコン：{0}	새 아바타: {0}
 再玩一局	再玩一局	Play again	もう一度	한 판 더
 收藏櫃	收藏柜	Prize cabinet	景品棚	수집장
 玩家	玩家	Player	プレイヤー	플레이어

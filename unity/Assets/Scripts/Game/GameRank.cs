@@ -43,7 +43,7 @@ namespace Marble.View
         bool Honored { get { return won > 0 && (wonAt == Board3.Hall || wonAt == Board3.Week && won <= 3); } }
         void RankOver()
         {
-            ranks.Enter(g.Score, T("玩家")); won = ranks.Place(out wonAt); nameText = ranks.Name; askName = won > 0 || ranks.Draft != null; famed = false; stageAt = Honored ? Time.time + OpenSec + 2.8f : 0; SaveRanks();
+            ClaimAvatar(); ranks.Enter(g.Score, T("玩家"), avs.Mine); won = ranks.Place(out wonAt); nameText = ranks.Name; askName = won > 0 || ranks.Draft != null; famed = false; stageAt = Honored ? Time.time + OpenSec + 2.8f : 0; SaveRanks();
         }
         void RankRestart() { stage.Close(); stageAt = won = 0; askName = editing = false; if (ranks.Submit()) { SaveRanks(); Sync(); } else if (Time.realtimeSinceStartup - talkAt > 300) Sync(); }
         void SendName() { GUI.FocusControl(""); editing = false; askName = false; if (Honored && !famed) OpenStage(); if (ranks.Submit()) { SaveRanks(); Sync(); } }
@@ -55,14 +55,14 @@ namespace Marble.View
         /// <summary>編輯器選單用：直接播放典禮，名字和分數是範例，不影響遊戲與排行榜。rank 從 0 起。</summary>
         public void Preview(bool hall, int rank)
         {
-            if (cabOpen) CloseCab(); rankOpen = setOpen = false; power = -1; var L = new List<Row>(); for (int i = 0; i < (hall ? Ranks.Top : 3); i++) L.Add(new Row { N = i == rank ? T("你") : T("玩家") + " " + (i + 1), S = hall ? 48900 - i * 2300 : 14600 - i * 3200 });
+            if (cabOpen) CloseCab(); rankOpen = setOpen = avOpen = false; power = -1; var L = new List<Row>(); for (int i = 0; i < (hall ? Ranks.Top : 3); i++) L.Add(new Row { N = i == rank ? T("你") : T("玩家") + " " + (i + 1), S = hall ? 48900 - i * 2300 : 14600 - i * 3200, A = i == rank && avs.Mine > 0 ? avs.Mine : i * 4 + 1 });
             stage.Open(hall, L, rank); HideGift(true); Frame();
         }
         void CloseStage() { stage.Close(); HideGift(false); Frame(); }
         void HideGift(bool hide) { if (show != null) show.gameObject.SetActive(!hide); if (gift != null) gift.gameObject.SetActive(!hide); }
         void RankFrame()
         {
-            if (stage.On) { if (stage.Frame()) Shake(.07f, .25f); } else if (stageAt > 0 && Time.time > stageAt && !editing && !cabOpen && !rankOpen) OpenStage();
+            if (stage.On) { if (stage.Frame()) Shake(.07f, .25f); } else if (stageAt > 0 && Time.time > stageAt && !editing && !cabOpen && !rankOpen && !avOpen) OpenStage();
         }
         void TapStage(bool button)
         {
@@ -95,6 +95,7 @@ namespace Marble.View
         /// <summary>傳回 true 表示這次點擊落在名字欄。</summary>
         bool NameGUI(Event e, float u, float x, float w, float y, bool down)
         {
+            if (askName && FaceButton(new Rect(x + 3.5f * u, y + 6.5f * u, 11 * u, 11 * u), down)) { OpenAvatars(); e.Use(); return true; }
             if (won > 0) Text(new Rect(x, y, w, 6.5f * u), RankText(wonAt, won), 5 * u, Cyan, TextAnchor.MiddleCenter, true); if (!askName) { editing = false; return false; }
             if (field == null) { field = new GUIStyle(GUI.skin.textField) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = false }; field.normal.background = field.focused.background = field.hover.background = field.active.background = field.onNormal.background = dot; field.normal.textColor = field.focused.textColor = field.hover.textColor = field.active.textColor = Hex(0x3a1a08); }
             var r = new Rect(x + 16 * u, y + 7.5f * u, 46 * u, 9 * u); var b = new Rect(x + 64 * u, r.y, 20 * u, r.height); field.fontSize = Mathf.Max(8, (int)(4.6f * u));
@@ -114,12 +115,12 @@ namespace Marble.View
             for (int i = 0; i < 3; i++) { bool on = tab == Tabs[i]; if (Tabs[i] == Board3.Week && ranks.WeekOff) continue; if (Button(new Rect(a + i * (b + 2 * u) / 3, y, (b - 4 * u) / 3, 9.5f * u), T(new[] { "本週", "名人堂", "本機" }[i]), 4.8f * u, on ? Gold : new Color(1, 1, 1, .14f), on ? Hex(0x3a2000) : Color.white, down) && !on) { tab = Tabs[i]; if (tab != Board3.Local) Sync(); return; } } y += 12 * u;
             double d = ranks.DaysLeft; string s = tab == Board3.Local ? T("只存在這台裝置。") : ranks.Loading ? T("更新中…") : !ranks.Ok ? L.Count > 0 ? T("連不上網路，這是上次看到的名次。") : T("連不上網路，請稍後再試。") : tab == Board3.Hall ? L.Count > 0 ? T("進前十名可留名，同名只算最高分。") : T("還沒有人上榜，來當第一名！") : (L.Count > 0 ? "" : T("本週還沒有人上榜，來當第一名！") + " ") + (d > 1 ? T("再 {0} 天重新開始", Mathf.CeilToInt((float)d)) : T("再 {0} 小時重新開始", Mathf.Max(1, Mathf.CeilToInt((float)d * 24))));
             Text(new Rect(a, y, b, 6 * u), s, 3.9f * u, new Color(1, 1, 1, .75f), TextAnchor.MiddleLeft); y += 8 * u;
-            var c = tab == Board3.Week ? ranks.Champion : null; if (c != null) { Fill(new Rect(a, y, b, 8.5f * u), new Color(1, .82f, .25f, .16f)); Text(new Rect(a + 2 * u, y, b * .34f, 8.5f * u), T("上週冠軍"), 3.8f * u, Gold, TextAnchor.MiddleLeft); Text(new Rect(a + b * .38f, y, b * .36f, 8.5f * u), c.N, 4.4f * u, Color.white, TextAnchor.MiddleLeft); Text(new Rect(a + b * .74f, y, b * .26f - 2 * u, 8.5f * u), c.S.ToString("N0"), 4.4f * u, Gold, TextAnchor.MiddleRight); y += 10.5f * u; }
+            var c = tab == Board3.Week ? ranks.Champion : null; if (c != null) { Fill(new Rect(a, y, b, 8.5f * u), new Color(1, .82f, .25f, .16f)); Text(new Rect(a + 2 * u, y, b * .34f, 8.5f * u), T("上週冠軍"), 3.8f * u, Gold, TextAnchor.MiddleLeft); Face(new Rect(a + b * .37f, y + .4f * u, 7.7f * u, 7.7f * u), c.A); Text(new Rect(a + b * .37f + 9.5f * u, y, b * .36f - 9 * u, 8.5f * u), c.N, 4.4f * u, Color.white, TextAnchor.MiddleLeft); Text(new Rect(a + b * .74f, y, b * .26f - 2 * u, 8.5f * u), c.S.ToString("N0"), 4.4f * u, Gold, TextAnchor.MiddleRight); y += 10.5f * u; }
             for (int i = 0; i < (tab == Board3.Local ? 3 : Ranks.Top); i++, y += 9.6f * u)
             {
                 var v = i < L.Count ? L[i] : null; bool mine = v != null && (v == me || tab != Board3.Local && ranks.Own(v)); Fill(new Rect(a, y, b, 8.8f * u), mine ? new Color(.27f, 1, .47f, .2f) : new Color(1, 1, 1, v == null ? .04f : .09f)); var m = i == 0 ? Gold : i == 1 ? Silver : Bronze; if (i < 3) Fill(new Rect(a, y, 9 * u, 8.8f * u), m); Text(new Rect(a, y, 9 * u, 8.8f * u), (i + 1).ToString(), 5 * u, i < 3 ? Hex(0x2a1608) : Color.white);
                 if (v == null) { Text(new Rect(a + 12 * u, y, 20 * u, 8.8f * u), "—", 4.6f * u, Color.gray, TextAnchor.MiddleLeft); continue; }
-                Text(new Rect(a + 12 * u, y, b - 50 * u, 8.8f * u), v.N, 4.8f * u, Color.white, TextAnchor.MiddleLeft); if (mine) Text(new Rect(a + b - 37 * u, y, 10 * u, 8.8f * u), T("你"), 3.8f * u, Green); Text(new Rect(a + b - 26 * u, y, 24 * u, 8.8f * u), v.S.ToString("N0"), 5 * u, Gold, TextAnchor.MiddleRight);
+                Face(new Rect(a + 10.5f * u, y + .4f * u, 8 * u, 8 * u), v.A); Text(new Rect(a + 20.5f * u, y, b - 58.5f * u, 8.8f * u), v.N, 4.8f * u, Color.white, TextAnchor.MiddleLeft); if (mine) Text(new Rect(a + b - 37 * u, y, 10 * u, 8.8f * u), T("你"), 3.8f * u, Green); Text(new Rect(a + b - 26 * u, y, 24 * u, 8.8f * u), v.S.ToString("N0"), 5 * u, Gold, TextAnchor.MiddleRight);
             }
         }
     }

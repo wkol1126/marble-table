@@ -10,7 +10,7 @@ namespace Marble.Core
     public sealed class Req { public string Path, Body, Text = ""; public int Status; }
     public sealed class Row { public string Id, N, T = ""; public int S, A; }
     /// <summary>準備上傳的一局：W 是週次；Net、Wk 表示兩份榜是否處理完；K 是被拒絕的次數。</summary>
-    public sealed class Entry { public string N; public int S, W, K; public bool Net, Wk; }
+    public sealed class Entry { public string N; public int S, W, K, A; public bool Net, Wk; }
     public enum Board3 { Week, Hall, Local }
 
     /// <summary>
@@ -47,7 +47,7 @@ namespace Marble.Core
         public List<Row> List(Board3 k, out Row me)
         {
             var L = Raw(k).ToList(); me = null; if (k == Board3.Local) { me = Mine; return L; } var d = Draft;
-            if (d != null && (k == Board3.Hall || d.W == WeekNow)) { string id = Uid(d.N); if (!L.Any(v => v.Id == id && v.S >= d.S)) { me = new Row { Id = id, N = d.N, S = d.S }; L.RemoveAll(v => v.Id == id); int i = L.FindIndex(v => d.S > v.S); L.Insert(i < 0 ? L.Count : i, me); } }
+            if (d != null && (k == Board3.Hall || d.W == WeekNow)) { string id = Uid(d.N); if (!L.Any(v => v.Id == id && v.S >= d.S)) { me = new Row { Id = id, N = d.N, S = d.S, A = d.A }; L.RemoveAll(v => v.Id == id); int i = L.FindIndex(v => d.S > v.S); L.Insert(i < 0 ? L.Count : i, me); } }
             if (L.Count > Top) L.RemoveRange(Top, L.Count - Top); if (me != null && !L.Contains(me)) me = null; return L;
         }
         /// <summary>這一局的名次（從 1 起），依名人堂、本週、本機的順序找；都沒進則為 0。</summary>
@@ -57,14 +57,16 @@ namespace Marble.Core
             k = Board3.Local; return Mine == null ? 0 : Local.IndexOf(Mine) + 1;
         }
         /// <summary>一局結束：先進本機前三名，可能上線上榜時留一份等玩家打名字。</summary>
-        public void Enter(int score, string noName)
+        public void Enter(int score, string noName, int avatar = 0)
         {
             Mine = null; if (score <= 0) return; string n = Name == "" ? noName : Name;
-            if (Local.Count < 3 || score > Local[2].S) { Mine = new Row { N = n, S = score }; int i = Local.FindIndex(v => score > v.S); Local.Insert(i < 0 ? Local.Count : i, Mine); if (Local.Count > 3) Local.RemoveAt(3); }
+            if (Local.Count < 3 || score > Local[2].S) { Mine = new Row { N = n, S = score, A = avatar }; int i = Local.FindIndex(v => score > v.S); Local.Insert(i < 0 ? Local.Count : i, Mine); if (Local.Count > 3) Local.RemoveAt(3); }
             // 同名已有更高分、但仍是前三名的水準時也留著，讓同一台裝置的另一個人可以改名上榜
-            Func<Board3, bool> can = k => Fits(k, score, n) || Raw(k).Count(v => v.S >= score) < 3; if (can(Board3.Hall) || !WeekOff && can(Board3.Week)) Draft = new Entry { N = n, S = score, W = WeekNow };
+            Func<Board3, bool> can = k => Fits(k, score, n) || Raw(k).Count(v => v.S >= score) < 3; if (can(Board3.Hall) || !WeekOff && can(Board3.Week)) Draft = new Entry { N = n, S = score, W = WeekNow, A = avatar };
         }
         public void Rename(string s, string noName) { s = Clean(s); Name = s.Trim(); string n = Name == "" ? noName : Name; if (Mine != null) Mine.N = n; if (Draft != null) Draft.N = n; }
+        /// <summary>還沒送出前換頭像，這一局跟著換。</summary>
+        public void SetAvatar(int k) { if (Draft != null) Draft.A = k; if (Mine != null) Mine.A = k; }
         /// <summary>把這一局排進上傳佇列；傳回有沒有東西要送。</summary>
         public bool Submit() { if (Draft == null) return false; if (ReadOnly) { Draft = null; return false; } queue.Add(Draft); Draft = null; if (queue.Count > 5) queue.RemoveAt(0); return true; }
 
@@ -94,7 +96,7 @@ namespace Marble.Core
                     bool wk = i == 1; if (wk ? v.Wk : v.Net) continue; var L = Raw(wk ? Board3.Week : Board3.Hall); bool done = wk && (WeekOff || v.W != WeekNow) || L.Count(x => x.S >= v.S) >= Top || L.Any(x => x.Id == id && x.S >= v.S);
                     if (!done)
                     {
-                        var q = new Req { Path = Doc + ":commit", Body = "{\"writes\":[{\"update\":{\"name\":" + Json.Quote(Doc + (wk ? "/weeks/" + v.W : "") + "/scores/" + id) + ",\"fields\":{\"n\":{\"stringValue\":" + Json.Quote(v.N) + "},\"s\":{\"integerValue\":\"" + v.S + "\"}}},\"updateTransforms\":[{\"fieldPath\":\"t\",\"setToServerValue\":\"REQUEST_TIME\"}]}]}" }; yield return q;
+                        var q = Write(v, id, wk, v.A); yield return q; if (q.Status == 403 && v.A > 0) { q = Write(v, id, wk, 0); yield return q; } // 資料庫規則不收頭像時，改送不帶頭像的分數
                         if (q.Status == 200) done = true; else if (q.Status == 0 || q.Status == 429 || q.Status >= 500) { fail = true; yield break; } else done = ++v.K > 4;
                     }
                     if (done) { if (wk) v.Wk = true; else v.Net = true; }
@@ -102,6 +104,7 @@ namespace Marble.Core
                 if (v.Net && v.Wk) queue.Remove(v);
             }
         }
+        static Req Write(Entry v, string id, bool wk, int a) { return new Req { Path = Doc + ":commit", Body = "{\"writes\":[{\"update\":{\"name\":" + Json.Quote(Doc + (wk ? "/weeks/" + v.W : "") + "/scores/" + id) + ",\"fields\":{\"n\":{\"stringValue\":" + Json.Quote(v.N) + "},\"s\":{\"integerValue\":\"" + v.S + "\"}" + (a > 0 ? ",\"a\":{\"integerValue\":\"" + a + "\"}" : "") + "}},\"updateTransforms\":[{\"fieldPath\":\"t\",\"setToServerValue\":\"REQUEST_TIME\"}]}]}" }; }
         bool Read(Req q, out List<Row> L)
         {
             L = new List<Row>(); if (q.Status != 200) return false;
@@ -122,10 +125,11 @@ namespace Marble.Core
         // ---------- 存檔：每行一筆，欄位用 Tab 分開（名字已去掉控制字元） ----------
         public string Save()
         {
-            var b = new StringBuilder(); Action<object[]> w = a => b.Append(string.Join("\t", a)).Append('\n'); w(new object[] { "me", Dev, Name }); foreach (var r in Local) w(new object[] { "local", r.S, r.N });
-            foreach (var r in Hall ?? Empty) w(new object[] { "hall", r.S, r.N, r.Id, r.A, r.T }); foreach (var r in Week ?? Empty) w(new object[] { "week", r.S, r.N, r.Id, r.A, r.T }); if (Hall != null) w(new object[] { "seen", weekNo, WeekOn ? 1 : 0 }); if (last != null) w(new object[] { "last", last.S, last.N, lastNo });
-            foreach (var q in queue) w(new object[] { "wait", q.S, q.N, q.W, q.Net ? 1 : 0, q.Wk ? 1 : 0, q.K }); if (Draft != null) w(new object[] { "wait", Draft.S, Draft.N, Draft.W, 0, 0, 0 }); return b.ToString();
+            var b = new StringBuilder(); Action<object[]> w = a => b.Append(string.Join("\t", a)).Append('\n'); w(new object[] { "me", Dev, Name }); foreach (var r in Local) w(new object[] { "local", r.S, r.N, r.A });
+            foreach (var r in Hall ?? Empty) w(new object[] { "hall", r.S, r.N, r.Id, r.A, r.T }); foreach (var r in Week ?? Empty) w(new object[] { "week", r.S, r.N, r.Id, r.A, r.T }); if (Hall != null) w(new object[] { "seen", weekNo, WeekOn ? 1 : 0 }); if (last != null) w(new object[] { "last", last.S, last.N, lastNo, last.A });
+            foreach (var q in queue) w(new object[] { "wait", q.S, q.N, q.W, q.Net ? 1 : 0, q.Wk ? 1 : 0, q.K, q.A }); if (Draft != null) w(new object[] { "wait", Draft.S, Draft.N, Draft.W, 0, 0, 0, Draft.A }); return b.ToString();
         }
+        static int Opt(string[] a, int i) { return a.Length > i ? int.Parse(a[i]) : 0; } // 舊存檔沒有頭像欄
         /// <summary>讀回存檔。上次還在打名字就關掉的那一局會直接排隊上傳。</summary>
         public void Load(string s)
         {
@@ -136,11 +140,11 @@ namespace Marble.Core
                     switch (a[0])
                     {
                         case "me": if (a[1].Length == 16) Dev = a[1]; Name = a[2]; break;
-                        case "local": Local.Add(new Row { S = int.Parse(a[1]), N = a[2] }); break;
+                        case "local": Local.Add(new Row { S = int.Parse(a[1]), N = a[2], A = Opt(a, 3) }); break;
                         case "hall": case "week": var r = new Row { S = int.Parse(a[1]), N = a[2], Id = a[3], A = int.Parse(a[4]), T = a[5] }; if (a[0] == "hall") (Hall = Hall ?? new List<Row>()).Add(r); else (Week = Week ?? new List<Row>()).Add(r); break;
                         case "seen": Hall = Hall ?? new List<Row>(); weekNo = int.Parse(a[1]); if (a[2] == "1") Week = Week ?? new List<Row>(); break;
-                        case "last": last = new Row { S = int.Parse(a[1]), N = a[2] }; lastNo = int.Parse(a[3]); break;
-                        case "wait": queue.Add(new Entry { S = int.Parse(a[1]), N = a[2], W = int.Parse(a[3]), Net = a[4] == "1", Wk = a[5] == "1", K = int.Parse(a[6]) }); break;
+                        case "last": last = new Row { S = int.Parse(a[1]), N = a[2], A = Opt(a, 4) }; lastNo = int.Parse(a[3]); break;
+                        case "wait": queue.Add(new Entry { S = int.Parse(a[1]), N = a[2], W = int.Parse(a[3]), Net = a[4] == "1", Wk = a[5] == "1", K = int.Parse(a[6]), A = Opt(a, 7) }); break;
                     }
                 }
                 catch (Exception) { }

@@ -447,6 +447,70 @@
 "smooth": 0.9,
 "glow": 0,
 "alpha": 1
+},
+{
+"name": "milktea",
+"color": "#d9a066",
+"metal": 0,
+"smooth": 0.65,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "fried",
+"color": "#d07a1c",
+"metal": 0,
+"smooth": 0.2,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "friedlight",
+"color": "#f6b850",
+"metal": 0,
+"smooth": 0.2,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "shiba",
+"color": "#e2924a",
+"metal": 0,
+"smooth": 0.2,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "skin",
+"color": "#f7c79c",
+"metal": 0,
+"smooth": 0.4,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "catblack",
+"color": "#2c2536",
+"metal": 0,
+"smooth": 0.4,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "catye",
+"color": "#ffe14a",
+"metal": 0,
+"smooth": 0.8,
+"glow": 0.4,
+"alpha": 1
+},
+{
+"name": "skylamp",
+"color": "#ff6a2a",
+"metal": 0,
+"smooth": 0.4,
+"glow": 0.7,
+"alpha": 1
 }
 ]
 }

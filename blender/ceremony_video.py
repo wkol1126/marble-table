@@ -42,7 +42,7 @@ if hall:
     for i in range(10): put('hall_cell').matrix_world = M(-2.7 + i * .6, .3, 6.55)
     lit, cu, medal, plaque = put('hall_lit'), [put('curtain') for _ in (0, 1)], put('medal'), put('plaque'); ball = put('marble'); br = max(v.co.length for v in ball.data.vertices); leaf = [put('leaf') for _ in range(22)]
 else:
-    put('podium_back'); blk = [put('podium_%d' % i) for i in range(3)]; man = [put('racer_%d' % i) for i in range(3)]; arm = [[put('racer_arm_%d' % i) for _ in (0, 1)] for i in range(3)]; cup = [put('cup_%d' % i) for i in range(3)]; bot = put('bottle')
+    put('podium_back'); blk = [put('podium_%d' % i) for i in range(3)]; man = [put('racer_%d' % i) for i in range(3)]; head = [put('racer_head_%d' % i) for i in range(3)]; arm = [[put('racer_arm_%d' % i) for _ in (0, 1)] for i in range(3)]; cup = [put('cup_%d' % i) for i in range(3)]; bot = put('bottle')
 w = sc.world = D.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.16, .15, .2, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 1.6
 l = D.lights.new('l', 'SUN'); l.energy = 3; l.angle = .05; o = D.objects.new('l', l); o.rotation_euler = (math.radians(50), 0, math.radians(-25)); sc.collection.objects.link(o)
 cam = D.cameras.new('c'); cam.sensor_fit = 'VERTICAL'; cam.angle = math.radians(26); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
@@ -60,7 +60,7 @@ for f in range(f0, f1):
     else:
         for i in range(3):
             up = max(.01, ease((t - APP[i] + .5) / .5)); blk[i].matrix_world = M(X[i], 0, 0, (1, 1, up)); sh = pop((t - APP[i]) / .35) if t > APP[i] else 0; li = ease((t - CUP[i] + .35) / .45); j = abs(S((t - 3.4) * 5)) * .16 if i == 0 and t > 3.4 else 0
-            man[i].matrix_world = m = M(X[i], -.1, HIGH[i] * up + j, sh * 1.1, (0, 0, S(t * 1.4 + i) * 8 * li)); a = 155 + (14 + 5 * S(t * 6 + i) - 155) * li
+            man[i].matrix_world = m = M(X[i], -.1, HIGH[i] * up + j, sh * 1.1, (0, 0, S(t * 1.4 + i) * 8 * li)); a = 155 + (14 + 5 * S(t * 6 + i) - 155) * li; head[i].matrix_world = m @ M(0, 0, 1.3)
             for q, s in enumerate((-1, 1)): arm[i][q].matrix_world = m @ M(s * .3, 0, .93, 1, (0, s * a, 0))
             cup[i].matrix_world = M(*(arm[i][0].matrix_world @ Vector((0, 0, .5))), pop((t - CUP[i]) / .35) if t > CUP[i] else 0)
         bot.matrix_world = bottle(t); P = {'%s%d' % (n, i): (X[i], -1.45, z) for i in range(3) for n, z in (('name', -.29), ('score', -.51))}

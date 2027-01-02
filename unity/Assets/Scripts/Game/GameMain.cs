@@ -42,7 +42,7 @@ namespace Marble.View
             var back = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(back.GetComponent<Collider>()); back.name = "Night"; back.transform.SetParent(cam.transform, false); back.transform.localPosition = new Vector3(0, 0, 60); back.transform.localScale = new Vector3(70, 35, 1); sky = art.Glow(Back[0], Night()); sky.renderQueue = 1000; back.GetComponent<Renderer>().sharedMaterial = sky;
             confetti = view.NewSparks(cam.transform, 400, .25f);
             dot = new Texture2D(1, 1); dot.SetPixel(0, 0, Color.white); dot.Apply();
-            g = new Game((uint)System.Environment.TickCount); g.OnEvent = OnEvent; g.OnSettled = OnSettled; g.OnReady = OnReady; g.OnOver = OnOver; InitRanks(); Restart();
+            g = new Game((uint)System.Environment.TickCount); g.OnEvent = OnEvent; g.OnSettled = OnSettled; g.OnReady = OnReady; g.OnOver = OnOver; InitAvatars(); InitRanks(); Restart();
         }
         /// <summary>金屬反射用的環境：上方暖色燈光、四周暗、下方木色。</summary>
         static Cubemap Room()
@@ -84,7 +84,7 @@ namespace Marble.View
         void ApplySkin() { art.Skin(col.Skin < 0 ? null : Collection.Skins[col.Skin]); }
         void SaveCol() { PlayerPrefs.SetString("collection", col.Save()); PlayerPrefs.Save(); }
         static void Kill(ref Transform t) { if (t != null) Destroy(t.gameObject); t = null; }
-        void Restart() { RankRestart(); Kill(ref show); Kill(ref loot); Kill(ref gift); Kill(ref lid); confetti.Clear(); power = -1; level = 0; newBest = false; pops.Clear(); g.Start(); view.Led.Note("START!", Gold, 1.2f); }
+        void Restart() { if (avs.Pending) ClaimAvatar(); RankRestart(); Kill(ref show); Kill(ref loot); Kill(ref gift); Kill(ref lid); confetti.Clear(); power = -1; level = 0; newBest = false; pops.Clear(); g.Start(); view.Led.Note("START!", Gold, 1.2f); }
 
         // ---------- 遊戲事件 ----------
         void OnReady()
@@ -127,7 +127,7 @@ namespace Marble.View
         {
             int v = (int)e.V; if (v <= 0) { sfx.Land(); return; } int t = Tier(v); sfx.Score(t); pops.Add(new Pop { S = "+" + v.ToString("N0"), P = Art.P(e.X, Board.Y5 - .01, .3f), At = Time.time, Tier = t });
             view.Burst(e.X, Board.Floor - .01, e.B.Gold ? Gold : Red, 14 + 11 * t, 1.6f + .4f * t, .08f + .015f * t); view.Led.Note("+" + v, e.B.Gold ? Gold : Red, 1); if (t > 1) { Shake(.015f * t, .2f + .055f * t); freeze = .025f * t; }
-            if (g.Score > best) { newBest = best > 0; best = g.Score; PlayerPrefs.SetInt("best", best); PlayerPrefs.Save(); }
+            if (g.Score > best) { if (!avs.Pending) { avs.Pending = true; SaveAvatars(); } newBest = best > 0; best = g.Score; PlayerPrefs.SetInt("best", best); PlayerPrefs.Save(); }
         }
         void OnSettled(bool inside)
         {
@@ -218,7 +218,7 @@ namespace Marble.View
         // ---------- 每格 ----------
         void Update()
         {
-            float dt = Mathf.Min(Time.deltaTime, .05f); if (cabOpen || setOpen || rankOpen || stage.On) { } else if (freeze > 0) freeze -= dt; else if (g.Over == Overlay.None) g.Tick(dt);
+            float dt = Mathf.Min(Time.deltaTime, .05f); if (cabOpen || setOpen || rankOpen || avOpen || stage.On) { } else if (freeze > 0) freeze -= dt; else if (g.Over == Overlay.None) g.Tick(dt);
             if (power >= 0) { power = Mathf.Min(1, held += dt * (float)(Board.RATE / Board.VMAX)); sfx.Creak(power); }
             Overlays(); RankFrame(); view.Frame(g, Mathf.Max(0, power)); view.Led.Draw(g.Score, g.Balls); pops.RemoveAll(p => Time.time - p.At > 1.3f);
             sfx.Update(g.Level, g.Phase == Phase.Over ? 0 : g.Over != Overlay.None ? .35f : 1); cam.backgroundColor = Color.Lerp(cam.backgroundColor, Back[g.Level], dt * 3); sky.SetColor("_Color", cam.backgroundColor * 1.5f + new Color(.04f, .04f, .04f));
@@ -240,7 +240,7 @@ namespace Marble.View
         }
 
         // ---------- 介面 ----------
-        void Press() { if (cabOpen || setOpen || rankOpen || editing) return; if (stage.On) { TapStage(true); return; } if (tut == 1 || tut == 3) { if (g.Phase == Phase.Ready && Time.time - tutAt > .4f) TutNext(); return; } if (g.Phase == Phase.Over) { if (Time.time - overAt > OpenSec + .8f) { if (Honored && !famed) OpenStage(); else Restart(); } return; } if (g.Over != Overlay.None) { Tap(); return; } if (power < 0 && g.CanCharge()) { power = held = 0; } }
+        void Press() { if (cabOpen || setOpen || rankOpen || avOpen || editing) return; if (stage.On) { TapStage(true); return; } if (tut == 1 || tut == 3) { if (g.Phase == Phase.Ready && Time.time - tutAt > .4f) TutNext(); return; } if (g.Phase == Phase.Over) { if (Time.time - overAt > OpenSec + .8f) { if (Honored && !famed) OpenStage(); else Restart(); } return; } if (g.Over != Overlay.None) { Tap(); return; } if (power < 0 && g.CanCharge()) { power = held = 0; } }
         void Release() { if (power < 0) return; double v = held * Board.VMAX; power = -1; lastV = v; sfx.Launch(); g.Fire(v); msg = T("發射！"); }
         void OnApplicationFocus(bool on) { if (!on) { power = -1; dragging = space = false; } }
 
@@ -299,6 +299,7 @@ namespace Marble.View
             if (label == null) label = new GUIStyle(GUI.skin.label) { richText = false, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Overflow, padding = new RectOffset() };
             var e = Event.current; float u = U, W = Screen.width, H = Screen.height, w = Mathf.Min(W, 100 * u), x = (W - w) / 2; bool down = e.type == EventType.MouseDown && e.button == 0, used = false;
             if (cabOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { if (cab.Zoom != null) cab.Unzoom(); else CloseCab(); e.Use(); return; } CabGUI(e, u, W, H, w, x, down); if (down) e.Use(); return; }
+            if (avOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) CloseAvatars(); else AvatarGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
             if (rankOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) rankOpen = false; RankGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
             if (setOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) setOpen = false; SetGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
             if (!editing && e.type == EventType.KeyDown && e.keyCode == KeyCode.Space) { if (!space) { space = true; Press(); } e.Use(); return; } if (e.rawType == EventType.KeyUp && e.keyCode == KeyCode.Space) space = false;
@@ -309,7 +310,7 @@ namespace Marble.View
             {
                 bool tip = tut > 0 && g.Phase == Phase.Ready, shoot = down && !(tip && tut != 2), hit = down; if (tip) down = false; // 引導時只有引導的按鈕能按，第 2 步另外開放發射
                 // 上排：下一個獎品、聲音開關
-                int p = g.Prize; Text(new Rect(x + 3 * u, 2 * u, w * .55f, 7 * u), p < 5 ? T("再 {0} 分拿到{1}", (Game.PrizeMin[p + 1] - g.Score).ToString("N0"), T(PrizeName[p + 1])) : T("已經拿到最高獎：傳說獎品！"), 4 * u, Gold, TextAnchor.MiddleLeft);
+                int p = g.Prize; if (FaceButton(new Rect(x + 2.5f * u, 1 * u, 9 * u, 9 * u), down)) { OpenAvatars(); used = true; } Text(new Rect(x + 13 * u, 2 * u, w * .47f, 7 * u), p < 5 ? T("再 {0} 分拿到{1}", (Game.PrizeMin[p + 1] - g.Score).ToString("N0"), T(PrizeName[p + 1])) : T("已經拿到最高獎：傳說獎品！"), 4 * u, Gold, TextAnchor.MiddleLeft);
                 if (Button(new Rect(x + w - 37 * u, 1.5f * u, 16 * u, 8 * u), T("設定"), 3.6f * u, new Color(0, 0, 0, .35f), Color.white, down)) { power = -1; setOpen = true; used = true; }
                 if (Button(new Rect(x + w - 20 * u, 1.5f * u, 17 * u, 8 * u), T("重新開始"), 3.6f * u, new Color(0, 0, 0, .35f), Color.white, down)) { Restart(); used = true; }
                 // 下排：訊息、特殊珠、力道、發射
@@ -335,7 +336,7 @@ namespace Marble.View
                 else
                 {
                     Text(new Rect(x, H * .14f, w, 12 * u), revealed ? T(g.Prize == 5 ? "傳說！{0}" : kind == 3 ? "稀有！{0}" : "獲得{0}！", T(Collection.Name[g.Prize][kind])) : "", 9 * u, Gold, TextAnchor.MiddleCenter, true); if (revealed && fresh) Text(new Rect(x, H * .14f + 11 * u, w, 7 * u), unlocked >= 0 ? T("集滿{0}！解鎖「{1}」彈珠，已換上", T(Collection.Tier[unlocked]), T(Collection.Skins[unlocked][0])) : T("新收藏 {0}／{1}", col.Owned, Collection.All), 5 * u, Green, TextAnchor.MiddleCenter, true); Text(new Rect(x, H * .66f, w, 12 * u), T("{0} 分", ((int)(g.Score * Mathf.Clamp01((Time.time - overAt) / 1.1f))).ToString("N0")), 11 * u, Color.white, TextAnchor.MiddleCenter, true);
-                    Text(new Rect(x, H * .66f + 12 * u, w, 7 * u), newBest ? T("打破最高分！") : T("最高紀錄 {0} 分", best.ToString("N0")), 5 * u, newBest ? Gold : Color.white, TextAnchor.MiddleCenter, true);
+                    Text(new Rect(x, H * .66f + 12 * u, w, 7 * u), (newBest ? T("打破最高分！") : T("最高紀錄 {0} 分", best.ToString("N0"))) + (gotAv > 0 ? "　" + T("解鎖新頭像：{0}", T(Avatars.NameOf(gotAv))) : ""), 5 * u, newBest ? Gold : Color.white, TextAnchor.MiddleCenter, true);
                     if (revealed)
                     {
                         bool name = NameGUI(e, u, x, w, H * .66f + 19.5f * u, down); if (e.type == EventType.Used) return; var again = new Rect(x + 56 * u, H - 15 * u, 40 * u, 12 * u); Button(again, T("再玩一局"), 5.6f * u, Gold, Hex(0x3a2000), false);

@@ -43,7 +43,7 @@ static class Program
         // 翻譯：每個語言都有內容、代入的數字都出現
         Lang.Load(File.ReadAllText(a[2])); bool lang = Lang.Count > 90; foreach (var l in File.ReadAllLines(a[2])) { var w = l.Split('\t'); for (int i = 0; i < 5; i++) { Lang.Now = i; string s = Lang.T(w[0], "\u0001", "\u0002", "\u0003", "\u0004"); if (s.Length == 0 || s.Contains("{")) { lang = false; Console.WriteLine("  " + w[0]); } } }
         foreach (var n in Collection.Name.SelectMany(q => q).Concat(Collection.Tier)) if (!Lang.Has(n)) lang = false; if (Lang.Detect("zh-TW") != 0 || Lang.Detect("zh-CN") != 1 || Lang.Detect("ja-JP") != 3 || Lang.Detect("ko-KR") != 4 || Lang.Detect("fr") != 2 || Lang.Detect(null) != 2) lang = false;
-        Console.WriteLine((lang ? "✓" : "✗") + " 翻譯 " + Lang.Count + " 句、語言判斷"); bool rank = RankTests.All(a.Length > 3 && File.Exists(a[3]) ? File.ReadAllText(a[3]) : null); Console.WriteLine((rank ? "✓" : "✗") + " 排行榜：換週、上傳、離線補送、存讀檔（假伺服器）");
+        Console.WriteLine((lang ? "✓" : "✗") + " 翻譯 " + Lang.Count + " 句、語言判斷"); bool rank = RankTests.All(a.Length > 3 && File.Exists(a[3]) ? File.ReadAllText(a[3]) : null); Console.WriteLine((rank ? "✓" : "✗") + " 排行榜與頭像：換週、上傳、離線補送、解鎖、存讀檔（假伺服器）");
         return bad + stuck + neg == 0 && loud && cab && lang && rank ? 0 : 1;
     }
 }
