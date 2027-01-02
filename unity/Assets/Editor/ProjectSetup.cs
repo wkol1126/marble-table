@@ -8,7 +8,7 @@ using UnityEngine;
 public static class ProjectSetup
 {
     const string Scene = "Assets/Scenes/Main.unity";
-    static ProjectSetup() { EditorApplication.delayCall += Setup; }
+    static ProjectSetup() { EditorApplication.delayCall += Setup; EditorApplication.playModeStateChanged += s => { if (s == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool("shots", false)) { SessionState.SetBool("shots", false); EditorApplication.delayCall += Shots; } }; }
 
     static void Setup()
     {
@@ -46,6 +46,19 @@ public static class ProjectSetup
     [MenuItem(P + "試用老虎機")] static void SlotAny() { Slot(false); }
     [MenuItem(P + "試用老虎機（保證中獎）")] static void SlotWin() { Slot(true); }
     [MenuItem(P + "試用開寶盒（三種輪流）", true), MenuItem(P + "試用老虎機", true), MenuItem(P + "試用老虎機（保證中獎）", true), MenuItem(P + "試用分身珠", true), MenuItem(P + "試用導航珠", true), MenuItem(P + "試用迴旋珠", true)] static bool CanGive() { return Application.isPlaying; }
+
+    // 商店截圖：沒在 Play 就先按 Play，再由遊戲自己擺好三個畫面
+    [MenuItem("夜市彈珠王/拍 3 張商店截圖")]
+    static void Shots()
+    {
+        if (!EditorApplication.isPlaying) { SessionState.SetBool("shots", true); EditorApplication.isPlaying = true; return; }
+        EditorApplication.ExecuteMenuItem("Window/General/Game");
+#if UNITY_6000_0_OR_NEWER
+        PlayModeWindow.SetCustomRenderingResolution(1080, 1920, "Store");
+#endif
+        var g = Object.FindFirstObjectByType<Marble.View.GameMain>(); string dir = Path.GetFullPath("Builds/Screenshots").Replace('\\', '/');
+        if (g != null) g.TakeShots(dir, () => EditorUtility.RevealInFinder(dir + "/screenshot-1.png"));
+    }
 
     // 測試版：分數不上傳、顯示流暢度、設定裡有試用按鈕；名稱和識別碼不同，可以和正式版同時安裝
     [MenuItem("夜市彈珠王/測試版/輸出 Android (APK)")] static void TestApk() { Build(BuildTarget.Android, "Builds/Test/MarbleKing-test.apk", true, false); }
