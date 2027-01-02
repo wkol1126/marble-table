@@ -23,6 +23,8 @@ namespace Marble.Core
         readonly Func<long> clock; long skew; public string Dev = "", Name = ""; public List<Row> Hall, Week; int weekNo, lastNo; Row last; public readonly List<Row> Local = new List<Row>(); public Row Mine; readonly List<Entry> queue = new List<Entry>(); public Entry Draft;
         /// <summary>上次連線成功；資料庫沒有每週榜時 WeekOff 為真。</summary>
         public bool Ok = true, Loading, WeekOff; bool fail;
+        /// <summary>試玩模式：照樣讀榜、播典禮，但分數一律不上傳，也不排隊。</summary>
+        public bool ReadOnly;
 
         public Ranks(Func<long> nowMs) { clock = nowMs; Dev = Guid.NewGuid().ToString("N").Substring(0, 16); }
 
@@ -64,13 +66,13 @@ namespace Marble.Core
         }
         public void Rename(string s, string noName) { s = Clean(s); Name = s.Trim(); string n = Name == "" ? noName : Name; if (Mine != null) Mine.N = n; if (Draft != null) Draft.N = n; }
         /// <summary>把這一局排進上傳佇列；傳回有沒有東西要送。</summary>
-        public bool Submit() { if (Draft == null) return false; queue.Add(Draft); Draft = null; if (queue.Count > 5) queue.RemoveAt(0); return true; }
+        public bool Submit() { if (Draft == null) return false; if (ReadOnly) { Draft = null; return false; } queue.Add(Draft); Draft = null; if (queue.Count > 5) queue.RemoveAt(0); return true; }
 
         // ---------- 連線 ----------
         /// <summary>更新兩份榜並送出排隊的分數。逐一傳回請求，外層送出並填好結果後再取下一個。</summary>
         public IEnumerable<Req> Sync()
         {
-            Loading = true; fail = false; int sent = 0; foreach (var r in Pull()) yield return r;
+            Loading = true; fail = false; int sent = 0; if (ReadOnly) queue.Clear(); foreach (var r in Pull()) yield return r;
             if (!fail) foreach (var r in Push()) { yield return r; if (r.Status == 200) sent++; }
             if (!fail && sent > 0) foreach (var r in Pull()) yield return r;
             Ok = !fail; Loading = false;

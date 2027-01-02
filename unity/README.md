@@ -35,7 +35,7 @@
 
 ## 線上排行榜
 
-和網頁版共用同一個 Firestore 專案與 `firestore.rules`，兩邊的分數排在同一份榜上；**在編輯器裡試玩，上榜的分數也會送到正式排行榜**。邏輯在 `Core/Ranks.cs`（不依賴 Unity，用假伺服器測試），連線與畫面在 `Game/GameRank.cs`，3D 舞台在 `Game/Stage.cs`。Unity 版還沒有頭像，送出的分數不帶頭像。
+和網頁版共用同一個 Firestore 專案與 `firestore.rules`，兩邊的分數排在同一份榜上；在 Unity 編輯器裡試玩只會讀榜，**分數不上傳**（`Ranks.ReadOnly`）；輸出的 Windows／Android 版才會上傳。邏輯在 `Core/Ranks.cs`（不依賴 Unity，用假伺服器測試），連線與畫面在 `Game/GameRank.cs`，3D 舞台在 `Game/Stage.cs`。Unity 版還沒有頭像，送出的分數不帶頭像。
 
 ## 進度
 

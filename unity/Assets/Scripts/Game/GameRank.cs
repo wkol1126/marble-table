@@ -16,7 +16,7 @@ namespace Marble.View
 
         void InitRanks()
         {
-            ranks = new Ranks(() => System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); ranks.Load(PlayerPrefs.GetString("ranks", "")); SaveRanks(); stage = new Stage(art, sfx, view); Sync();
+            ranks = new Ranks(() => System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) { ReadOnly = Application.isEditor }; ranks.Load(PlayerPrefs.GetString("ranks", "")); SaveRanks(); stage = new Stage(art, sfx, view); Sync();
         }
         void SaveRanks() { PlayerPrefs.SetString("ranks", ranks.Save()); PlayerPrefs.Save(); }
 
@@ -95,7 +95,7 @@ namespace Marble.View
             if (editing && e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && !Composing()) { e.Use(); SendName(); return true; }
             Fill(new Rect(r.x - .5f * u, r.y - .5f * u, r.width + u, r.height + u), Gold); GUI.skin.settings.cursorColor = Hex(0x3a1a08); GUI.SetNextControlName("nm"); GUI.backgroundColor = Hex(0xfff6e0); string v = GUI.TextField(r, nameText, 24, field); GUI.backgroundColor = Color.white; editing = GUI.GetNameOfFocusedControl() == "nm";
             if (v != nameText) { nameText = Composing() ? v : Ranks.Clean(v); ranks.Rename(nameText, T("玩家")); won = ranks.Place(out wonAt); SaveRanks(); }
-            if (nameText == "" && !Composing()) Text(r, T("輸入名字"), 4.4f * u, new Color(.35f, .2f, .1f, .5f)); Text(new Rect(x, r.yMax + .6f * u, w, 4.5f * u), T("名字會公開顯示"), 3.2f * u, new Color(1, 1, 1, .7f));
+            if (nameText == "" && !Composing()) Text(r, T("輸入名字"), 4.4f * u, new Color(.35f, .2f, .1f, .5f)); Text(new Rect(x, r.yMax + .6f * u, w, 4.5f * u), ranks.ReadOnly ? T("試玩模式，分數不會上傳") : T("名字會公開顯示"), 3.2f * u, new Color(1, 1, 1, .7f));
             if (Button(b, T("送出"), 4.4f * u, Hex(0xd0301c), Color.white, down)) { SendName(); e.Use(); return true; } return r.Contains(e.mousePosition);
         }
 

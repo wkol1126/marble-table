@@ -44,6 +44,7 @@ static class RankTests
         b.Enter(20000, "玩家"); var c = new Ranks(() => wall); c.Load(b.Save()); Is(c.Waiting == 1 && c.Draft == null, "打名字途中關掉，下次自動送出"); Run(c, s); Is(c.Week.Count == 1 && c.Waiting == 0, "補送成功");
         var z = new Ranks(() => wall); z.Enter(0, "玩家"); Is(z.Draft == null && z.Place(out k) == 0, "0 分不上榜"); s.NoWeeks = true; Run(z, s); Is(z.Ok && !z.WeekOn && z.Hall.Count == 10, "沒有每週榜時只用名人堂"); Is(Ranks.Clean("1234567😀9") == "1234567" && Ranks.Clean("😀😀😀😀😀") == "😀😀😀😀", "不切斷表情符號"); z.Load("亂碼\nhall\tx\nme\t1"); z.Load(null);
         var q0 = new Ranks(() => wall); foreach (var q in q0.Sync()) { q.Status = 200; q.Text = "<html>"; } Is(!q0.Ok, "回應不是 JSON 時當作連不上");
+        s.NoWeeks = false; writes = s.Writes; var t0 = new Ranks(() => wall); t0.Load("wait\t30000\t舊的\t" + W + "\t0\t0\t0"); t0.ReadOnly = true; Run(t0, s); t0.Enter(60000, "玩家"); Is(t0.Place(out k) == 1 && k == Board3.Hall, "試玩模式仍會算名次"); Is(!t0.Submit() && t0.Draft == null, "試玩模式不排隊"); Run(t0, s); Is(t0.Ok && t0.Hall.Count == 10 && t0.Waiting == 0 && s.Writes == writes, "試玩模式讀得到榜但不寫入");
         if (live != null) { var v = new Ranks(() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); var first = v.Sync().First(); first.Status = 200; first.Text = live; int step = 0; foreach (var q in v.Sync()) { q.Status = step++ == 0 ? 200 : 403; q.Text = live; } Is(v.Ok && v.Hall.Count > 0 && v.Hall.All(x => x.S > 0 && x.N.Length > 0), "讀懂正式資料庫的格式"); Console.WriteLine("  正式資料庫格式：" + v.Hall.Count + " 筆"); }
         return bad == 0;
     }

@@ -21,3 +21,4 @@
 黃金釘！得分 2 倍 | Gold nail! Double points | ゴールドピン！得点2倍 | 황금 핀! 점수 2배
 送出 | Submit | 送信 | 등록
 名字會公開顯示 | Your name will be public | 名前は公開されます | 이름이 공개됩니다
+試玩模式，分數不會上傳 | Test mode: scores are not uploaded | テストモード：スコアは送信されません | 테스트 모드: 점수를 올리지 않아요

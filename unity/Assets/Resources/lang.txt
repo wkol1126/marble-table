@@ -136,6 +136,7 @@
 開香檳！	开香槟！	Pop the champagne!	シャンパンを開ける！	샴페인 터뜨리기!
 繼續	继续	Continue	次へ	계속
 輸入名字	输入名字	Your name	名前を入力	이름 입력
+試玩模式，分數不會上傳	试玩模式，分数不会上传	Test mode: scores are not uploaded	テストモード：スコアは送信されません	테스트 모드: 점수를 올리지 않아요
 名字會公開顯示	名字会公开显示	Your name will be public	名前は公開されます	이름이 공개됩니다
 送出	送出	Submit	送信	등록
 本週	本週	This week	今週	이번 주
