@@ -30,7 +30,7 @@ MATS = {
     'split': ('8d4bef', .2, .3, .25), 'burst': ('ff6a14', .2, .3, .25), 'magnet': ('2458e0', .2, .3, .25), 'bump': ('10a35c', .2, .3, .25), 'goldpin': ('ffb400', .8, .25, .2),
     'wormA': ('00c2e6', .1, .3, 1.2), 'wormB': ('f0389c', .1, .3, 1.2), 'void': ('0a0618', 0, .9, 0), 'voidring': ('ff9a2e', .1, .4, 1.5),
     'marble': ('2f9fd8', .1, .08, .05), 'swirl': ('fff2b0', .1, .1, .1), 'marblegold': ('ffc02a', .9, .14, .15), 'clone': ('8a45ee', .1, .1, .1), 'navi': ('0fa077', .1, .1, .1), 'navisweep': ('a8ecd2', 0, .3, .3), 'drill': ('ee5812', .1, .1, .1),
-    'shield': ('48c8ff', 0, .1, 1), 'chest': ('a5622a', 0, .5, 0), 'pink': ('ff6fae', 0, .35, 0), 'blue': ('3f8dff', .3, .3, 0), 'brown': ('b9783f', 0, .85, 0), 'tan': ('f0c894', 0, .85, 0), 'eye': ('ff4a3a', 0, .3, 2), 'glass': ('a8dcf5', .2, .08, 0), 'green': ('2fa84f', 0, .5, 0),
+    'shield': ('48c8ff', 0, .1, 1), 'chestwood': ('8f4718', 0, .42, 0), 'chestwood2': ('a9581f', 0, .42, 0), 'chestdark': ('3a1a0a', 0, .8, 0), 'velvet': ('8c1230', 0, .9, .06), 'pink': ('ff6fae', 0, .35, 0), 'blue': ('3f8dff', .3, .3, 0), 'brown': ('b9783f', 0, .85, 0), 'tan': ('f0c894', 0, .85, 0), 'eye': ('ff4a3a', 0, .3, 2), 'glass': ('a8dcf5', .2, .08, 0), 'green': ('2fa84f', 0, .5, 0),
     'orange': ('ff8a1f', 0, .4, 0), 'yellow': ('ffcf24', 0, .4, 0), 'mint': ('86ecb0', 0, .5, 0), 'lilac': ('a866ff', 0, .35, 0), 'navy': ('20407f', 0, .5, 0), 'sky': ('58b6ff', 0, .4, 0),
     'plushpink': ('ffd3e0', 0, .85, 0), 'plushwhite': ('fff4f2', 0, .85, 0), 'pinksoft': ('ff9fc2', 0, .8, 0), 'lilacsoft': ('cdb2ff', 0, .85, 0), 'skysoft': ('b4e2ff', 0, .85, 0),
     'fxred': ('ff4a34', 0, .4, 1.1), 'fxpink': ('ff5fa2', 0, .4, 1.1), 'jar': ('d8f4ff', 0, .05, 0), 'casewood': ('5b3320', 0, .7, 0), 'casefront': ('2b1510', 0, .5, 0),
@@ -213,9 +213,6 @@ def gem(name, mat, face): part(name, [ball(0, 0, 0, R * K, mat, u=24, v=16), tor
 gem('ball_clone', 'clone', [spot('white', 0, 0, .2)] + [spot('white', .52 * math.cos(a), .52 * math.sin(a), .2) for a in (math.pi / 4 + i * math.pi / 2 for i in range(4))])
 gem('ball_navi', 'navi', [band('navisweep', .47, .94, -1.2, -2.1), band('white', .36, .11), band('white', .7, .11)])
 gem('ball_drill', 'drill', [blade('white', i * TAU / 3, .24) for i in range(3)])
-CH = [box(0, -.07, -.022, .15, .11, .075, 'chest', .008)] + [lathe([(.055, -.075), (.055, .075)], 'chest', at(0, .018, -.07) @ Matrix.Rotation(math.pi / 2, 4, 'Y'), 16), box(0, -.07, .018, .158, .118, .014, 'gold', .003), box(0, -.13, .008, .034, .014, .04, 'gold', .004)]
-for x in (-.06, .06): CH += [box(x, -.07, -.022, .014, .118, .08, 'gold', .003), lathe([(.059, x - .007), (.059, x + .007)], 'gold', at(0, .018, -.07) @ Matrix.Rotation(math.pi / 2, 4, 'Y'), 16)]
-part('chest', CH)
 part('target', [lathe([(.045 * q, .07 + i * .004), (.045 * q, .078 + i * .004)], m, FACE, 20) for i, (q, m) in enumerate(((1.1, 'darkred'), (1, 'eye'), (.74, 'white'), (.48, 'eye'), (.22, 'gold')))])
 for s, n in ((-1, 'wing_l'), (1, 'wing_r')): part(n, [plate([[(s * a, b) for a, b in ((0, -.012), (.03, -.02), (.085, .01), (.1, .045), (.055, .05), (.015, .025))]], -.085, -.075, 'white')])
 part('shield', [ball(0, 0, 0, .12, 'shield', u=24, v=16)])
@@ -227,6 +224,7 @@ exec(compile(open(os.path.join(ROOT, 'blender', 'prizes.py'), encoding='utf-8').
 exec(compile(open(os.path.join(ROOT, 'blender', 'ceremony.py'), encoding='utf-8').read(), 'ceremony.py', 'exec'))
 exec(compile(open(os.path.join(ROOT, 'blender', 'avatars.py'), encoding='utf-8').read(), 'avatars.py', 'exec'))
 exec(compile(open(os.path.join(ROOT, 'blender', 'slot.py'), encoding='utf-8').read(), 'slot.py', 'exec'))
+exec(compile(open(os.path.join(ROOT, 'blender', 'chest.py'), encoding='utf-8').read(), 'chest.py', 'exec'))
 # 方向標記：Unity 依它們換算方向和比例，不必管匯入設定
 for n, p in (('mk0', (0, 0, 0)), ('mkx', (1, 0, 0)), ('mkz', (0, 0, 1)), ('mky', (0, 1, 0))): o = box(0, 0, 0, .01, .01, .01, 'black', 0); part(n, [o]); o.location = p
 bpy.context.view_layer.update()

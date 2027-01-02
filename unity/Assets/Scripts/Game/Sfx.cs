@@ -72,7 +72,17 @@ namespace Marble.View
             var t = new List<Tone>(); int[] n = { 0, 4, 7, 12, 7, 12, 16, 19, 16, 19, 24 }; for (int i = 0; i < 11; i++) { t.Add(new Tone(Up(523, n[i]), .2, .1, Wave.Square, i * .09)); t.Add(new Tone(Up(262, n[i]), .2, .08, Wave.Triangle, i * .09)); }
             foreach (int k in new[] { 0, 4, 7, 12 }) t.Add(new Tone(Up(523, k), 1.1, .07, Wave.Triangle, 1.05)); for (int i = 0; i < 22; i++) t.Add(new Tone(1568 + i % 3 * 420, .08, .04, Wave.Square, 1.1 + i * .085)); for (int i = 0; i < 3; i++) t.Add(new Tone(65, .3, .22, Wave.Sine, i * .36)); for (int i = 0; i < Game.Jack; i++) t.Add(new Tone(2600 + i % 3 * 240, .06, .08, Wave.Triangle, .87 + i * .16)); Play("jackpot", 1, t.ToArray());
         }
-        public void Open() { Run("open", .3, .09, Wave.Triangle, .07, 523, 659, 784, 1047, 1319, 1568, 2093, 2637); }
+        public void ChestLand() { Mix("chestland", () => Synth.Noise(Synth.Render(new[] { new Tone(95, .2, .3), new Tone(1900, .07, .05, Wave.Triangle, .01), new Tone(2500, .06, .04, Wave.Triangle, .07) }), 0, .16, .25, 0, 700)); }
+        public void Rattle() { Mix("rattle", () => { var t = new List<Tone>(); for (int i = 0; i < 6; i++) { t.Add(new Tone(210 + i % 2 * 60, .05, .1, Wave.Triangle, i * .07)); t.Add(new Tone(2300 + i % 3 * 310, .05, .035, Wave.Triangle, .02 + i * .07)); } return Synth.Render(t.ToArray()); }); }
+        /// <summary>開寶盒：鎖彈開、蓋子掀起的風聲、金幣嘩啦聲，接上行琶音和亮晶晶的尾音。</summary>
+        public void ChestOpen()
+        {
+            Mix("chestopen", () =>
+            {
+                var t = new List<Tone> { new Tone(1250, .05, .14, Wave.Square), new Tone(160, .14, .2, Wave.Sine, .03) }; int[] n = { 0, 4, 7, 12, 16, 19, 24, 28 }; for (int i = 0; i < 8; i++) t.Add(new Tone(Up(392, n[i]), .32, .08, Wave.Triangle, .16 + i * .055)); foreach (int k in new[] { 0, 7, 12, 16 }) t.Add(new Tone(Up(523, k), 1.3, .06, Wave.Triangle, .66));
+                for (int i = 0; i < 16; i++) t.Add(new Tone(2500 + i * 7 % 5 * 260, .06, .035, Wave.Triangle, .14 + i * .045)); for (int i = 0; i < 9; i++) t.Add(new Tone(Up(2093, n[i % 4]), .2, .022, Wave.Sine, .75 + i * .09)); return Synth.Noise(Synth.Render(t.ToArray()), .05, .45, .14, 1, 1500, .12);
+            });
+        }
         public void Prize(int p) { Run("prize" + p, .28, .1, Wave.Triangle, .13, p == 0 ? new double[] { 523, 659, 784, 1047 } : p < 3 ? new double[] { 523, 523, 659, 784, 1047, 784, 1047 } : new double[] { 784, 1047, 988, 1047, 1175, 1319, 1568, 1319, 1568, 2093 }); }
 
         // ---------- 頒獎台與名人堂 ----------

@@ -41,9 +41,11 @@ public static class ProjectSetup
     [MenuItem(P + "試用導航珠")] static void Navi() { Give(Marble.Core.Power.Navi); }
     [MenuItem(P + "試用迴旋珠")] static void Drill() { Give(Marble.Core.Power.Drill); }
     static void Slot(bool win) { var g = Object.FindFirstObjectByType<Marble.View.GameMain>(); if (g != null && !g.TrySlot(win)) Debug.Log("等彈珠落定、輪到下一發時再按。"); }
+    static int box;
+    [MenuItem(P + "試用開寶盒（三種輪流）")] static void Box() { var g = Object.FindFirstObjectByType<Marble.View.GameMain>(); if (g == null) return; if (g.TryChest((Marble.Core.Power)(box % 3 + 1))) box++; else Debug.Log("等彈珠落定、輪到下一發時再按。"); }
     [MenuItem(P + "試用老虎機")] static void SlotAny() { Slot(false); }
     [MenuItem(P + "試用老虎機（保證中獎）")] static void SlotWin() { Slot(true); }
-    [MenuItem(P + "試用老虎機", true), MenuItem(P + "試用老虎機（保證中獎）", true), MenuItem(P + "試用分身珠", true), MenuItem(P + "試用導航珠", true), MenuItem(P + "試用迴旋珠", true)] static bool CanGive() { return Application.isPlaying; }
+    [MenuItem(P + "試用開寶盒（三種輪流）", true), MenuItem(P + "試用老虎機", true), MenuItem(P + "試用老虎機（保證中獎）", true), MenuItem(P + "試用分身珠", true), MenuItem(P + "試用導航珠", true), MenuItem(P + "試用迴旋珠", true)] static bool CanGive() { return Application.isPlaying; }
 
     [MenuItem("夜市彈珠王/輸出 Windows 版")]
     public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/MarbleKing.exe", BuildTargetGroup.Standalone); }

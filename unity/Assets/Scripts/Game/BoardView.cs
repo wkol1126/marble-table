@@ -13,7 +13,7 @@ namespace Marble.View
         public readonly Transform Root; public readonly Led Led = new Led(); readonly Art art; readonly ParticleSystem ps;
         readonly Transform[] nails = new Transform[Board.N * Board.M], on = new Transform[Board.NS], off = new Transform[Board.NS]; readonly List<Transform> lanterns = new List<Transform>();
         readonly Dictionary<int, Transform> pins = new Dictionary<int, Transform>(); readonly List<Transform> temp = new List<Transform>(), spin = new List<Transform>(); readonly List<Moved> moved = new List<Moved>();
-        readonly Transform plunger, target, wingL, wingR, shield; readonly List<Actor> actors = new List<Actor>(); readonly PowerFx fx = new PowerFx(); readonly Mesh[] inks = new Mesh[2]; readonly List<Color> tint = new List<Color>(); readonly HashSet<SimEvent> pushed = new HashSet<SimEvent>(); readonly List<Transform> back = new List<Transform>(); float backAt; double lastT;
+        readonly Transform plunger, target, wingL, wingR, shield; readonly List<Actor> actors = new List<Actor>(); readonly PowerFx fx = new PowerFx(); readonly InkSheet depth, above; readonly HashSet<SimEvent> pushed = new HashSet<SimEvent>(); readonly List<Transform> back = new List<Transform>(); float backAt; double lastT;
         /// <summary>集滿外觀的拖尾顏色；經典彈珠是 null。</summary>
         public Color[] Comet;
         sealed class Moved { public Transform T; public Vector3 From, To; public float At; }
@@ -32,11 +32,7 @@ namespace Marble.View
             target = art.Spawn("target", Root, Vector3.zero, 1.25f); wingL = art.Spawn("wing_l", target, new Vector3(-.035f, 0, 0)); wingR = art.Spawn("wing_r", target, new Vector3(.035f, 0, 0)); shield = art.Spawn("shield", Root, Vector3.zero, 1, false);
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(q.GetComponent<Collider>()); q.name = "LED"; q.transform.SetParent(Root, false); q.transform.localPosition = new Vector3(cx, 1.06f, .015f); q.transform.localScale = new Vector3(4.03f, .64f, 1); q.GetComponent<Renderer>().sharedMaterial = art.Glow(Color.white, Led.Texture);
             ps = NewSparks(Root, 600, .35f);
-            for (int i = 0; i < 2; i++)
-            {
-                var o = new GameObject(i == 0 ? "PowerFx" : "PowerFxTop"); o.transform.SetParent(Root, false); inks[i] = new Mesh { name = o.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; inks[i].MarkDynamic(); o.AddComponent<MeshFilter>().sharedMesh = inks[i];
-                var q2 = o.AddComponent<MeshRenderer>(); var m = art.Glow(Color.white); m.renderQueue = 3050 + i; if (i == 1) m.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always); q2.sharedMaterial = m; q2.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; q2.receiveShadows = false;
-            }
+            depth = new InkSheet("PowerFx", Root, art, false, 3050, fx.Depth); above = new InkSheet("PowerFxTop", Root, art, true, 3051, fx.Top);
         }
         /// <summary>只手動噴發的粒子系統。</summary>
         public ParticleSystem NewSparks(Transform parent, int max, float gravity)
@@ -97,7 +93,7 @@ namespace Marble.View
         void Powers(Game g, float t)
         {
             var idle = actors.Count == 1 && actors[0].B == null ? actors[0].T.localPosition : Vector3.zero; fx.Draw(g, t, idle, Comet);
-            for (int i = 0; i < 2; i++) { var k = i == 0 ? fx.Depth : fx.Top; inks[i].Clear(); if (k.V.Count == 0) continue; tint.Clear(); bool lin = QualitySettings.activeColorSpace == ColorSpace.Linear; foreach (var c in k.C) tint.Add(lin ? c.linear : c); inks[i].SetVertices(k.V); inks[i].SetColors(tint); inks[i].SetTriangles(k.I, 0); }
+            depth.Upload(); above.Upload();
             // 迴旋珠一路噴出火星
             if (g.Phase == Phase.Fly && g.Time > lastT) foreach (var b in g.Shot.Balls) if (b.Pw == Power.Drill && g.Time >= b.T0 && g.Time < b.T1)
             {

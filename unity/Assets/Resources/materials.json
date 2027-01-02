@@ -249,11 +249,35 @@
 "alpha": 0.3
 },
 {
-"name": "chest",
-"color": "#a5622a",
+"name": "chestwood",
+"color": "#8f4718",
 "metal": 0,
-"smooth": 0.5,
+"smooth": 0.58,
 "glow": 0,
+"alpha": 1
+},
+{
+"name": "chestwood2",
+"color": "#a9581f",
+"metal": 0,
+"smooth": 0.58,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "chestdark",
+"color": "#3a1a0a",
+"metal": 0,
+"smooth": 0.2,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "velvet",
+"color": "#8c1230",
+"metal": 0,
+"smooth": 0.1,
+"glow": 0.06,
 "alpha": 1
 },
 {
