@@ -30,7 +30,11 @@ MATS = {
     'split': ('8d4bef', .2, .3, .25), 'burst': ('ff6a14', .2, .3, .25), 'magnet': ('2458e0', .2, .3, .25), 'bump': ('10a35c', .2, .3, .25), 'goldpin': ('ffb400', .8, .25, .2),
     'wormA': ('00c2e6', .1, .3, 1.2), 'wormB': ('f0389c', .1, .3, 1.2), 'void': ('0a0618', 0, .9, 0), 'voidring': ('ff9a2e', .1, .4, 1.5),
     'marble': ('2f9fd8', .1, .08, .05), 'swirl': ('fff2b0', .1, .1, .1), 'marblegold': ('ffc02a', .9, .14, .15), 'clone': ('a45cff', .1, .1, .25), 'navi': ('12b886', .1, .1, .25), 'drill': ('ff6a1a', .1, .1, .25),
-    'shield': ('48c8ff', 0, .1, 1), 'chest': ('a5622a', 0, .5, 0), 'pink': ('ff6fae', 0, .35, 0), 'blue': ('3f8dff', .3, .3, 0), 'brown': ('b9783f', 0, .85, 0), 'tan': ('f0c894', 0, .85, 0), 'eye': ('ff4a3a', 0, .3, 2), 'glass': ('a8dcf5', .2, .08, 0), 'green': ('2fa84f', 0, .5, 0)}
+    'shield': ('48c8ff', 0, .1, 1), 'chest': ('a5622a', 0, .5, 0), 'pink': ('ff6fae', 0, .35, 0), 'blue': ('3f8dff', .3, .3, 0), 'brown': ('b9783f', 0, .85, 0), 'tan': ('f0c894', 0, .85, 0), 'eye': ('ff4a3a', 0, .3, 2), 'glass': ('a8dcf5', .2, .08, 0), 'green': ('2fa84f', 0, .5, 0),
+    'orange': ('ff8a1f', 0, .4, 0), 'yellow': ('ffcf24', 0, .4, 0), 'mint': ('86ecb0', 0, .5, 0), 'lilac': ('a866ff', 0, .35, 0), 'navy': ('20407f', 0, .5, 0), 'sky': ('58b6ff', 0, .4, 0),
+    'plushpink': ('ffd3e0', 0, .85, 0), 'plushwhite': ('fff4f2', 0, .85, 0), 'pinksoft': ('ff9fc2', 0, .8, 0), 'lilacsoft': ('cdb2ff', 0, .85, 0), 'skysoft': ('b4e2ff', 0, .85, 0),
+    'fxred': ('ff4a34', 0, .4, 1.1), 'fxpink': ('ff5fa2', 0, .4, 1.1), 'jar': ('d8f4ff', 0, .05, 0), 'casewood': ('5b3320', 0, .7, 0), 'casefront': ('2b1510', 0, .5, 0)}
+ALPHA = {'shield': .3, 'jar': .22}  # 半透明材質
 
 def rgb(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -58,9 +62,9 @@ for n, (h, me, ro, em) in MATS.items():
     m = mats[n] = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; c = rgb(h); m.diffuse_color = c
     b.inputs['Base Color'].default_value = c; b.inputs['Metallic'].default_value = me; b.inputs['Roughness'].default_value = ro
     if em: b.inputs['Emission Color'].default_value = c; b.inputs['Emission Strength'].default_value = em
-    if n == 'shield': b.inputs['Alpha'].default_value = .28
+    if n in ALPHA: b.inputs['Alpha'].default_value = ALPHA[n]
 t = mats['wood'].node_tree; im = t.nodes.new('ShaderNodeTexImage'); im.image = tex; t.links.new(im.outputs[0], t.nodes['Principled BSDF'].inputs['Base Color'])
-json.dump({'items': [{'name': n, 'color': '#' + h, 'metal': me, 'smooth': round(1 - ro, 3), 'glow': em} for n, (h, me, ro, em) in MATS.items()]}, open(os.path.join(RES, 'materials.json'), 'w'), indent=0)
+json.dump({'items': [{'name': n, 'color': '#' + h, 'metal': me, 'smooth': round(1 - ro, 3), 'glow': em, 'alpha': ALPHA.get(n, 1)} for n, (h, me, ro, em) in MATS.items()]}, open(os.path.join(RES, 'materials.json'), 'w'), indent=0)
 
 # ---------- 建模工具：每個函式回傳一個已套用變形的物件 ----------
 def done(o, mat, smooth=False):
@@ -186,18 +190,9 @@ for s, n in ((-1, 'wing_l'), (1, 'wing_r')): part(n, [plate([[(s * a, b) for a, 
 part('shield', [ball(0, 0, 0, .12, 'shield', u=24, v=16)])
 SPR = [((.055 * math.cos(i * .7), -.08 + .055 * math.sin(i * .7), i * .0042)) for i in range(72)]
 part('plunger', [tube(SPR, .01, 'steel'), lathe([(.075, .3), (.075, .33)], 'gold', Matrix.Translation((0, -.08, 0)), 16)])
-# ---------- 獎品（立在原點，高約 1） ----------
+# ---------- 獎品、禮物盒、展示櫃 ----------
 def up(z=0, x=0, y=0): return Matrix.Translation((x, y, z))
-def wheel(x, z, r, y=-.2): return [lathe([(r, -.05), (r, .05)], 'black', up(z, x, y) @ FACE, 18), lathe([(r * .5, .05), (r * .5, .06)], 'steel', up(z, x, y) @ FACE, 12)]
-part('prize_0', [ball(0, 0, .5, .3, 'pink', u=24, v=16)] + [torus(.3 * math.cos(a), .016, 'white', up(.5 + .3 * math.sin(a)) @ Matrix.Rotation(math.pi / 2, 4, 'X')) for a in (-.7, 0, .7)] + [lathe([(.03, .27), (.24, .55), (.2, .56), (0, .36)], 'pink', up(.5) @ Matrix.Rotation(s * math.pi / 2, 4, 'Y'), 14, True) for s in (-1, 1)])
-part('prize_1', [box(0, 0, .3, 1.2, .5, .26, 'red', .07), box(-.05, 0, .52, .62, .44, .26, 'glass', .08), box(-.05, 0, .66, .5, .42, .05, 'red', .02), box(.6, 0, .24, .06, .5, .08, 'steel', .02), box(-.6, 0, .24, .06, .5, .08, 'steel', .02)] + [w for x in (-.36, .36) for y in (-.24, .24) for w in wheel(x, .2, .16, y)] + [ball(.6, y, .34, .055, 'bulb') for y in (-.16, .16)])
-part('prize_2', [ball(0, 0, .36, .32, 'brown', (1, .85, 1)), ball(0, -.1, .34, .22, 'tan', (1, .9, 1)), ball(0, -.02, .82, .27, 'brown', (1.05, .95, .95)), ball(0, -.24, .76, .11, 'tan', (1.1, .8, .8)), ball(0, -.34, .8, .04, 'black')] + [ball(s * .22, 0, 1.03, .1, 'brown') for s in (-1, 1)] + [ball(s * .22, -.05, 1.03, .06, 'tan') for s in (-1, 1)] + [ball(s * .1, -.25, .88, .032, 'black') for s in (-1, 1)] + [ball(s * .33, -.1, .46, .1, 'brown', (1, 1, 1.5)) for s in (-1, 1)] + [ball(s * .2, -.2, .1, .13, 'brown') for s in (-1, 1)] + [ball(0, -.25, .6, .05, 'red'), ball(-.08, -.25, .6, .07, 'red', (1, .5, .7)), ball(.08, -.25, .6, .07, 'red', (1, .5, .7))])
-part('prize_3', [box(0, 0, .55, .44, .28, .4, 'blue', .04), box(0, -.15, .58, .24, .04, .2, 'white', .02), ball(0, -.17, .58, .06, 'eye'), box(0, 0, .9, .3, .26, .22, 'steel', .04), box(0, -.13, .92, .22, .03, .05, 'eye', .01), box(0, 0, 1.06, .05, .2, .12, 'red', .01)] + [b for s in (-1, 1) for b in (box(s * .32, 0, .7, .18, .24, .16, 'red', .04), box(s * .33, 0, .46, .11, .13, .32, 'steel', .02), box(s * .33, -.03, .27, .15, .17, .13, 'blue', .03), box(s * .12, 0, .22, .14, .16, .3, 'steel', .02), box(s * .13, -.05, .05, .19, .32, .1, 'blue', .03), box(s * .2, 0, 1.0, .03, .03, .2, 'goldpin', .005))])
-FW = [lathe([(.07, 0), (.07, .4), (0, .52)], 'red', up(0), 14), box(0, .07, .1, .02, .02, .5, 'darkwood', 0)]
-for k, (x, z, r, m) in enumerate(((0, .95, .3, 'signglow'), (-.42, .62, .2, 'wormA'), (.42, .68, .22, 'wormB'))):
-    for i in range(14): a = i * 2 * math.pi / 14; FW += [tube([(x + .3 * r * math.cos(a), -.05 * k, z + .3 * r * math.sin(a)), (x + r * math.cos(a), -.05 * k, z + r * math.sin(a))], .012, m, res=1), ball(x + r * math.cos(a), -.05 * k, z + r * math.sin(a), .025, m, u=8, v=6)]
-part('prize_4', FW)
-part('prize_5', [lathe([(.28, 0), (.28, .08), (.2, .1), (.07, .18), (.06, .34), (.12, .4), (.3, .55), (.36, .82), (.38, .95), (.34, .95), (.3, .8), (0, .6)], 'gold', up(0), 28, True), box(0, -.27, .05, .3, .04, .07, 'darkred', .01), ball(0, 0, .98, .2, 'marble', u=24, v=16)] + [tube([(s * (.33 + .2 * math.sin(i * math.pi / 10)), 0, .86 - .034 * i) for i in range(11)], .03, 'gold') for s in (-1, 1)] + [plate([[(.09 * (1 if i % 2 == 0 else .42) * math.sin(i * math.pi / 5), .7 + .09 * (1 if i % 2 == 0 else .42) * math.cos(i * math.pi / 5)) for i in range(10)]], -.4, -.36, 'eye')])
+exec(compile(open(os.path.join(ROOT, 'blender', 'prizes.py'), encoding='utf-8').read(), 'prizes.py', 'exec'))
 # 方向標記：Unity 依它們換算方向和比例，不必管匯入設定
 for n, p in (('mk0', (0, 0, 0)), ('mkx', (1, 0, 0)), ('mkz', (0, 0, 1)), ('mky', (0, 1, 0))): o = box(0, 0, 0, .01, .01, .01, 'black', 0); part(n, [o]); o.location = p
 bpy.context.view_layer.update()
@@ -208,6 +203,16 @@ bpy.ops.export_scene.fbx(filepath=os.path.join(RES, 'marble_table.fbx'), object_
 
 # ---------- 預覽圖 ----------
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+if '--prizes' in A:  # 24 款放進展示櫃的總覽
+    for n, o in PARTS.items(): o.hide_render = n != 'showcase'
+    for t_ in range(6):
+        for j in range(4):
+            o = bpy.data.objects.new('p', PARTS['prize_%d_%d' % (t_, j)].data); o.location = ((j - 1.5) * CW, -.02, (5 - t_) * CH_ + .01); o.rotation_euler = (0, 0, -.3); scene.collection.objects.link(o)
+    w = scene.world = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.35, .38, .42, 1)
+    l = bpy.data.lights.new('l', 'SUN'); l.energy = 3; l.angle = .2; o = bpy.data.objects.new('l', l); o.rotation_euler = (math.radians(55), 0, math.radians(-25)); scene.collection.objects.link(o)
+    cam = bpy.data.cameras.new('cam'); cam.lens = 70; co = bpy.data.objects.new('cam', cam); co.location = (0, -21, 5); co.rotation_euler = (math.radians(89), 0, 0); scene.collection.objects.link(co); scene.camera = co
+    scene.render.engine = 'CYCLES'; scene.cycles.samples = 24; scene.cycles.use_denoising = False; scene.render.resolution_x, scene.render.resolution_y = 1000, 1750; scene.view_settings.view_transform = 'Standard'
+    scene.render.filepath = os.path.abspath(A[A.index('--prizes') + 1]); bpy.ops.render.render(write_still=True)
 if '--render' in A:
     keep = {'board', 'cabinet'}
     for n, o in PARTS.items(): o.hide_render = n not in keep
@@ -221,7 +226,7 @@ if '--render' in A:
     for x, y, n, a in ((.03, .06, 'marble', .4), (-.09, .13, 'marble', 1.2), (.11, .1, 'marble_gold', 2), (X0 := W + 2 * HT + LANE / 2, FLOOR - .037, 'ball_navi', .8)): put(n, X(x), -R * K, Z(y), 1, a, a)
     put('plunger', X(X0), 0, B_); put('target', -.5, -.06, .1); put('wing_l', -.54, -.06, .1); put('wing_r', -.46, -.06, .1)
     for s in (FL - .2, FR + .2): put('lantern', s, -.3, FT - .55, 1.15)
-    for i in range(6): put('prize_%d' % i, cx - 2.35 + i * .94, -1.35, FB - .62, .58, 0, -.35)
+    for i in range(6): put('prize_%d_0' % i, cx - 2.35 + i * .94, -1.35, FB - .62, .58, 0, -.35)
     sc = bpy.data.materials.new('led'); sc.use_nodes = True; lz = T_ + .56
     PX = {**{str(k): v for k, v in zip(range(10), ((14,17,19,21,25,17,14),(4,12,4,4,4,4,14),(14,17,1,2,4,8,31),(31,2,4,2,1,17,14),(2,6,10,18,31,2,2),(31,16,30,1,1,17,14),(6,8,16,30,17,17,14),(31,1,2,4,8,8,8),(14,17,17,14,17,17,14),(14,17,17,15,1,2,12)))}, 'S': (15,16,16,14,1,1,30), 'C': (14,17,16,16,16,17,14), 'O': (14,17,17,17,17,17,14), 'R': (30,17,17,30,20,18,17), 'E': (31,16,16,30,16,16,31), 'B': (30,17,17,30,17,17,30), 'A': (14,17,17,31,17,17,17), 'L': (16,16,16,16,16,16,31), ' ': (0,) * 7}
     dots = {'eye': [], 'signglow': []}; s = 'SCORE 4200  BALLS 7'; px = 3.84 / (len(s) * 6)

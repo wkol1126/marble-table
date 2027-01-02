@@ -5,266 +5,432 @@
 "color": "#d0201a",
 "metal": 0,
 "smooth": 0.68,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "darkred",
 "color": "#7a0c0a",
 "metal": 0,
 "smooth": 0.6,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "gold",
 "color": "#ffc13a",
 "metal": 1,
 "smooth": 0.75,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "steel",
 "color": "#d5dbe2",
 "metal": 1,
 "smooth": 0.78,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "wood",
 "color": "#ffffff",
 "metal": 0,
 "smooth": 0.45,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "darkwood",
 "color": "#8a4f26",
 "metal": 0,
 "smooth": 0.4,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "black",
 "color": "#15100e",
 "metal": 0.2,
 "smooth": 0.6,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "white",
 "color": "#fff8ea",
 "metal": 0,
 "smooth": 0.6,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "cream",
 "color": "#ffe9bd",
 "metal": 0,
 "smooth": 0.5,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "lampon",
 "color": "#ff3a22",
 "metal": 0,
 "smooth": 0.7,
-"glow": 2.6
+"glow": 2.6,
+"alpha": 1
 },
 {
 "name": "lampoff",
 "color": "#4a0f0c",
 "metal": 0,
 "smooth": 0.75,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "bulb",
 "color": "#ffdf8a",
 "metal": 0,
 "smooth": 0.7,
-"glow": 3
+"glow": 3,
+"alpha": 1
 },
 {
 "name": "lantern",
 "color": "#f0281a",
 "metal": 0,
 "smooth": 0.5,
-"glow": 0.9
+"glow": 0.9,
+"alpha": 1
 },
 {
 "name": "signglow",
 "color": "#ffcf33",
 "metal": 0,
 "smooth": 0.6,
-"glow": 0.45
+"glow": 0.45,
+"alpha": 1
 },
 {
 "name": "split",
 "color": "#8d4bef",
 "metal": 0.2,
 "smooth": 0.7,
-"glow": 0.25
+"glow": 0.25,
+"alpha": 1
 },
 {
 "name": "burst",
 "color": "#ff6a14",
 "metal": 0.2,
 "smooth": 0.7,
-"glow": 0.25
+"glow": 0.25,
+"alpha": 1
 },
 {
 "name": "magnet",
 "color": "#2458e0",
 "metal": 0.2,
 "smooth": 0.7,
-"glow": 0.25
+"glow": 0.25,
+"alpha": 1
 },
 {
 "name": "bump",
 "color": "#10a35c",
 "metal": 0.2,
 "smooth": 0.7,
-"glow": 0.25
+"glow": 0.25,
+"alpha": 1
 },
 {
 "name": "goldpin",
 "color": "#ffb400",
 "metal": 0.8,
 "smooth": 0.75,
-"glow": 0.2
+"glow": 0.2,
+"alpha": 1
 },
 {
 "name": "wormA",
 "color": "#00c2e6",
 "metal": 0.1,
 "smooth": 0.7,
-"glow": 1.2
+"glow": 1.2,
+"alpha": 1
 },
 {
 "name": "wormB",
 "color": "#f0389c",
 "metal": 0.1,
 "smooth": 0.7,
-"glow": 1.2
+"glow": 1.2,
+"alpha": 1
 },
 {
 "name": "void",
 "color": "#0a0618",
 "metal": 0,
 "smooth": 0.1,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "voidring",
 "color": "#ff9a2e",
 "metal": 0.1,
 "smooth": 0.6,
-"glow": 1.5
+"glow": 1.5,
+"alpha": 1
 },
 {
 "name": "marble",
 "color": "#2f9fd8",
 "metal": 0.1,
 "smooth": 0.92,
-"glow": 0.05
+"glow": 0.05,
+"alpha": 1
 },
 {
 "name": "swirl",
 "color": "#fff2b0",
 "metal": 0.1,
 "smooth": 0.9,
-"glow": 0.1
+"glow": 0.1,
+"alpha": 1
 },
 {
 "name": "marblegold",
 "color": "#ffc02a",
 "metal": 0.9,
 "smooth": 0.86,
-"glow": 0.15
+"glow": 0.15,
+"alpha": 1
 },
 {
 "name": "clone",
 "color": "#a45cff",
 "metal": 0.1,
 "smooth": 0.9,
-"glow": 0.25
+"glow": 0.25,
+"alpha": 1
 },
 {
 "name": "navi",
 "color": "#12b886",
 "metal": 0.1,
 "smooth": 0.9,
-"glow": 0.25
+"glow": 0.25,
+"alpha": 1
 },
 {
 "name": "drill",
 "color": "#ff6a1a",
 "metal": 0.1,
 "smooth": 0.9,
-"glow": 0.25
+"glow": 0.25,
+"alpha": 1
 },
 {
 "name": "shield",
 "color": "#48c8ff",
 "metal": 0,
 "smooth": 0.9,
-"glow": 1
+"glow": 1,
+"alpha": 0.3
 },
 {
 "name": "chest",
 "color": "#a5622a",
 "metal": 0,
 "smooth": 0.5,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "pink",
 "color": "#ff6fae",
 "metal": 0,
 "smooth": 0.65,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "blue",
 "color": "#3f8dff",
 "metal": 0.3,
 "smooth": 0.7,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "brown",
 "color": "#b9783f",
 "metal": 0,
 "smooth": 0.15,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "tan",
 "color": "#f0c894",
 "metal": 0,
 "smooth": 0.15,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "eye",
 "color": "#ff4a3a",
 "metal": 0,
 "smooth": 0.7,
-"glow": 2
+"glow": 2,
+"alpha": 1
 },
 {
 "name": "glass",
 "color": "#a8dcf5",
 "metal": 0.2,
 "smooth": 0.92,
-"glow": 0
+"glow": 0,
+"alpha": 1
 },
 {
 "name": "green",
 "color": "#2fa84f",
 "metal": 0,
 "smooth": 0.5,
-"glow": 0
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "orange",
+"color": "#ff8a1f",
+"metal": 0,
+"smooth": 0.6,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "yellow",
+"color": "#ffcf24",
+"metal": 0,
+"smooth": 0.6,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "mint",
+"color": "#86ecb0",
+"metal": 0,
+"smooth": 0.5,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "lilac",
+"color": "#a866ff",
+"metal": 0,
+"smooth": 0.65,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "navy",
+"color": "#20407f",
+"metal": 0,
+"smooth": 0.5,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "sky",
+"color": "#58b6ff",
+"metal": 0,
+"smooth": 0.6,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "plushpink",
+"color": "#ffd3e0",
+"metal": 0,
+"smooth": 0.15,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "plushwhite",
+"color": "#fff4f2",
+"metal": 0,
+"smooth": 0.15,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "pinksoft",
+"color": "#ff9fc2",
+"metal": 0,
+"smooth": 0.2,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "lilacsoft",
+"color": "#cdb2ff",
+"metal": 0,
+"smooth": 0.15,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "skysoft",
+"color": "#b4e2ff",
+"metal": 0,
+"smooth": 0.15,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "fxred",
+"color": "#ff4a34",
+"metal": 0,
+"smooth": 0.6,
+"glow": 1.1,
+"alpha": 1
+},
+{
+"name": "fxpink",
+"color": "#ff5fa2",
+"metal": 0,
+"smooth": 0.6,
+"glow": 1.1,
+"alpha": 1
+},
+{
+"name": "jar",
+"color": "#d8f4ff",
+"metal": 0,
+"smooth": 0.95,
+"glow": 0,
+"alpha": 0.22
+},
+{
+"name": "casewood",
+"color": "#5b3320",
+"metal": 0,
+"smooth": 0.3,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "casefront",
+"color": "#2b1510",
+"metal": 0,
+"smooth": 0.5,
+"glow": 0,
+"alpha": 1
 }
 ]
 }

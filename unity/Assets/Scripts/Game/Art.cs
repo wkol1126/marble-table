@@ -8,7 +8,7 @@ namespace Marble.View
     public sealed class Art
     {
 #pragma warning disable 0649
-        [Serializable] sealed class Mat { public string name, color; public float metal, smooth, glow; }
+        [Serializable] sealed class Mat { public string name, color; public float metal, smooth, glow, alpha; }
         [Serializable] sealed class Table { public Mat[] items; }
 #pragma warning restore 0649
 
@@ -23,7 +23,7 @@ namespace Marble.View
             foreach (var m in JsonUtility.FromJson<Table>(Resources.Load<TextAsset>("materials").text).items)
             {
                 Color c; ColorUtility.TryParseHtmlString(m.color, out c); Material q;
-                if (m.name == "shield") { c.a = .3f; q = new Material(glow); q.SetColor("_Color", c); }
+                if (m.alpha < 1) { c.a = m.alpha; q = new Material(glow); q.SetColor("_Color", c); }
                 else { q = new Material(lit); q.SetColor("_Color", c); q.SetFloat("_Metallic", m.metal); q.SetFloat("_Glossiness", m.smooth); q.SetFloat("_Glow", m.glow); }
                 q.name = m.name; mats[m.name] = q;
             }
@@ -35,6 +35,12 @@ namespace Marble.View
             if (Vector3.Dot((fix * x).normalized, Vector3.right) < .99f) Debug.LogError("模型左右相反，請確認 marble_table.fbx 的匯入設定是預設值");
         }
         Vector3 Pos(string n) { return root.InverseTransformPoint(parts[n].position); }
+
+        /// <summary>還沒拿到的獎品：只看得出輪廓。</summary>
+        public void Silhouette(Transform t) { foreach (var r in t.GetComponentsInChildren<Renderer>()) { var L = r.sharedMaterials; for (int i = 0; i < L.Length; i++) L[i] = mats["casefront"]; r.sharedMaterials = L; } }
+        /// <summary>一般彈珠換色；空字串是經典藍色。</summary>
+        public void Skin(string[] s) { Set("marble", s == null ? "#2f9fd8" : s[1]); Set("swirl", s == null ? "#fff2b0" : s[2]); }
+        void Set(string n, string hex) { Color c; if (ColorUtility.TryParseHtmlString(hex, out c)) mats[n].SetColor("_Color", c); }
 
         public Material Glow(Color c, Texture t = null) { var m = new Material(glow); m.SetColor("_Color", c); if (t != null) m.SetTexture("_MainTex", t); return m; }
 

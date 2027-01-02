@@ -35,6 +35,11 @@ static class Program
         // 音樂：長度、音量和網頁版相近（網頁版等級 1：30.5 秒、RMS 0.0152、峰值 0.254）
         bool loud = true; for (int l = 0; l < 5; l += 4) { var m = Synth.Music(l); double q = 0, pk = 0; foreach (var v in m) { q += v * v; pk = Math.Max(pk, Math.Abs(v)); } q = Math.Sqrt(q / m.Length); if (!(q > .008 && q < .03 && pk < .6)) loud = false; Console.WriteLine("  音樂等級 " + (l + 1) + "：" + (m.Length / (double)Synth.Rate).ToString("0.0") + " 秒、RMS " + q.ToString("0.0000") + "、峰值 " + pk.ToString("0.000")); }
         Console.WriteLine((loud ? "✓" : "✗") + " 背景音樂音量");
-        return bad + stuck + neg == 0 && loud ? 0 : 1;
+        // 收藏櫃：機率、不連續重複、存讀檔、解鎖
+        bool cab = true; var ru = new Rng(9); var want2 = new[] { new[] { .5, .3, .15, .05 }, new[] { .3, .3, .3, .1 } };
+        for (int t = 0; t < 6; t++) { var c = new Collection(); int prev = -1; bool f; int k, unl = 0; for (int i = 0; i < 20000; i++) { int j = c.Draw(t, ru, out f, out k); if (k >= 0) { unl++; if (k != t || c.Skin != t) cab = false; } if (t > 3 && j < 3 && j == prev) cab = false; prev = j; } for (int j = 0; j < 4; j++) if (Math.Abs(c.Count(t, j) / 20000.0 - want2[t > 3 ? 1 : 0][j]) > .012) cab = false; if (unl != 1 || c.Owned != 4) cab = false; var d = new Collection(); d.Load(c.Save()); if (d.Save() != c.Save()) cab = false; d.NextSkin(); if (d.Skin != -1) cab = false; d.NextSkin(); if (d.Skin != t) cab = false; }
+        foreach (var junk in new[] { "", "x", "9|1,2", "3|a,b,-4", "|" }) { var d = new Collection(); d.Load(junk); if (d.Skin != -1) cab = false; }
+        Console.WriteLine((cab ? "✓" : "✗") + " 收藏櫃：機率、解鎖、存讀檔");
+        return bad + stuck + neg == 0 && loud && cab ? 0 : 1;
     }
 }

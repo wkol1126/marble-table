@@ -65,6 +65,10 @@ namespace Marble.View
         public void Open() { Run("open", .3, .09, Wave.Triangle, .07, 523, 659, 784, 1047, 1319, 1568, 2093, 2637); }
         public void Prize(int p) { Run("prize" + p, .28, .1, Wave.Triangle, .13, p == 0 ? new double[] { 523, 659, 784, 1047 } : p < 3 ? new double[] { 523, 523, 659, 784, 1047, 784, 1047 } : new double[] { 784, 1047, 988, 1047, 1175, 1319, 1568, 1319, 1568, 2093 }); }
 
+        public void Tick() { Play("tick", new Tone(1100, .03, .035, Wave.Square)); }
+        public void Drum(int i) { Play("drum" + i % 4, new Tone(90 + i % 4 * 12, .09, .12)); }
+        public void Rare() { var t = new Tone[14]; int[] n = { 0, 4, 7, 12 }; for (int i = 0; i < 14; i++) t[i] = new Tone(1568 * System.Math.Pow(2, n[i % 4] / 12.0), .12, .05, Wave.Triangle, i * .07); Play("rare", 1, t); }
+
         /// <summary>每格呼叫：want 是這時候的目標音量，0 為靜音。</summary>
         public void Update(int lv, float want)
         {

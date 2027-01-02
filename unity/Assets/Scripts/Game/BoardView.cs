@@ -29,8 +29,13 @@ namespace Marble.View
             plunger = art.Spawn("plunger", Root, Art.P(Board.X0, Board.Floor));
             target = art.Spawn("target", Root, Vector3.zero, 1.25f); wingL = art.Spawn("wing_l", target, new Vector3(-.035f, 0, 0)); wingR = art.Spawn("wing_r", target, new Vector3(.035f, 0, 0)); shield = art.Spawn("shield", Root, Vector3.zero, 1, false);
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(q.GetComponent<Collider>()); q.name = "LED"; q.transform.SetParent(Root, false); q.transform.localPosition = new Vector3(cx, 1.06f, .015f); q.transform.localScale = new Vector3(4.03f, .64f, 1); q.GetComponent<Renderer>().sharedMaterial = art.Glow(Color.white, Led.Texture);
-            ps = new GameObject("Sparks").AddComponent<ParticleSystem>(); ps.transform.SetParent(Root, false); ps.Stop(); var m = ps.main; m.loop = false; m.playOnAwake = false; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 600; m.gravityModifier = .35f;
-            var em = ps.emission; em.enabled = false; var sh = ps.shape; sh.enabled = false; var fade = ps.sizeOverLifetime; fade.enabled = true; fade.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 1, 1, 0)); ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = art.Glow(Color.white, Disc()); ps.Play();
+            ps = NewSparks(Root, 600, .35f);
+        }
+        /// <summary>只手動噴發的粒子系統。</summary>
+        public ParticleSystem NewSparks(Transform parent, int max, float gravity)
+        {
+            var ps = new GameObject("Sparks").AddComponent<ParticleSystem>(); ps.transform.SetParent(parent, false); ps.Stop(); var m = ps.main; m.loop = false; m.playOnAwake = false; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = max; m.gravityModifier = gravity;
+            var em = ps.emission; em.enabled = false; var sh = ps.shape; sh.enabled = false; var fade = ps.sizeOverLifetime; fade.enabled = true; fade.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 1, 1, 0)); ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = art.Glow(Color.white, Disc()); ps.Play(); return ps;
         }
         static Texture2D Disc() { const int n = 32; var t = new Texture2D(n, n, TextureFormat.RGBA32, false); for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { float d = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f; t.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01((1 - d) * 3))); } t.Apply(); return t; }
 
