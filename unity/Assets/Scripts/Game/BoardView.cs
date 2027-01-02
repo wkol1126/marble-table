@@ -26,8 +26,8 @@ namespace Marble.View
             for (int r = 0; r < Board.N; r++) for (int j = 0; j < Board.M; j++) nails[r * Board.M + j] = art.Spawn("nail", Root, Art.P(Board.Rows[r][j], Board.Y0 + r * Board.H));
             float lz = -(float)Board.Floor * Art.K - .2f;
             for (int i = 0; i < Board.NS; i++) { var p = new Vector3((float)Board.SlotX(i) * Art.K, lz, -.28f); on[i] = art.Spawn("lamp_on", Root, p); off[i] = art.Spawn("lamp_off", Root, p); }
-            float cx = (float)(Board.Wr - Board.W) / 2 * Art.K, half = (float)(Board.Wr + Board.W) / 2 * Art.K + .42f;
-            foreach (float s in new[] { -half, half }) lanterns.Add(art.Spawn("lantern", Root, new Vector3(cx + s, .97f, -.3f), 1.15f));
+            float cx = (float)(Board.Wr - Board.W) / 2 * Art.K, half = (float)(Board.Wr + Board.W) / 2 * Art.K + .22f; // 掛在雨棚下的邊框前面，不能超出檯子外框，鏡頭是貼著外框取景
+            foreach (float s in new[] { -half, half }) lanterns.Add(art.Spawn("lantern", Root, new Vector3(cx + s, 1.19f, -.46f), .7f));
             plunger = art.Spawn("plunger", Root, Art.P(Board.X0, Board.Floor));
             target = art.Spawn("target", Root, Vector3.zero, 1.25f); wingL = art.Spawn("wing_l", target, new Vector3(-.035f, 0, 0)); wingR = art.Spawn("wing_r", target, new Vector3(.035f, 0, 0)); shield = art.Spawn("shield", Root, Vector3.zero, 1, false);
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(q.GetComponent<Collider>()); q.name = "LED"; q.transform.SetParent(Root, false); q.transform.localPosition = new Vector3(cx, 1.06f, .015f); q.transform.localScale = new Vector3(4.03f, .64f, 1); q.GetComponent<Renderer>().sharedMaterial = art.Glow(Color.white, Led.Texture);

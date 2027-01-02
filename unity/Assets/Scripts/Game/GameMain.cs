@@ -239,10 +239,10 @@ namespace Marble.View
             cam.transform.position = camPos + (Time.time < shakeUntil ? Random.insideUnitSphere * shake : Vector3.zero);
         }
         float U { get { return Mathf.Min(Screen.width / 100f, Screen.height / 170f); } }
-        /// <summary>把整台機器放進按鈕以上的畫面，任何長寬比都適用。</summary>
+        /// <summary>把整台機器放進按鈕以上的畫面，任何長寬比都適用。範圍就是檯子模型的外框，外框有改要一起改。</summary>
         void Frame()
         {
-            camRot = Quaternion.Euler(3, -4, 0); cam.transform.rotation = camRot; cam.ResetAspect(); var box = cabOpen ? cab.Box : stage.On ? stage.Box : new Bounds(new Vector3(.13f, -.28f, 0), new Vector3(5.9f, 6.2f, .9f)); if (cabOpen || stage.On) { camRot = Quaternion.Euler(cabOpen ? 1 : 3, 0, 0); cam.transform.rotation = camRot; } float d = 16; var at = box.center; float u = U, y0 = (cabOpen ? 13 : stage.On ? 18 : 33) * u / Screen.height, y1 = 1 - (!cabOpen && stage.On ? 26 : 11) * u / Screen.height;
+            camRot = Quaternion.Euler(3, -4, 0); cam.transform.rotation = camRot; cam.ResetAspect(); var box = cabOpen ? cab.Box : stage.On ? stage.Box : new Bounds(new Vector3(.13f, -.305f, -.075f), new Vector3(4.94f, 6.13f, 1.15f)); if (cabOpen || stage.On) { camRot = Quaternion.Euler(cabOpen ? 1 : 3, 0, 0); cam.transform.rotation = camRot; } float d = 16; var at = box.center; float u = U, y0 = (cabOpen ? 13 : stage.On ? 18 : 33) * u / Screen.height, y1 = 1 - (!cabOpen && stage.On ? 26 : 11) * u / Screen.height;
             for (int k = 0; k < 14; k++)
             {
                 cam.transform.position = at - camRot * Vector3.forward * d; Vector2 lo = Vector2.one * 9, hi = Vector2.one * -9;
