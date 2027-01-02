@@ -58,6 +58,7 @@
 - 加入離開遊戲：設定選單、結算畫面右上角，或按 Esc／Android 返回鍵，確認後存檔並關閉。iPhone 和網頁不顯示。
 - 設定裡加入遊戲說明（`Game/GameHelp.cs`）：玩法、得分、機關、特殊珠四頁，圖示由模型算出（`--help-icons`）。
 - 真機測試版（選單「測試版」、`Game/TestHud.cs`）：分數不上傳、顯示流暢度、可直接試動畫。
+- itch.io 素材在 `store/itch/`：封面（`blender/cover.py` 算圖、`cover_post.py` 後製）和中英文頁面文案 `page.html`。
 
 ## 模擬參考（每種程度 400 局，12/26 的得分規則，之後未變）
 
