@@ -220,7 +220,7 @@ namespace Marble.View
             veil.SetActive(!cabOpen && !stage.On && (loot != null || g.Phase == Phase.Over) || cab.Zoom != null);
             if (loot != null)
             {
-                float k = t - openAt; if (opened) { loot.localPosition = new Vector3(0, .15f + .3f * Mathf.Min(1, k * 2), 7.9f); loot.localScale = Vector3.one * 7 * Mathf.Min(1, k * 3); loot.localRotation = Quaternion.Euler(20, k * 120, 0); }
+                float k = t - openAt; if (opened) { loot.localPosition = new Vector3(0, .15f + .3f * Mathf.Min(1, k * 2), 7.9f); loot.localScale = Vector3.one * 7 * Mathf.Min(1, k * 3); loot.localRotation = BoardView.Facing(g.Loot, .5f); }
                 else { float s = Mathf.Min(1, k / .3f); loot.localScale = Vector3.one * 7 * s; loot.localRotation = Quaternion.Euler(-14, 20, k % 1.1f < .5f ? Mathf.Sin(k * 46) * 5 : 0); }
             }
             if (gift != null && !cabOpen && !stage.On) Ceremony(t); if (cabOpen) cab.Frame(t);

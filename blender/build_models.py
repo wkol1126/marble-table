@@ -29,7 +29,7 @@ MATS = {
     'lampon': ('ff3a22', 0, .3, 2.6), 'lampoff': ('4a0f0c', 0, .25, 0), 'bulb': ('ffdf8a', 0, .3, 3), 'lantern': ('f0281a', 0, .5, .9), 'signglow': ('ffcf33', 0, .4, .45),
     'split': ('8d4bef', .2, .3, .25), 'burst': ('ff6a14', .2, .3, .25), 'magnet': ('2458e0', .2, .3, .25), 'bump': ('10a35c', .2, .3, .25), 'goldpin': ('ffb400', .8, .25, .2),
     'wormA': ('00c2e6', .1, .3, 1.2), 'wormB': ('f0389c', .1, .3, 1.2), 'void': ('0a0618', 0, .9, 0), 'voidring': ('ff9a2e', .1, .4, 1.5),
-    'marble': ('2f9fd8', .1, .08, .05), 'swirl': ('fff2b0', .1, .1, .1), 'marblegold': ('ffc02a', .9, .14, .15), 'clone': ('a45cff', .1, .1, .25), 'navi': ('12b886', .1, .1, .25), 'drill': ('ff6a1a', .1, .1, .25),
+    'marble': ('2f9fd8', .1, .08, .05), 'swirl': ('fff2b0', .1, .1, .1), 'marblegold': ('ffc02a', .9, .14, .15), 'clone': ('8a45ee', .1, .1, .1), 'navi': ('0fa077', .1, .1, .1), 'navisweep': ('a8ecd2', 0, .3, .3), 'drill': ('ee5812', .1, .1, .1),
     'shield': ('48c8ff', 0, .1, 1), 'chest': ('a5622a', 0, .5, 0), 'pink': ('ff6fae', 0, .35, 0), 'blue': ('3f8dff', .3, .3, 0), 'brown': ('b9783f', 0, .85, 0), 'tan': ('f0c894', 0, .85, 0), 'eye': ('ff4a3a', 0, .3, 2), 'glass': ('a8dcf5', .2, .08, 0), 'green': ('2fa84f', 0, .5, 0),
     'orange': ('ff8a1f', 0, .4, 0), 'yellow': ('ffcf24', 0, .4, 0), 'mint': ('86ecb0', 0, .5, 0), 'lilac': ('a866ff', 0, .35, 0), 'navy': ('20407f', 0, .5, 0), 'sky': ('58b6ff', 0, .4, 0),
     'plushpink': ('ffd3e0', 0, .85, 0), 'plushwhite': ('fff4f2', 0, .85, 0), 'pinksoft': ('ff9fc2', 0, .8, 0), 'lilacsoft': ('cdb2ff', 0, .85, 0), 'skysoft': ('b4e2ff', 0, .85, 0),
@@ -188,7 +188,29 @@ part('hole', [lathe([(.085, .005), (0, .006)], 'void', FACE, 24), torus(.092, .0
 def marble(name, m, m2):
     r = R * K; tw = [[(r * 1.004 * math.cos(a) * math.sin(b), r * 1.004 * math.sin(a) * math.sin(b), r * 1.004 * math.cos(b)) for a, b in [(k * math.pi + i * .16, .35 + i * .135) for i in range(18)]] for k in (0, 1)]
     part(name, [ball(0, 0, 0, r, m, u=20, v=14)] + [tube(t, .009, m2, res=1) for t in tw])
-marble('marble', 'marble', 'swirl'); marble('marble_gold', 'marblegold', 'white'); marble('ball_clone', 'clone', 'white'); marble('ball_navi', 'navi', 'white'); marble('ball_drill', 'drill', 'white')
+marble('marble', 'marble', 'swirl'); marble('marble_gold', 'marblegold', 'white');
+TAU = 2 * math.pi
+# 強化珠：正面的花紋和按鈕圖示（網頁版 gem()）相同，遊戲裡永遠正面朝玩家
+def decal(mat, f, nu, nv):  # f(u, v) 傳回單位圓內的 x、z，貼在球面上
+    def make(bm):
+        g = []
+        for i in range(nu + 1):
+            for j in range(nv + 1):
+                x, z = f(i / nu, j / nv); q = math.hypot(x, z); k = min(1, .97 / max(q, 1e-9)); x *= k; z *= k; g.append(bm.verts.new((x * R * K, -math.sqrt((1.05 if mat == 'white' else 1.025) ** 2 - x * x - z * z) * R * K, z * R * K)))
+        for i in range(nu):
+            for j in range(nv):
+                q = [g[i * (nv + 1) + j], g[(i + 1) * (nv + 1) + j], g[(i + 1) * (nv + 1) + j + 1], g[i * (nv + 1) + j + 1]]; c = (q[1].co - q[0].co).cross(q[3].co - q[0].co); c = c if c.length > 1e-12 else (q[2].co - q[1].co).cross(q[3].co - q[1].co); bm.faces.new(q if c.y < 0 else q[::-1])
+    return mesh(make, mat, True)
+def spot(mat, x, z, r): return decal(mat, lambda u, v: (x + r * v * math.cos(u * TAU), z + r * v * math.sin(u * TAU)), 16, 2)
+def band(mat, r, w, a0=0, a1=TAU): return decal(mat, lambda u, v: ((r + w * (v - .5)) * math.cos(a0 + (a1 - a0) * u), (r + w * (v - .5)) * math.sin(a0 + (a1 - a0) * u)), 32, 2 if w < .5 else 10)
+def blade(mat, a, w):  # 二次曲線 (0,0) → (.55,-.1) → (.62,.75)
+    def f(u, v):
+        x, z = 1.1 * u * (1 - u) + .62 * u * u, -.2 * u * (1 - u) + .75 * u * u; dx, dz = 1.1 * (1 - 2 * u) + 1.24 * u, -.2 * (1 - 2 * u) + 1.5 * u; l = math.hypot(dx, dz); x, z = x - dz / l * w * (v - .5), z + dx / l * w * (v - .5); return x * math.cos(a) + z * math.sin(a), x * math.sin(a) - z * math.cos(a)
+    return decal(mat, f, 14, 2)
+def gem(name, mat, face): part(name, [ball(0, 0, 0, R * K, mat, u=24, v=16), torus(R * K, .0055, 'white', Matrix(), 32)] + face)
+gem('ball_clone', 'clone', [spot('white', 0, 0, .2)] + [spot('white', .52 * math.cos(a), .52 * math.sin(a), .2) for a in (math.pi / 4 + i * math.pi / 2 for i in range(4))])
+gem('ball_navi', 'navi', [band('navisweep', .47, .94, -1.2, -2.1), band('white', .36, .11), band('white', .7, .11)])
+gem('ball_drill', 'drill', [blade('white', i * TAU / 3, .24) for i in range(3)])
 CH = [box(0, -.07, -.022, .15, .11, .075, 'chest', .008)] + [lathe([(.055, -.075), (.055, .075)], 'chest', at(0, .018, -.07) @ Matrix.Rotation(math.pi / 2, 4, 'Y'), 16), box(0, -.07, .018, .158, .118, .014, 'gold', .003), box(0, -.13, .008, .034, .014, .04, 'gold', .004)]
 for x in (-.06, .06): CH += [box(x, -.07, -.022, .014, .118, .08, 'gold', .003), lathe([(.059, x - .007), (.059, x + .007)], 'gold', at(0, .018, -.07) @ Matrix.Rotation(math.pi / 2, 4, 'Y'), 16)]
 part('chest', CH)

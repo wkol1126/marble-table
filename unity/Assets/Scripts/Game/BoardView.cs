@@ -112,24 +112,27 @@ namespace Marble.View
             if (p.x > (float)Board.Xd * Art.K) p.y = Mathf.Max(p.y, plunger.localPosition.y + .33f * plunger.localScale.y + r); return p;
         }
 
+        /// <summary>強化珠正面永遠朝玩家，和按鈕圖示一樣；分身慢慢轉、雷達掃描、迴旋高速旋轉。</summary>
+        public static Quaternion Facing(Power k, float speed = 1) { return Quaternion.Euler(0, 0, -Time.time * speed * (k == Power.Drill ? 1260 : k == Power.Navi ? 230 : 140)); }
         void Balls(Game g)
         {
             if (g.Shot == null)
             {
                 if (actors.Count != 1 || actors[0].B != null || actors[0].T.name != BallName[(int)g.Sel]) { foreach (var a in actors) Object.Destroy(a.T.gameObject); actors.Clear(); if (g.Phase == Phase.Ready && g.Balls + g.BagCount > 0) actors.Add(new Actor { T = art.Spawn(BallName[(int)g.Sel], Root, Art.P(Board.X0, Board.Ys, .08f)) }); }
-                if (actors.Count == 1) { actors[0].T.localPosition = OnSpring(Art.P(Board.X0, Board.Ys, .08f), .08f); if (g.Sel == Power.Drill) actors[0].T.localRotation = Quaternion.Euler(20, 0, -Time.time * 700); } return;
+                if (actors.Count == 1) { actors[0].T.localPosition = OnSpring(Art.P(Board.X0, Board.Ys, .08f), .08f); if (g.Sel != Power.None) actors[0].T.localRotation = Facing(g.Sel, .5f); } return;
             }
             if (actors.Count == 1 && actors[0].B == null) { Object.Destroy(actors[0].T.gameObject); actors.Clear(); }
             double now = g.Time;
             foreach (var b in g.Shot.Balls)
             {
                 var a = actors.Find(q => q.B == b); if (now < b.T0 || now >= b.T1) { if (a != null) { Object.Destroy(a.T.gameObject); actors.Remove(a); } continue; }
-                bool gold = now >= b.GoldAt; float r = (float)b.R * Art.K; int i = Mathf.Clamp((int)((now - b.T0) * 1000), 0, b.Path.Count / 2 - 1); double x = b.Path[i * 2], y = b.Path[i * 2 + 1];
-                if (a == null || a.Gold != gold) { if (a != null) { Object.Destroy(a.T.gameObject); actors.Remove(a); } a = new Actor { B = b, Gold = gold, Last = Art.P(x, y, r), T = art.Spawn(gold ? "marble_gold" : BallName[(int)b.Pw], Root, Vector3.zero) }; actors.Add(a); }
+                bool gold = now >= b.GoldAt; var look = g.Fired == Power.Clone && b.T0 > 0 ? Power.Clone : b.Pw; // 分裂出來的也是紫色分身珠
+                float r = (float)b.R * Art.K; int i = Mathf.Clamp((int)((now - b.T0) * 1000), 0, b.Path.Count / 2 - 1); double x = b.Path[i * 2], y = b.Path[i * 2 + 1];
+                if (a == null || a.Gold != gold) { if (a != null) { Object.Destroy(a.T.gameObject); actors.Remove(a); } a = new Actor { B = b, Gold = gold, Last = Art.P(x, y, r), T = art.Spawn(gold ? "marble_gold" : BallName[(int)look], Root, Vector3.zero) }; actors.Add(a); }
                 float s = (float)(b.R / Board.R), h = PowerFx.Height(b, now); if (!double.IsNaN(b.Sunk) && now > b.Sunk) s *= Mathf.Max(.02f, 1 - (float)((now - b.Sunk) / Board.BTIME));
                 foreach (double j in b.Warps) if (now >= j && now < j + Board.WTIME) s *= Mathf.Max(.02f, Mathf.Abs(Mathf.Cos((float)((now - j) / Board.WTIME) * Mathf.PI)));
                 var p = OnSpring(Art.P(x, y, h), r); var d = p - a.Last; d.z = 0; if (d.sqrMagnitude > 1e-8f && d.sqrMagnitude < .1f) a.Rot = Quaternion.AngleAxis(d.magnitude / r * Mathf.Rad2Deg, Vector3.Cross(d, Vector3.back).normalized) * a.Rot;
-                a.Last = p; a.T.localPosition = p; a.T.localRotation = b.Pw == Power.Drill ? Quaternion.Euler(20, 0, -Time.time * 1400) : a.Rot; a.T.localScale = Vector3.one * s;
+                a.Last = p; a.T.localPosition = p; a.T.localRotation = look != Power.None && !gold ? Facing(look) : a.Rot; a.T.localScale = Vector3.one * s;
             }
         }
     }

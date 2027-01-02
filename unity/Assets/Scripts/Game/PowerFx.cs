@@ -59,7 +59,7 @@ namespace Marble.View
             if (g.Shot == null) { if (g.Phase == Phase.Ready && g.Sel != Power.None) Aura(g.Sel, idle, r, t); return; }
             double now = g.Time; foreach (var b in g.Shot.Balls)
             {
-                if (now < b.T0) continue; if (b.Pw == Power.Drill) Swirl(b, now, t); if (now >= b.T1) continue;
+                if (now < b.T0) continue; if (b.Pw == Power.Drill) Swirl(b, now, t, g.Phase == Phase.Fly); if (now >= b.T1) continue;
                 if (!double.IsNaN(b.Sunk) && now > b.Sunk) continue; bool child = g.Fired == Power.Clone && b.T0 > 0, fly = g.Phase == Phase.Fly;
                 if (child && fly) Tail(b, now, Violet, Lilac); else if (b.Pw == Power.None && fly && comet != null && now < b.GoldAt) Tail(b, now, comet[0], comet[1]);
                 if (b.Pw == Power.None || !double.IsNaN(b.Fin) && now >= b.Fin || g.Phase != Phase.Fly) continue;
@@ -76,7 +76,8 @@ namespace Marble.View
             if (k == Power.Clone) for (int i = 0; i < 5; i++) { float a = t * 4.5f + i * Mathf.PI * .4f; var o = p + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * r * 1.65f; Top.Arc(p, r * 1.65f, r * .09f, a, a - .75f, Violet, A(Violet, 0)); Top.Disc(o, r * .4f, Violet, Violet); Top.Disc(o, r * .26f, Color.white, Lilac); }
             else if (k == Power.Navi)
             {
-                float q = t / .7f % 1, a = -t * 5; Top.Fan(p, r * 2.5f, a, a + 1, A(Mint, .75f), A(Mint, .7f), A(Mint, 0)); Top.Ring(p, r * 2.5f, r * .07f, A(Green, .8f)); Top.Ring(p, r * (1 + q * 2.4f), r * .17f, A(new Color(0, .66f, .47f), 1 - q));
+                float q = t / .7f % 1, a = -t * 5; Top.Arc(p, r * 1.8f, r * .7f, a, a + 1, A(Mint, .75f), A(Mint, 0)); // 從珠子外圍開始，不蓋住花紋
+                Top.Ring(p, r * 2.5f, r * .07f, A(Green, .8f)); Top.Ring(p, r * (1 + q * 2.4f), r * .17f, A(new Color(0, .66f, .47f), 1 - q));
             }
             else if (k == Power.Drill) for (int i = 0; i < 3; i++) { float a = -t * 17 + i * 2.094f; Top.Arc(p, r * 1.5f, r * .2f, a, a + 1.5f, Ember, A(Ember, 0)); Top.Arc(p, r * 1.5f, r * .1f, a, a + 1.4f, Yellow, A(Flame, 0)); }
         }
@@ -102,9 +103,10 @@ namespace Marble.View
         }
 
         /// <summary>迴旋珠掃過的路：一條溝，兩股立體螺旋氣流繞著它轉，留到這一回結束。</summary>
-        void Swirl(Ball b, double now, float t)
+        void Swirl(Ball b, double now, float t, bool fly)
         {
-            float w = (float)Board.R * Art.K * 1.35f; int n = Index(b, Math.Min(now, b.T1)), last = b.Path.Count / 2 - 1; float s = 0; spots.Clear();
+            float w = (float)Board.R * Art.K * 1.35f; int n = Index(b, Math.Min(now, b.T1)), last = b.Path.Count / 2 - 1; float s = 0; if (fly && now < b.T1) { var tip = P(b, n, 0); while (n > 0 && (P(b, n, 0) - tip).magnitude < w * 1.3f) n--; } // 氣流停在珠子後面，不蓋住花紋
+             spots.Clear();
             for (int i = 0; i <= n; i += 2)
             {
                 double x = b.Path[2 * i], y = b.Path[2 * i + 1]; if (x > Board.Xd || y < Board.Y0 - 2.2 * Board.R || y > Board.Y5 + .012) { Flush(w, t); continue; }

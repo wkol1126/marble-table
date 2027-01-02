@@ -210,26 +210,34 @@
 },
 {
 "name": "clone",
-"color": "#a45cff",
+"color": "#8a45ee",
 "metal": 0.1,
 "smooth": 0.9,
-"glow": 0.25,
+"glow": 0.1,
 "alpha": 1
 },
 {
 "name": "navi",
-"color": "#12b886",
+"color": "#0fa077",
 "metal": 0.1,
 "smooth": 0.9,
-"glow": 0.25,
+"glow": 0.1,
+"alpha": 1
+},
+{
+"name": "navisweep",
+"color": "#a8ecd2",
+"metal": 0,
+"smooth": 0.7,
+"glow": 0.3,
 "alpha": 1
 },
 {
 "name": "drill",
-"color": "#ff6a1a",
+"color": "#ee5812",
 "metal": 0.1,
 "smooth": 0.9,
-"glow": 0.25,
+"glow": 0.1,
 "alpha": 1
 },
 {
