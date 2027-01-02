@@ -63,6 +63,6 @@ for f in range(f0, f1):
             man[i].matrix_world = m = M(X[i], -.1, HIGH[i] * up + j, sh * 1.1, (0, 0, S(t * 1.4 + i) * 8 * li)); a = 155 + (14 + 5 * S(t * 6 + i) - 155) * li
             for q, s in enumerate((-1, 1)): arm[i][q].matrix_world = m @ M(s * .3, 0, .93, 1, (0, s * a, 0))
             cup[i].matrix_world = M(*(arm[i][0].matrix_world @ Vector((0, 0, .5))), pop((t - CUP[i]) / .35) if t > CUP[i] else 0)
-        bot.matrix_world = bottle(t); P = {'%s%d' % (n, i): (X[i], -1.45, z) for i in range(3) for n, z in (('name', -.31), ('score', -.5))}
+        bot.matrix_world = bottle(t); P = {'%s%d' % (n, i): (X[i], -1.45, z) for i in range(3) for n, z in (('name', -.29), ('score', -.51))}
     particles(t); bpy.context.view_layer.update(); pr = lambda p: (lambda v: (v.x * W, (1 - v.y) * H))(world_to_camera_view(sc, co, Vector(p))); json.dump({**{k: pr(p) for k, p in P.items()}, 'unit': pr((1, -1.45, 0))[0] - pr((0, -1.45, 0))[0]}, open(os.path.join(out, 'pos_%03d.json' % f), 'w'))
     sc.render.filepath = os.path.join(out, 'f_%03d.png' % f); bpy.ops.render.render(write_still=True)

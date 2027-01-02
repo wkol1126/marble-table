@@ -82,7 +82,7 @@ namespace Marble.View
             }
             else
             {
-                for (int i = 0; i < stage.Rows.Count; i++) { float a = Mathf.Clamp01((t - Stage.CupAt[i] + 1) / .3f); var c = i == stage.Rank ? Gold : Color.white; c.a = a; var p = cam.WorldToScreenPoint(Stage.NameAt(i)); var q = cam.WorldToScreenPoint(Stage.ScoreAt(i)); Text(new Rect(p.x - .98f * s, H - p.y - .2f * s, 1.96f * s, .4f * s), stage.Rows[i].N, .28f * s, c); Text(new Rect(q.x - .98f * s, H - q.y - .15f * s, 1.96f * s, .3f * s), stage.Rows[i].S.ToString("N0"), .21f * s, c); }
+                for (int i = 0; i < stage.Rows.Count; i++) { float a = Mathf.Clamp01((t - Stage.CupAt[i] + 1) / .3f); var c = i == stage.Rank ? Gold : Color.white; c.a = a; var p = cam.WorldToScreenPoint(Stage.NameAt(i)); var q = cam.WorldToScreenPoint(Stage.ScoreAt(i)); Text(new Rect(p.x - .98f * s, H - p.y - .2f * s, 1.96f * s, .4f * s), stage.Rows[i].N, .21f * s, c); Text(new Rect(q.x - .98f * s, H - q.y - .15f * s, 1.96f * s, .3f * s), stage.Rows[i].S.ToString("N0"), .17f * s, c); }
                 Text(new Rect(x, 17 * u, w, 8 * u), stage.Popped ? T("點畫面，繼續噴香檳") : T("本週第 {0} 名", n), 5 * u, Color.white, TextAnchor.MiddleCenter, true);
                 float k = (t - Stage.CupAt[stage.Rank]) / .35f; if (k > 0) Text(new Rect(x, 3 * u, w, 14 * u), T(new[] { "冠軍！", "亞軍！", "季軍！" }[stage.Rank]), 12 * u * (1 + .8f * Mathf.Pow(1 - Mathf.Clamp01(k), 3)), stage.Rank == 0 ? Gold : stage.Rank == 1 ? Silver : Bronze, TextAnchor.MiddleCenter, true);
             }

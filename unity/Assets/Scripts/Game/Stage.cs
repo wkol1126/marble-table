@@ -84,8 +84,8 @@ namespace Marble.View
             lit.localScale = Flat(t > 4.4f ? Pop((t - 4.4f) / .35f) * (1 + .05f * Mathf.Sin(t * 5)) : 0); if (t > Title) Paper(t < Title + 3 ? 60 : 12, 6.1f); if (beat == 0 && t >= Slam) { beat = 1; return true; } return false;
         }
         // 文字位置（世界座標）
-        public static Vector3 NameAt(int i) { return Home + new Vector3(X[i], -.31f, -1.45f); }
-        public static Vector3 ScoreAt(int i) { return Home + new Vector3(X[i], -.5f, -1.45f); }
+        public static Vector3 NameAt(int i) { return Home + new Vector3(X[i], -.29f, -1.45f); }
+        public static Vector3 ScoreAt(int i) { return Home + new Vector3(X[i], -.51f, -1.45f); }
         public static Vector3 PlaqueAt(float dy) { return Home + new Vector3(0, 1.3f + dy, -.36f); }
     }
 }
