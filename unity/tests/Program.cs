@@ -40,6 +40,9 @@ static class Program
         for (int t = 0; t < 6; t++) { var c = new Collection(); int prev = -1; bool f; int k, unl = 0; for (int i = 0; i < 20000; i++) { int j = c.Draw(t, ru, out f, out k); if (k >= 0) { unl++; if (k != t || c.Skin != t) cab = false; } if (t > 3 && j < 3 && j == prev) cab = false; prev = j; } for (int j = 0; j < 4; j++) if (Math.Abs(c.Count(t, j) / 20000.0 - want2[t > 3 ? 1 : 0][j]) > .012) cab = false; if (unl != 1 || c.Owned != 4) cab = false; var d = new Collection(); d.Load(c.Save()); if (d.Save() != c.Save()) cab = false; d.NextSkin(); if (d.Skin != -1) cab = false; d.NextSkin(); if (d.Skin != t) cab = false; }
         foreach (var junk in new[] { "", "x", "9|1,2", "3|a,b,-4", "|" }) { var d = new Collection(); d.Load(junk); if (d.Skin != -1) cab = false; }
         Console.WriteLine((cab ? "✓" : "✗") + " 收藏櫃：機率、解鎖、存讀檔");
-        return bad + stuck + neg == 0 && loud && cab ? 0 : 1;
+        // 翻譯：每個語言都有內容、代入的數字都出現
+        Lang.Load(File.ReadAllText(a[2])); bool lang = Lang.Count > 90; foreach (var l in File.ReadAllLines(a[2])) { var w = l.Split('\t'); for (int i = 0; i < 5; i++) { Lang.Now = i; string s = Lang.T(w[0], "\u0001", "\u0002", "\u0003", "\u0004"); if (s.Length == 0 || s.Contains("{")) { lang = false; Console.WriteLine("  " + w[0]); } } }
+        foreach (var n in Collection.Name.SelectMany(q => q).Concat(Collection.Tier)) if (!Lang.Has(n)) lang = false; if (Lang.Detect("zh-TW") != 0 || Lang.Detect("zh-CN") != 1 || Lang.Detect("ja-JP") != 3 || Lang.Detect("ko-KR") != 4 || Lang.Detect("fr") != 2 || Lang.Detect(null) != 2) lang = false;
+        Console.WriteLine((lang ? "✓" : "✗") + " 翻譯 " + Lang.Count + " 句、語言判斷"); return bad + stuck + neg == 0 && loud && cab && lang ? 0 : 1;
     }
 }

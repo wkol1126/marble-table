@@ -1,0 +1,21 @@
+# Unity 版專用的翻譯：繁中 | English | 日本語 | 한국어。其餘共用 ../src/lang.txt；改完執行 python3 unity/build_lang.py
+設定 | Settings | 設定 | 설정
+開 | On | オン | 켬
+關 | Off | オフ | 끔
+返回 | Back | 戻る | 뒤로
+已收藏 {0}／{1}，點獎品放大 | {0}/{1} collected. Tap one to zoom | {0}/{1}種類 タップで拡大 | {0}/{1} 수집. 눌러서 확대
+彈珠外觀：{0} | Marble skin: {0} | ビー玉の見た目：{0} | 구슬 스킨: {0}
+按一下更換 | tap to change | タップで変更 | 눌러서 변경
+拿到 {0} 次，左右拖曳可以轉動 | Won {0}×. Drag to rotate | {0}回獲得。ドラッグで回転 | {0}번 획득. 드래그해서 회전
+放開發射！ | Release to fire! | 離して発射！ | 놓으면 발사!
+撿到寶盒！按一下打開 | A treasure box! Tap to open | 宝箱だ！タップで開ける | 보물 상자! 눌러서 열기
+得到{0}！ | You got: {0}! | {0}をゲット！ | {0} 획득!
+得到{0}，任何一回合都能用 | You got: {0}. Use it on any shot | {0}をゲット。いつでも使えます | {0} 획득. 언제든 쓸 수 있어요
+新收藏 {0}／{1} | New! {0}/{1} collected | 新登録 {0}/{1} | 새 수집 {0}/{1}
+稀有！{0} | Rare! {0} | レア！{0} | 레어! {0}
+打破最高分！ | New best score! | 自己ベスト更新！ | 최고 기록 경신!
+分裂釘！分裂成 3 顆 | Splitter! One becomes three | 分裂ピン！3個に分裂 | 분열 핀! 3개로 분열
+爆炸釘！碎成 6 顆，每顆半分 | Bomb! Bursts into 6, half points each | 爆発ピン！6個に砕け、得点は半分 | 폭발 핀! 6개로 쪼개져 점수는 절반
+磁吸釘！吸住後隨機射出 | Magnet! Caught, then fired at random | 磁石ピン！くっついて別方向へ発射 | 자석 핀! 붙었다가 무작위로 발사
+彈射釘！飛越 3 排釘子 | Jumper! Leaps over 3 rows | ジャンプピン！3列を飛び越える | 점프 핀! 못 3줄을 뛰어넘음
+黃金釘！得分 2 倍 | Gold nail! Double points | ゴールドピン！得点2倍 | 황금 핀! 점수 2배

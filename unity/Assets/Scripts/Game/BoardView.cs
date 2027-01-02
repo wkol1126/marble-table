@@ -39,6 +39,10 @@ namespace Marble.View
         }
         static Texture2D Disc() { const int n = 32; var t = new Texture2D(n, n, TextureFormat.RGBA32, false); for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { float d = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f; t.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01((1 - d) * 3))); } t.Apply(); return t; }
 
+        Transform sign;
+        /// <summary>換上目前語言的立體招牌。</summary>
+        public void Sign() { if (sign != null) Object.Destroy(sign.gameObject); sign = art.Spawn("sign_" + Lang.Now, Root, Vector3.zero); }
+
         public void Burst(double x, double y, Color c, int n, float speed, float size = .07f)
         {
             for (int i = 0; i < n; i++) { var d = Random.insideUnitSphere; d.z = -Mathf.Abs(d.z); ps.Emit(new ParticleSystem.EmitParams { position = Root.TransformPoint(Art.P(x, y, .12f)), velocity = d * speed, startColor = c, startSize = size * Random.Range(.5f, 1.2f), startLifetime = Random.Range(.35f, .9f) }, 1); }

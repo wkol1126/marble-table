@@ -10,7 +10,7 @@ namespace Marble.View
         const float W = 1.2f, H = 1.5f; static readonly Vector3 Home = new Vector3(200, 0, 0);
         readonly Art art; readonly Transform root; readonly Transform[] item = new Transform[Collection.All]; readonly bool[] shown = new bool[Collection.All];
         public readonly Bounds Box = new Bounds(Home + new Vector3(0, 4.65f, 0), new Vector3(5.3f, 10.1f, .9f));
-        public Transform Zoom { get; private set; } public int Picked { get; private set; } Quaternion turn; float spin; bool owned;
+        public Transform Zoom { get; private set; } public int Picked { get; private set; } Quaternion turn; float spin; bool owned; Transform title; int titleLang = -1;
 
         public Cabinet(Art a) { art = a; Picked = -1; root = new GameObject("Showcase").transform; root.position = Home; art.Spawn("showcase", root, Vector3.zero); root.gameObject.SetActive(false); }
         static Vector3 Cell(int i) { return new Vector3((i % 4 - 1.5f) * W, (5 - i / 4) * H, 0); }
@@ -18,6 +18,7 @@ namespace Marble.View
         public void Open(Collection c)
         {
             root.gameObject.SetActive(true);
+            if (titleLang != Lang.Now) { if (title != null) Object.Destroy(title.gameObject); title = art.Spawn("case_" + Lang.Now, root, Vector3.zero); titleLang = Lang.Now; }
             for (int i = 0; i < Collection.All; i++)
             {
                 bool own = c.Count(i / 4, i % 4) > 0; if (item[i] != null && shown[i] == own) continue; if (item[i] != null) Object.Destroy(item[i].gameObject);

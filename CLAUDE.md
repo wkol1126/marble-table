@@ -56,4 +56,5 @@
 
 - 說明在 `unity/README.md`、`blender/README.md`。網頁版的修改一律在 `main`，3D 版在 `unity`，不要把 `unity` 合併進 `main`（除非開發者要求）。
 - 規則以網頁版為準：`src/index.html` 的物理或抽籤有改，要同步 `unity/Assets/Scripts/Core`，再跑 `unity/tests/run.sh` 確認逐位元相同。
+- Unity 的文字包 `T("…")`，翻譯共用 `src/lang.txt`，專用的放 `unity/lang.txt`，改完跑 `python3 unity/build_lang.py`。
 - 雲端環境沒有 Unity 編輯器，只能編譯檢查（`unity/tests/compile.sh`），畫面要請開發者在電腦上確認。Blender 可以在雲端跑。

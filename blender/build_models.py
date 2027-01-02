@@ -108,8 +108,9 @@ def tube(pts, r, mat, closed=False, res=2):
     c = bpy.data.curves.new('c', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; c.bevel_resolution = res; c.use_fill_caps = True; s = c.splines.new('POLY'); s.points.add(len(pts) - 1); s.use_cyclic_u = closed
     for p, q in zip(s.points, pts): p.co = (*q, 1)
     return curve(c, mat, Matrix(), True)
-def text(s, size, mat, mx, ext=.02, bevel=0, res=2):
-    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.font = bpy.data.fonts.load(FONT, check_existing=True); c.size = size; c.extrude = ext; c.bevel_depth = bevel; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.resolution_u = res
+FONT_EN = '/usr/share/fonts/opentype/inter/Inter-Black.otf'
+def text(s, size, mat, mx, ext=.02, bevel=0, res=2, font=None):
+    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.font = bpy.data.fonts.load(font or FONT, check_existing=True); c.size = size; c.extrude = ext; c.bevel_depth = bevel; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.resolution_u = res
     return curve(c, mat, mx @ FACE)
 def torus(r, w, mat, mx=Matrix(), seg=24):
     return lathe_ring(r, w, mat, mx, seg)
@@ -157,9 +158,13 @@ for i in range(aw):
 for i in range(aw + 1): x = FL - .15 + aww * i; C.append(ball(x, -.53, FT + .06, .045, 'bulb', u=10, v=6))
 SZ = FT + .82; C.append(plate([[(cx + 1.62 + a, SZ + b) for a, b in circ(0, 0, .42, -math.pi / 2, math.pi / 2)] + [(cx - 1.62 + a, SZ + b) for a, b in circ(0, 0, .42, math.pi / 2, 3 * math.pi / 2)]], -.12, .08, 'darkred', .03))
 C.append(tube([(cx + 1.62 + a, -.12, SZ + b) for a, b in circ(0, 0, .39, -math.pi / 2, math.pi / 2)] + [(cx - 1.62 + a, -.12, SZ + b) for a, b in circ(0, 0, .39, math.pi / 2, 3 * math.pi / 2)], .025, 'gold', True))
-C.append(text('夜市彈珠王', .66, 'signglow', at(cx, SZ, -.17), .04, .012))
 for s in (-1, 1): C.append(box(cx + s * 1.5, .1, FT + .3, .1, .1, .6, 'darkwood'))
 part('cabinet', C)
+# 每種語言一組招牌字，編號順序和 Lang.Codes 相同
+def sign(name, s, en, size, w, h, x, y, z, ext, bev):
+    o = text(s, size, 'signglow', Matrix(), ext, bev, 2, FONT_EN if en else FONT); v = [q.co for q in o.data.vertices]; a, b, c, d = min(q.x for q in v), max(q.x for q in v), min(q.z for q in v), max(q.z for q in v); k = min(w / (b - a), h / (d - c))
+    o.data.transform(Matrix.Translation((x, y, z)) @ Matrix.Diagonal((k, 1, k, 1)) @ Matrix.Translation((-(a + b) / 2, 0, -(c + d) / 2))); part(name, [o])
+for i, s in enumerate(('夜市彈珠王', '夜市弹珠王', 'Marble King', 'ビー玉キング', '구슬왕')): sign('sign_%d' % i, s, i == 2, .66, 3.45, .58, cx, -.17, SZ, .04, .012)
 LN = [lathe([(0, -.3), (.09, -.29), (.1, -.25), (.2, -.17), (.26, 0), (.2, .17), (.1, .25), (.09, .29), (0, .3)], 'lantern', Matrix(), 18, True)]
 for z in (-.27, .27): LN.append(lathe([(.1, z - .03), (.1, z + .03)], 'gold', Matrix(), 16))
 for i in range(9): a = i * 2 * math.pi / 9; LN.append(tube([(.2 * math.cos(a), .2 * math.sin(a), -.17), (.262 * math.cos(a), .262 * math.sin(a), 0), (.2 * math.cos(a), .2 * math.sin(a), .17)], .005, 'darkred', res=0))
@@ -204,7 +209,7 @@ bpy.ops.export_scene.fbx(filepath=os.path.join(RES, 'marble_table.fbx'), object_
 # ---------- 預覽圖 ----------
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if '--prizes' in A:  # 24 款放進展示櫃的總覽
-    for n, o in PARTS.items(): o.hide_render = n != 'showcase'
+    for n, o in PARTS.items(): o.hide_render = n not in ('showcase', 'case_0')
     for t_ in range(6):
         for j in range(4):
             o = bpy.data.objects.new('p', PARTS['prize_%d_%d' % (t_, j)].data); o.location = ((j - 1.5) * CW, -.02, (5 - t_) * CH_ + .01); o.rotation_euler = (0, 0, -.3); scene.collection.objects.link(o)
@@ -214,7 +219,7 @@ if '--prizes' in A:  # 24 款放進展示櫃的總覽
     scene.render.engine = 'CYCLES'; scene.cycles.samples = 24; scene.cycles.use_denoising = False; scene.render.resolution_x, scene.render.resolution_y = 1000, 1750; scene.view_settings.view_transform = 'Standard'
     scene.render.filepath = os.path.abspath(A[A.index('--prizes') + 1]); bpy.ops.render.render(write_still=True)
 if '--render' in A:
-    keep = {'board', 'cabinet'}
+    keep = {'board', 'cabinet', 'sign_0'}
     for n, o in PARTS.items(): o.hide_render = n not in keep
     def put(n, x, y, z, s=1, ry=0, rz=0):
         o = bpy.data.objects.new(n, PARTS[n].data); o.location = (x, y, z); o.scale = (s,) * 3; o.rotation_euler = (0, ry, rz); scene.collection.objects.link(o); return o
