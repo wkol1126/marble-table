@@ -262,6 +262,17 @@ if '--avatars' in A:  # 33 個頭像圖示：6 欄，每格 170 像素，透明�
     cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = 2.2 * 1024 / 170; co = bpy.data.objects.new('cam', cam); co.location = (-1.1 + cam.ortho_scale / 2, -20, 1.1 - cam.ortho_scale / 2); co.rotation_euler = (math.pi / 2, 0, 0); scene.collection.objects.link(co); scene.camera = co
     scene.render.engine = 'CYCLES'; scene.cycles.samples = 64; scene.cycles.use_denoising = False; scene.render.film_transparent = True; scene.render.resolution_x = scene.render.resolution_y = 1024; scene.view_settings.view_transform = 'Standard'
     scene.render.filepath = os.path.join(RES, 'avatars.png'); bpy.ops.render.render(write_still=True)
+if '--help-icons' in A:  # 遊戲說明的圖示：4 欄 2 列，每格 128 像素，透明背景，順序和 GameHelp.cs 的 Gear 相同
+    for n, o in PARTS.items(): o.hide_render = True
+    def put(n, k, s, dx=0, y=0):
+        o = bpy.data.objects.new('a', PARTS[n].data); o.location = (k % 4 + .5 + dx * s, y, -(k // 4) - .5); o.scale = (s,) * 3; scene.collection.objects.link(o)
+    for k, (n, s) in enumerate((('pin_split', 4.1), ('pin_burst', 4.1), ('pin_magnet', 4.1), ('pin_bump', 4.1), ('pin_gold', 4.1), ('worm_A', 4.4), ('hole', 4.2), ('target', 3.5))): put(n, k, s)
+    put('wing_l', 7, 3.5, -.035); put('wing_r', 7, 3.5, .035)
+    w = scene.world = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.6, .62, .66, 1)
+    l = bpy.data.lights.new('l', 'SUN'); l.energy = 2.6; l.angle = .3; o = bpy.data.objects.new('l', l); o.rotation_euler = (math.radians(48), 0, math.radians(-25)); scene.collection.objects.link(o)
+    cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = 4; co = bpy.data.objects.new('cam', cam); co.location = (2, -20, -1); co.rotation_euler = (math.pi / 2, 0, 0); scene.collection.objects.link(co); scene.camera = co
+    scene.render.engine = 'CYCLES'; scene.cycles.samples = 64; scene.cycles.use_denoising = False; scene.render.film_transparent = True; scene.render.resolution_x, scene.render.resolution_y = 512, 256; scene.view_settings.view_transform = 'Standard'
+    scene.render.filepath = os.path.join(RES, 'help.png'); bpy.ops.render.render(write_still=True)
 if '--ceremony' in A:  # 頒獎台和名人堂動畫結束時的樣子，擺法和 Stage.cs 相同
     for n, o in PARTS.items(): o.hide_render = True
     def put(n, x, y, z, s=1, rot=(0, 0, 0)):

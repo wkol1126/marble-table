@@ -230,7 +230,7 @@ namespace Marble.View
         // ---------- 每格 ----------
         void Update()
         {
-            float dt = Mathf.Min(Time.deltaTime, .05f); if (cabOpen || setOpen || quitAsk || rankOpen || avOpen || stage.On) { } else if (freeze > 0) freeze -= dt; else if (g.Over == Overlay.None) g.Tick(dt);
+            float dt = Mathf.Min(Time.deltaTime, .05f); if (cabOpen || setOpen || helpOpen || quitAsk || rankOpen || avOpen || stage.On) { } else if (freeze > 0) freeze -= dt; else if (g.Over == Overlay.None) g.Tick(dt);
             if (power >= 0) { power = Mathf.Min(1, held += dt * (float)(Board.RATE / Board.VMAX)); sfx.Creak(power); }
             if (hintAt > 0 && Time.time > hintAt) { hintAt = 0; if (g.Phase == Phase.Ready && g.Sel == Power.None) Hint(); }
             Overlays(); RankFrame(); view.Frame(g, Mathf.Max(0, power)); view.Led.Draw(g.Score, g.Balls); pops.RemoveAll(p => Time.time - p.At > 1.3f);
@@ -253,7 +253,7 @@ namespace Marble.View
         }
 
         // ---------- 介面 ----------
-        void Press() { if (cabOpen || setOpen || quitAsk || rankOpen || avOpen || editing) return; if (stage.On) { TapStage(true); return; } if (tut == 1 || tut == 3) { if (g.Phase == Phase.Ready && Time.time - tutAt > .4f) TutNext(); return; } if (g.Phase == Phase.Over) { if (Time.time - overAt > OpenSec + .8f) { if (Honored && !famed) OpenStage(); else Restart(); } return; } if (g.Over != Overlay.None) { Tap(); return; } if (power < 0 && g.CanCharge()) { power = held = 0; } }
+        void Press() { if (cabOpen || setOpen || helpOpen || quitAsk || rankOpen || avOpen || editing) return; if (stage.On) { TapStage(true); return; } if (tut == 1 || tut == 3) { if (g.Phase == Phase.Ready && Time.time - tutAt > .4f) TutNext(); return; } if (g.Phase == Phase.Over) { if (Time.time - overAt > OpenSec + .8f) { if (Honored && !famed) OpenStage(); else Restart(); } return; } if (g.Over != Overlay.None) { Tap(); return; } if (power < 0 && g.CanCharge()) { power = held = 0; } }
         void Release() { if (power < 0) return; double v = held * Board.VMAX; power = -1; lastV = v; hintAt = 0; sfx.Launch(); var k = g.Sel; g.Fire(v); msg = T("發射！"); if (k == Power.None) return;
             msg = T("{0}，發射！", T(PowerName[(int)k])); view.Led.Note(new[] { "", "CLONE x5", "RADAR LOCK", "POWER SPIN" }[(int)k], Gold, .9f); sfx.Power(k);
         }
@@ -282,7 +282,8 @@ namespace Marble.View
             if (Button(new Rect(a, y, b, 11 * u), T("音效") + "　" + T(sfx.Sound ? "開" : "關"), 5 * u, sfx.Sound ? Gold : off, sfx.Sound ? ink : Color.white, down)) sfx.ToggleSound(); y += 16 * u;
             Text(new Rect(a, y, b, 6 * u), T("語言"), 4.5f * u, Color.white, TextAnchor.MiddleLeft); y += 8 * u;
             for (int i = 0; i < 5; i++) if (Button(new Rect(a + i % 3 * (b + 2 * u) / 3, y + i / 3 * 11 * u, (b - 4 * u) / 3, 9.5f * u), Names[i], 4.2f * u, Now == i ? Gold : off, Now == i ? ink : Color.white, down) && Now != i) SetLang(i); y += 27 * u;
-            if (Button(new Rect(a, y, b, 11 * u), T("重看新手引導"), 4.6f * u, off, Color.white, down)) { setOpen = false; tut = 1; tutWeak = false; lastV = -1; Restart(); } y += 15 * u;
+            if (Button(new Rect(a, y, b * .48f, 11 * u), T("遊戲說明"), 4.6f * u, Hex(0x1c5a8a), Color.white, down)) { OpenHelp(); return; }
+            if (Button(new Rect(a + b * .52f, y, b * .48f, 11 * u), T("重看新手引導"), 4.6f * u, off, Color.white, down)) { setOpen = false; tut = 1; tutWeak = false; lastV = -1; Restart(); } y += 15 * u;
             if (CanQuit) { if (Button(new Rect(a, y, b, 11 * u), T("離開遊戲"), 4.6f * u, off, Color.white, down)) { setOpen = false; AskQuit(); } y += 15 * u; }
             if (Button(new Rect(a, y, b, 12 * u), T("關閉"), 5 * u, Hex(0x7a2416), Gold, down)) setOpen = false;
         }
@@ -347,6 +348,7 @@ namespace Marble.View
             if (avOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) CloseAvatars(); else AvatarGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
             if (rankOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) rankOpen = false; RankGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
             if (setOpen) { if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) setOpen = false; SetGUI(u, W, H, w, x, down); if (down) e.Use(); return; }
+            if (helpOpen) { HelpGUI(e, u, W, H, w, x, down); if (down || e.type == EventType.KeyDown) e.Use(); return; }
             if (quitAsk) { QuitGUI(e, u, W, H, w, x, down); if (down || e.type == EventType.KeyDown) e.Use(); return; }
             if (!editing && !stage.On && e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { AskQuit(); e.Use(); return; } // 電腦的 Esc、Android 的返回鍵
             if (!editing && e.type == EventType.KeyDown && e.keyCode == KeyCode.Space) { if (!space) { space = true; Press(); } e.Use(); return; } if (e.rawType == EventType.KeyUp && e.keyCode == KeyCode.Space) space = false;

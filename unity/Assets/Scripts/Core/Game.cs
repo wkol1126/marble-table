@@ -19,7 +19,7 @@ namespace Marble.Core
             new Stage { Min = 5000, W = new double[] { 2, 4, 3, 1 }, Pm = .1, Bh = 1.2, Bx = .2, Gain = .5 },
             new Stage { Min = 9000, W = new double[] { 0, 3, 4, 3 }, Pm = .1, Bh = 1.7, Bx = .15, Gain = .3 },
             new Stage { Min = 15000, W = new double[] { 0, 0, 4, 6 }, Pm = .1, Bh = 2, Bx = .1, Gain = .2 } };
-        static readonly int[] Gaps = { 2, 4, 8, 16 }, Adds = { 1, 2, 2, 3 };
+        public static readonly int[] Gaps = { 2, 4, 8, 16 }, Adds = { 1, 2, 2, 3 };
         const double TGP = .2, LUCKY = .4;
 
         public static int StageOf(int score) { int i = Stages.Length - 1; while (score < Stages[i].Min) i--; return i; }

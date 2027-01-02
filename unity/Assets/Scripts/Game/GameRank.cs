@@ -57,7 +57,7 @@ namespace Marble.View
         /// <summary>編輯器選單用：直接播放典禮，名字和分數是範例，不影響遊戲與排行榜。rank 從 0 起。</summary>
         public void Preview(bool hall, int rank)
         {
-            if (cabOpen) CloseCab(); rankOpen = setOpen = quitAsk = avOpen = false; power = -1; var L = new List<Row>(); for (int i = 0; i < (hall ? Ranks.Top : 3); i++) L.Add(new Row { N = i == rank ? T("你") : T("玩家") + " " + (i + 1), S = hall ? 48900 - i * 2300 : 14600 - i * 3200, A = i == rank && avs.Mine > 0 ? avs.Mine : i * 4 + 1 });
+            if (cabOpen) CloseCab(); rankOpen = setOpen = helpOpen = quitAsk = avOpen = false; power = -1; var L = new List<Row>(); for (int i = 0; i < (hall ? Ranks.Top : 3); i++) L.Add(new Row { N = i == rank ? T("你") : T("玩家") + " " + (i + 1), S = hall ? 48900 - i * 2300 : 14600 - i * 3200, A = i == rank && avs.Mine > 0 ? avs.Mine : i * 4 + 1 });
             stage.Open(hall, L, rank); HideGift(true); Frame();
         }
         void CloseStage() { stage.Close(); HideGift(false); Frame(); }

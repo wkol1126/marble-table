@@ -51,6 +51,48 @@
 打破本機最高紀錄就能解鎖	打破本机最高纪录就能解锁	Beat this device's best score to unlock	この端末の最高記録を更新すると解放	이 기기의 최고 기록을 깨면 해제됩니다
 這是「{0}」級的獎品，拿到就解鎖	这是「{0}」级的奖品，拿到就解锁	A prize in the {0} tier. Win it to unlock	「{0}」ランクの景品。手に入れると解放	"{0}" 등급 상품입니다. 얻으면 해제됩니다
 線上排行榜的頭像，下次破自己的紀錄時才會更新。	在线排行榜的头像，下次破自己的纪录时才会更新。	Your avatar on the online ranking updates the next time you beat your own record.	オンライン順位のアイコンは、次に自己記録を更新したときに変わります。	온라인 순위의 아바타는 다음에 자기 기록을 깰 때 바뀝니다.
+玩法	玩法	Basics	基本	방법
+得分	得分	Scoring	得点	점수
+機關	机关	Gadgets	仕掛け	장치
+特殊珠	特殊珠	Specials	特殊玉	특수 구슬
+分裂釘	分裂钉	Splitter	分裂くぎ	분열 못
+分裂成 3 顆，各自得分和補球	分裂成 3 颗，各自得分和补球	Splits into 3. Each one scores and earns marbles	3つに分裂。それぞれ得点とビー玉を獲得	3개로 나뉘고 각각 점수와 구슬을 얻음
+爆炸釘	爆炸钉	Bomb	爆発くぎ	폭발 못
+碎成 6 顆，每顆半分、照樣補球	碎成 6 颗，每颗半分、照样补球	Bursts into 6. Each scores half and still earns marbles	6つに砕ける。得点は半分、ビー玉はもらえる	6개로 부서짐. 점수는 절반, 구슬은 그대로
+磁吸釘	磁吸钉	Magnet	磁石くぎ	자석 못
+吸住後往隨機方向射出	吸住后往随机方向射出	Catches the marble, then fires it in a random direction	くっついた後、ランダムな方向へ発射	붙잡은 뒤 무작위 방향으로 발사
+彈射釘	弹射钉	Jumper	ジャンプくぎ	점프 못
+跳起飛越 3 排釘子，可用 3 次	跳起飞越 3 排钉子，可用 3 次	Leaps over 3 rows of nails. Works 3 times	くぎ3段を飛び越える。3回まで	못 3줄을 뛰어넘음. 3번까지
+黃金釘	黄金钉	Gold nail	黄金くぎ	황금 못
+彈珠變金色，得分 2 倍	弹珠变金色，得分 2 倍	Turns the marble gold for double points	ビー玉が金色になり得点2倍	구슬이 금색이 되어 점수 2배
+蟲洞	虫洞	Wormhole	ワームホール	웜홀
+同字母互通，金框直達亮燈槽	同字母互通，金框直达亮灯槽	Same letters connect. A gold ring leads straight to a lit slot	同じ文字どうしがつながる。金枠は光るスロット直行	같은 글자끼리 연결. 금테는 불 켜진 칸으로 직행
+黑洞	黑洞	Black hole	ブラックホール	블랙홀
+碰到就被吸走，彈珠直接消失	碰到就被吸走，弹珠直接消失	Swallows any marble that touches it	触れたビー玉は吸い込まれて消える	닿으면 빨려 들어가 구슬이 사라짐
+飛靶	飞靶	Flying target	飛ぶ的	날아다니는 표적
+護罩關閉時打中，可玩拉霸	护罩关闭时打中，可玩老虎机	Hit it while its shield is off to play the slot machine	バリアが消えた時に当てるとスロットに挑戦	보호막이 꺼졌을 때 맞히면 슬롯머신 도전
+單數或偶數槽	单数或偶数槽	Odd or even slots	奇数か偶数	홀수 또는 짝수 칸
+每隔 3 槽	每隔 3 槽	1 in 4 slots	4つに1つ	4칸마다 1칸
+每隔 7 槽	每隔 7 槽	1 in 8 slots	8つに1つ	8칸마다 1칸
+只有 1 槽	只有 1 槽	Only 1 slot	1つだけ	1칸만
+射出後變成 5 顆，各自得分和補球	射出后变成 5 颗，各自得分和补球	Becomes 5 marbles. Each one scores and earns marbles	発射後5つに。それぞれ得点とビー玉を獲得	발사하면 5개가 되고 각각 점수와 구슬을 얻음
+雷達隨機鎖定亮燈槽，自動轉向	雷达随机锁定亮灯槽，自动转向	Radar locks on to a random lit slot and steers there	レーダーが光るスロットをランダムにロックし自動で向かう	레이더가 불 켜진 칸을 무작위로 잡아 자동으로 향함
+高速旋轉推開釘子，筆直落下	高速旋转推开钉子，笔直落下	Spins fast, pushes nails aside and drops straight down	高速回転でくぎを押しのけ、まっすぐ落ちる	빠르게 돌며 못을 밀어내고 곧장 떨어짐
+遊戲說明	游戏说明	How to play	遊び方	게임 설명
+按住空白鍵或黃色按鈕蓄力，放開就發射。	按住空格键或黄色按钮蓄力，放开就发射。	Hold the space bar or the yellow button to charge. Release to shoot.	スペースキーか黄色いボタンを長押ししてためて、離すと発射。	스페이스 키나 노란 버튼을 길게 눌러 힘을 모으고, 놓으면 발사됩니다.
+有一顆落在亮燈槽就算命中，全沒中才失去彈珠。	有一颗落在亮灯槽就算命中，全没中才失去弹珠。	One marble in a lit slot counts as a hit. You only lose a marble when none of them hit.	1つでも光るスロットに入れば命中。全部外れたときだけビー玉を失います。	하나라도 불 켜진 칸에 들어가면 명중입니다. 모두 빗나갔을 때만 구슬을 잃습니다.
+燈號移動時，得分和增加的彈珠都雙倍，以落進槽的瞬間為準。	灯号移动时，得分和增加的弹珠都双倍，以落进槽的瞬间为准。	When the lights are moving, points and bonus marbles are doubled. What counts is the moment the marble lands.	ライトが動いているときは得点もビー玉も2倍。入った瞬間に光っていれば命中です。	불이 움직일 때는 점수와 추가 구슬이 두 배입니다. 구슬이 칸에 들어가는 순간을 기준으로 합니다.
+分數越高，亮燈越少、黑洞越多。	分数越高，亮灯越少、黑洞越多。	The higher your score, the fewer the lights and the more black holes.	得点が上がるほど、ライトは減り、ブラックホールは増えます。	점수가 높을수록 불은 줄고 블랙홀은 늘어납니다.
+彈珠用完就結算，分數越高，獎品越好。	弹珠用完就结算，分数越高，奖品越好。	The game ends when you run out of marbles. Higher scores win better prizes.	ビー玉がなくなると終了。得点が高いほど良い景品がもらえます。	구슬이 떨어지면 끝납니다. 점수가 높을수록 상품이 좋아집니다.
+離開遊戲會自動存檔，下次接著玩。	离开游戏会自动存档，下次接着玩。	The game saves when you quit, so you can continue later.	終了すると自動で保存され、続きから遊べます。	종료하면 자동 저장되어 다음에 이어서 할 수 있어요.
+亮燈得分（紅色是目前這一回合）	亮灯得分（红色是目前这一回合）	Points by lights (red = this round)	ライトの得点（赤が今の回）	불별 점수 (빨간색이 이번 회)
+{0} 分・彈珠 +{1}	{0} 分・弹珠 +{1}	{0} pts · marbles +{1}	{0}点・ビー玉 +{1}	{0}점 · 구슬 +{1}
+結算獎品	结算奖品	Prizes at the end of a game	ゲーム終了時の景品	게임 종료 시 상품
+未滿 {0} 分	未满 {0} 分	Under {0} pts	{0}点未満	{0}점 미만
+{0} 分以上	{0} 分以上	{0}+ pts	{0}点以上	{0}점 이상
+碰到寶盒就能打開，隨機得到一顆特殊珠。	碰到宝盒就能打开，随机得到一颗特殊珠。	Touch a treasure box to open it and get a random special marble.	宝箱に当たると開き、特殊ビー玉が1つランダムで手に入ります。	보물 상자에 닿으면 열리고 특수 구슬 하나를 무작위로 얻습니다.
+特殊珠可以留著，想用的那一回合先按它的按鈕再發射。	特殊珠可以留着，想用的那一回合先按它的按钮再发射。	Save special marbles for later. Tap its button before a shot to use it.	特殊ビー玉は取っておけます。使いたい回にボタンを押してから発射します。	특수 구슬은 아껴 둘 수 있습니다. 쓰고 싶을 때 버튼을 누른 뒤 발사하세요.
+特殊珠不佔彈珠數，彈珠用完後還能繼續用。	特殊珠不占弹珠数，弹珠用完后还能继续用。	Special marbles are extra: you can still use them after your marbles run out.	特殊ビー玉は残り数に含まれず、ビー玉がなくなっても使えます。	특수 구슬은 구슬 수에 포함되지 않아 구슬이 떨어져도 쓸 수 있습니다.
 分身珠	分身珠	Clone marble	分身ビー玉	분신 구슬
 導航珠	导航珠	Homing marble	誘導ビー玉	유도 구슬
 迴旋珠	回旋珠	Drill marble	ドリルビー玉	회전 구슬
@@ -82,8 +124,6 @@
 彈珠被黑洞吸走，沒有得分	弹珠被黑洞吸走，没有得分	Lost to a black hole. No points	ブラックホールに消えた。0点	블랙홀에 빨려 들어감. 0점
 {0} 顆都沒中	{0} 颗都没中	All {0} missed	{0}個すべてハズレ	{0}개 모두 빗나감
 沒有落在亮燈的槽	没有落在亮灯的槽	Not a lit slot	光るスロットではなかった	불 켜진 칸이 아니에요
-未滿 {0} 分	未满 {0} 分	Under {0} pts	{0}点未満	{0}점 미만
-{0} 分以上	{0} 分以上	{0}+ pts	{0}点以上	{0}점 이상
 已收藏 {0}／{1}，點獎品放大	已收藏 {0}／{1}，点奖品放大	{0}/{1} collected. Tap one to zoom	{0}/{1}種類 タップで拡大	{0}/{1} 수집. 눌러서 확대
 彈珠外觀：{0}	弹珠外观：{0}	Marble skin: {0}	ビー玉の見た目：{0}	구슬 스킨: {0}
 經典	经典	Classic	クラシック	클래식
@@ -116,7 +156,6 @@
 掉進去就得分，還會多拿彈珠。	掉进去就得分，还会多拿弹珠。	Each hit scores points and earns extra marbles.	入れば得点、さらにビー玉も増えます。	들어가면 점수를 얻고 구슬도 늘어납니다.
 命中了！彈珠變多了	命中了！弹珠变多了	Hit! You earned marbles	命中！ビー玉が増えた	명중! 구슬이 늘었어요
 沒中沒關係，再試幾次	没中没关系，再试几次	Missed? No problem, try again	外れても大丈夫、また挑戦	빗나가도 괜찮아요, 다시 도전
-彈珠用完就結算，分數越高，獎品越好。	弹珠用完就结算，分数越高，奖品越好。	The game ends when you run out of marbles. Higher scores win better prizes.	ビー玉がなくなると終了。得点が高いほど良い景品がもらえます。	구슬이 떨어지면 끝납니다. 점수가 높을수록 상품이 좋아집니다.
 就是現在，放開！	就是现在，放开！	Now, release!	今だ、離して！	지금 놓으세요!
 按越久射得越遠。力道條過了斜線區就放開。	按越久射得越远。力道条过了斜线区就放开。	The longer you hold, the farther it flies. Release once the bar passes the striped zone.	長く押すほど遠くへ飛びます。バーが斜線を過ぎたら離しましょう。	오래 누를수록 멀리 날아갑니다. 막대가 빗금 구간을 지나면 놓으세요.
 力道太小，彈珠掉回來了	力道太小，弹珠掉回来了	Too weak. The marble rolled back	弱すぎて戻ってきました	힘이 약해서 구슬이 돌아왔어요

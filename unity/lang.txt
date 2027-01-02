@@ -31,3 +31,10 @@
 紀錄和收藏都已保存 | Your records and prizes are saved | 記録とコレクションは保存済みです | 기록과 수집품이 저장되었어요
 繼續玩 | Keep playing | 続ける | 계속하기
 正在離開… | Quitting… | 終了しています… | 종료하는 중…
+遊戲說明 | How to play | 遊び方 | 게임 설명
+玩法 | Basics | 基本 | 방법
+得分 | Scoring | 得点 | 점수
+機關 | Gadgets | 仕掛け | 장치
+特殊珠 | Specials | 特殊玉 | 특수 구슬
+結算獎品 | Prizes at the end of a game | ゲーム終了時の景品 | 게임 종료 시 상품
+離開遊戲會自動存檔，下次接著玩。 | The game saves when you quit, so you can continue later. | 終了すると自動で保存され、続きから遊べます。 | 종료하면 자동 저장되어 다음에 이어서 할 수 있어요.
