@@ -6,15 +6,15 @@ namespace Marble.View
     public sealed class CrowdRow
     {
         struct Man { public float X, V, Size, Phase, Lift; public int Who; public bool Flip; }
-        public const float Span = 2.8f; const float Cw = 128f / 2048, Ch = 204f / 1024, Aspect = 128f / 204;
+        public const float Span = 2.8f; const float Cw = 128f / 2048, Ch = 204f / 2048, Aspect = 128f / 204;
         readonly Man[] men; readonly float ground, tall; public readonly Vector3[] V; public readonly Vector2[] Uv; public readonly int[] Tri;
         public CrowdRow(int count, float ground, float tall, int seed)
         {
             this.ground = ground; this.tall = tall; men = new Man[count]; V = new Vector3[count * 4]; Uv = new Vector2[count * 4]; Tri = new int[count * 6]; var r = new System.Random(seed); int last = -1, prev = -1;
             for (int i = 0; i < count; i++)
             {
-                int who; do who = r.Next(10); while (who == last || who == prev); prev = last; last = who; bool stand = r.NextDouble() < .38; float size = .93f + .14f * (float)r.NextDouble(); bool left = r.Next(2) == 0; // 同一排不連續出現同一個人
-                men[i] = new Man { X = (i + .8f * (float)r.NextDouble()) * Span / count, V = stand ? 0 : (left ? -1 : 1) * tall * size * (.18f + .14f * (float)r.NextDouble()), Size = size, Phase = (float)r.NextDouble() * 20, Lift = -.02f * (float)r.NextDouble() * tall, Who = who, Flip = left };
+                int who; do who = r.Next(10); while (who == last || who == prev); prev = last; last = who; bool stand = r.NextDouble() < .5; float size = .93f + .14f * (float)r.NextDouble(); bool left = r.Next(2) == 0; // 同一排不連續出現同一個人
+                men[i] = new Man { X = (i + .8f * (float)r.NextDouble()) * Span / count, V = stand ? 0 : (left ? -1 : 1) * tall * size * (.08f + .06f * (float)r.NextDouble()), Size = size, Phase = (float)r.NextDouble() * 20, Lift = -.02f * (float)r.NextDouble() * tall, Who = who, Flip = left };
                 int a = i * 4, b = i * 6; Tri[b] = a; Tri[b + 1] = a + 1; Tri[b + 2] = a + 2; Tri[b + 3] = a + 2; Tri[b + 4] = a + 1; Tri[b + 5] = a + 3;
             }
         }
@@ -23,9 +23,9 @@ namespace Marble.View
             for (int i = 0; i < men.Length; i++)
             {
                 var m = men[i]; float h = tall * m.Size, w = h * Aspect, x = Mathf.Repeat(m.X + m.V * t, Span) - Span / 2, q = t + m.Phase, y = ground + m.Lift, sway; int f;
-                if (m.V != 0) { float step = Mathf.Abs(m.V) * q / (h * .27f); f = (int)(Mathf.Repeat(step, 1) * 6) % 6; sway = .004f * Mathf.Sin(step * Mathf.PI); } // 腳步跟著移動距離走，不會滑步
-                else { f = Mathf.Repeat(q * .22f, 1) < .5f ? 6 : 7; sway = .022f * Mathf.Sin(q * 1.25f) + .01f * Mathf.Sin(q * 2.9f); }
-                int cell = m.Who * 8 + f, a = i * 4; float u0 = cell % 16 * Cw + .0005f, u1 = u0 + Cw - .001f, v1 = 1 - cell / 16 * Ch - .0005f, v0 = v1 - Ch + .001f, s = sway * h; if (m.Flip) { float k = u0; u0 = u1; u1 = k; }
+                if (m.V != 0) { float step = Mathf.Abs(m.V) * q / (h * .27f); f = (int)(Mathf.Repeat(step, 1) * 14) % 14; sway = .004f * Mathf.Sin(step * Mathf.PI); } // 腳步跟著移動距離走，不會滑步
+                else { f = Mathf.Repeat(q * .1f, 1) < .5f ? 14 : 15; sway = .014f * Mathf.Sin(q * .7f) + .005f * Mathf.Sin(q * 1.6f); }
+                int cell = m.Who * 16 + f, a = i * 4; float u0 = cell % 16 * Cw + .0005f, u1 = u0 + Cw - .001f, v1 = 1 - cell / 16 * Ch - .0005f, v0 = v1 - Ch + .001f, s = sway * h; if (m.Flip) { float k = u0; u0 = u1; u1 = k; }
                 V[a] = new Vector3(x - w / 2, y, 0); V[a + 1] = new Vector3(x - w / 2 + s, y + h, 0); V[a + 2] = new Vector3(x + w / 2, y, 0); V[a + 3] = new Vector3(x + w / 2 + s, y + h, 0);
                 Uv[a] = new Vector2(u0, v0); Uv[a + 1] = new Vector2(u0, v1); Uv[a + 2] = new Vector2(u1, v0); Uv[a + 3] = new Vector2(u1, v1);
             }
