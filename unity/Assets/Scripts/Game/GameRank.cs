@@ -12,7 +12,7 @@ namespace Marble.View
     public sealed partial class GameMain
     {
         static readonly Color Silver = Hex(0xc3cfdc), Bronze = Hex(0xd9803a); static readonly Board3[] Tabs = { Board3.Week, Board3.Hall, Board3.Local };
-        Ranks ranks; Stage stage; bool rankOpen, editing, askName, famed, talking, again; float talkAt = -999, stageAt; int won; Board3 wonAt, tab; string nameText = ""; GUIStyle field;
+        Ranks ranks; Stage stage; bool rankOpen, editing, askName, famed, talking, again; float talkAt = -999, stageAt; int won; Board3 wonAt, tab; string nameText = ""; GUIStyle field; bool dirty; float imeAt = -9;
 
         void InitRanks()
         {
@@ -43,10 +43,10 @@ namespace Marble.View
         bool Honored { get { return won > 0 && (wonAt == Board3.Hall || wonAt == Board3.Week && won <= 3); } }
         void RankOver()
         {
-            ClaimAvatar(); ranks.Enter(g.Score, T("玩家"), avs.Mine); won = ranks.Place(out wonAt); nameText = ranks.Name; askName = won > 0 || ranks.Draft != null; famed = false; stageAt = Honored ? Time.time + OpenSec + 2.8f : 0; SaveRanks();
+            ClaimAvatar(); ranks.Enter(g.Score, T("玩家"), avs.Mine); won = ranks.Place(out wonAt); nameText = ranks.Name; dirty = false; askName = won > 0 || ranks.Draft != null; famed = false; stageAt = Honored ? Time.time + OpenSec + 2.8f : 0; SaveRanks();
         }
         void RankRestart() { stage.Close(); stageAt = won = 0; askName = editing = false; if (ranks.Submit()) { SaveRanks(); Sync(); } else if (Time.realtimeSinceStartup - talkAt > 300) Sync(); }
-        void SendName() { GUI.FocusControl(""); editing = false; askName = false; if (Honored && !famed) OpenStage(); if (ranks.Submit()) { SaveRanks(); Sync(); } }
+        void SendName() { if (dirty) { dirty = false; nameText = Ranks.Clean(nameText); ranks.Rename(nameText, T("玩家")); SaveRanks(); } GUI.FocusControl(""); Input.imeCompositionMode = IMECompositionMode.Auto; editing = false; askName = false; if (Honored && !famed) OpenStage(); if (ranks.Submit()) { SaveRanks(); Sync(); } }
         void OpenStage()
         {
             stageAt = 0; if (famed) return; famed = true; Row me; var L = ranks.List(Board3.Hall, out me); bool hall = me != null; if (!hall) L = ranks.List(Board3.Week, out me); int i = me == null ? -1 : L.IndexOf(me); if (i < 0 || !hall && i > 2) return;
@@ -62,6 +62,7 @@ namespace Marble.View
         void HideGift(bool hide) { if (show != null) show.gameObject.SetActive(!hide); if (gift != null) gift.gameObject.SetActive(!hide); }
         void RankFrame()
         {
+            if (!editing && Input.imeCompositionMode != IMECompositionMode.Auto) Input.imeCompositionMode = IMECompositionMode.Auto; // 離開名字欄就還原，否則空白鍵會被輸入法攔走
             if (stage.On) { if (stage.Frame()) Shake(.07f, .25f); } else if (stageAt > 0 && Time.time > stageAt && !editing && !cabOpen && !rankOpen && !avOpen) OpenStage();
         }
         void TapStage(bool button)
@@ -97,12 +98,15 @@ namespace Marble.View
         {
             if (askName && FaceButton(new Rect(x + 3.5f * u, y + 6.5f * u, 11 * u, 11 * u), down)) { OpenAvatars(); e.Use(); return true; }
             if (won > 0) Text(new Rect(x, y, w, 6.5f * u), RankText(wonAt, won), 5 * u, Cyan, TextAnchor.MiddleCenter, true); if (!askName) { editing = false; return false; }
-            if (field == null) { field = new GUIStyle(GUI.skin.textField) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = false }; field.normal.background = field.focused.background = field.hover.background = field.active.background = field.onNormal.background = dot; field.normal.textColor = field.focused.textColor = field.hover.textColor = field.active.textColor = Hex(0x3a1a08); }
-            var r = new Rect(x + 16 * u, y + 7.5f * u, 46 * u, 9 * u); var b = new Rect(x + 64 * u, r.y, 20 * u, r.height); field.fontSize = Mathf.Max(8, (int)(4.6f * u));
-            if (editing && e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && !Composing()) { e.Use(); SendName(); return true; }
-            Fill(new Rect(r.x - .5f * u, r.y - .5f * u, r.width + u, r.height + u), Gold); GUI.skin.settings.cursorColor = Hex(0x3a1a08); GUI.SetNextControlName("nm"); GUI.backgroundColor = Hex(0xfff6e0); string v = GUI.TextField(r, nameText, 24, field); GUI.backgroundColor = Color.white; editing = GUI.GetNameOfFocusedControl() == "nm";
-            if (v != nameText) { nameText = Composing() ? v : Ranks.Clean(v); ranks.Rename(nameText, T("玩家")); won = ranks.Place(out wonAt); SaveRanks(); }
-            if (nameText == "" && !Composing()) Text(r, T("輸入名字"), 4.4f * u, new Color(.35f, .2f, .1f, .5f)); Text(new Rect(x, r.yMax + .6f * u, w, 4.5f * u), ranks.ReadOnly ? T("試玩模式，分數不會上傳") : T("名字會公開顯示"), 3.2f * u, new Color(1, 1, 1, .7f));
+            if (field == null) { field = new GUIStyle(GUI.skin.textField) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, richText = false, padding = new RectOffset() }; field.normal.background = field.focused.background = field.hover.background = field.active.background = field.onNormal.background = dot; field.normal.textColor = field.focused.textColor = field.hover.textColor = field.active.textColor = Hex(0x3a1a08); }
+            var r = new Rect(x + 16 * u, y + 7.5f * u, 46 * u, 9 * u); var b = new Rect(x + 64 * u, r.y, 20 * u, r.height); field.fontSize = Mathf.Max(8, (int)(4.6f * u)); field.padding.left = field.padding.right = (int)(2.5f * u);
+            // 輸入法選字時完全不動內容，選完才截短、改榜上的名字；名字靠左，選字時字和候選字視窗才不會跟著重新置中而跳動
+            bool ime = Composing(); if (ime) imeAt = Time.unscaledTime;
+            if (editing && e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && Time.unscaledTime - imeAt > .25f) { e.Use(); SendName(); return true; }
+            Fill(new Rect(r.x - .5f * u, r.y - .5f * u, r.width + u, r.height + u), Gold); GUI.skin.settings.cursorColor = Hex(0x3a1a08); GUI.SetNextControlName("nm"); GUI.backgroundColor = Hex(0xfff6e0); string v = GUI.TextField(r, nameText, 24, field); GUI.backgroundColor = Color.white; if (e.type == EventType.Repaint || down) { bool on = GUI.GetNameOfFocusedControl() == "nm"; if (on != editing) { editing = on; Input.imeCompositionMode = on ? IMECompositionMode.On : IMECompositionMode.Auto; } }
+            if (v != nameText) { nameText = v; dirty = true; }
+            if (dirty && !ime && e.type == EventType.Repaint) { dirty = false; nameText = Ranks.Clean(nameText); ranks.Rename(nameText, T("玩家")); won = ranks.Place(out wonAt); SaveRanks(); }
+            if (nameText == "" && !ime) Text(r, T("輸入名字"), 4.4f * u, new Color(.35f, .2f, .1f, .5f)); Text(new Rect(x, r.yMax + .6f * u, w, 4.5f * u), ranks.ReadOnly ? T("試玩模式，分數不會上傳") : T("名字會公開顯示"), 3.2f * u, new Color(1, 1, 1, .7f));
             if (Button(b, T("送出"), 4.4f * u, Hex(0xd0301c), Color.white, down)) { SendName(); e.Use(); return true; } return r.Contains(e.mousePosition);
         }
 

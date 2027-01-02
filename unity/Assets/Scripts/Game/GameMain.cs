@@ -27,7 +27,7 @@ namespace Marble.View
 
         sealed class Pop { public string S; public Vector3 P; public float At; public int Tier; }
         Game g; Art art; BoardView view; Sfx sfx; Camera cam; string msg = ""; float power = -1, held, shake, shakeUntil, overAt, freeze; int level, best; bool newBest; double clickAt = -1;
-        readonly List<Pop> pops = new List<Pop>(); Transform show, loot, gift, lid; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot; GameObject veil; Material sky;
+        readonly List<Pop> pops = new List<Pop>(); Transform show, loot, gift, lid; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot; GameObject veil; Material sky;
 
         void Awake()
         {
@@ -42,8 +42,19 @@ namespace Marble.View
             var back = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(back.GetComponent<Collider>()); back.name = "Night"; back.transform.SetParent(cam.transform, false); back.transform.localPosition = new Vector3(0, 0, 60); back.transform.localScale = new Vector3(70, 35, 1); sky = art.Glow(Back[0], Night()); sky.renderQueue = 1000; back.GetComponent<Renderer>().sharedMaterial = sky;
             confetti = view.NewSparks(cam.transform, 400, .25f);
             dot = new Texture2D(1, 1); dot.SetPixel(0, 0, Color.white); dot.Apply();
-            g = new Game((uint)System.Environment.TickCount); g.OnEvent = OnEvent; g.OnSettled = OnSettled; g.OnReady = OnReady; g.OnOver = OnOver; InitAvatars(); InitRanks(); Restart();
+            g = new Game((uint)System.Environment.TickCount); g.OnEvent = OnEvent; g.OnSettled = OnSettled; g.OnReady = OnReady; g.OnOver = OnOver; InitAvatars(); InitRanks(); if (!Resume()) Restart();
         }
+        // ---------- 關掉後接著玩 ----------
+        /// <summary>每回開始、落定、切到背景和離開時存檔；第一行是這一局有沒有破紀錄。</summary>
+        void SaveRun() { if (g == null || g.L == null && g.Phase != Phase.Over) return; string s = g.Save(); if (s == "") PlayerPrefs.DeleteKey("run"); else PlayerPrefs.SetString("run", (newBest ? 1 : 0) + "\n" + s); PlayerPrefs.Save(); }
+        bool Resume()
+        {
+            var p = PlayerPrefs.GetString("run", "").Split('\n'); if (p.Length != 2) return false; newBest = p[0] == "1"; level = 99; if (!g.Load(p[1])) { newBest = false; return false; }
+            if (g.Phase == Phase.Ready) { view.Led.Note("WELCOME BACK", Gold, 1.6f); msg = T("歡迎回來，從 {0} 分接著玩", g.Score.ToString("N0")); hintAt = Time.time + 3.5f; } else view.Build(g.L); return true;
+        }
+        void OnApplicationPause(bool on) { if (on) SaveRun(); }
+        void OnApplicationQuit() { SaveRun(); }
+
         /// <summary>金屬反射用的環境：上方暖色燈光、四周暗、下方木色。</summary>
         static Cubemap Room()
         {
@@ -91,7 +102,7 @@ namespace Marble.View
         {
             view.Build(g.L); var L = g.L;
             if (g.Level > level) view.Led.Note("LEVEL " + (g.Level + 1), Green, 1.3f); else if (L.Mv != 0) view.Led.Note("MOVING", Gold, 1.3f); else if (L.Lucky) view.Led.Note("LUCKY WARP", Gold, 1.3f); else if (L.Tg != null) { view.Led.Note("TARGET", Gold, 1.3f); sfx.Cue(); } else if (L.Box != null) view.Led.Note("TREASURE", Gold, 1.3f);
-            level = g.Level; Hint(); tutAt = Time.time;
+            level = g.Level; hintAt = 0; Hint(); tutAt = Time.time; SaveRun();
             if (tut == 2) { if (g.Shots > tutShots) tut = 3; else tutWeak = lastV >= 0 && lastV < Board.VMAX * .465; }
         }
         void Hint()
@@ -131,7 +142,7 @@ namespace Marble.View
         }
         void OnSettled(bool inside)
         {
-            if (!inside) return;
+            if (!inside) return; SaveRun();
             if (g.RoundHit > 0) { msg = g.RoundSeen > 1 ? T("{0} 顆中 {1} 顆，得 {2} 分，彈珠加 {3} 顆", g.RoundSeen, g.RoundHit, g.RoundPts.ToString("N0"), g.RoundAdd) : T("命中！得 {0} 分，彈珠加 {1} 顆", g.RoundPts.ToString("N0"), g.RoundAdd); view.Led.Note("BALLS +" + g.RoundAdd, Green, .9f); if (g.RoundHit > 1) { int t = Mathf.Max(1, Tier(g.RoundPts)); pops.Clear(); pops.Add(new Pop { S = "+" + g.RoundPts.ToString("N0"), P = Art.P(0, .09, .6f), At = Time.time, Tier = t + 1 }); sfx.Score(t); } }
             else { msg = g.RoundSeen == 0 ? T("彈珠被黑洞吸走，沒有得分") : g.RoundSeen > 1 ? T("{0} 顆都沒中", g.RoundSeen) : T("沒有落在亮燈的槽"); view.Led.Note("MISS", Red, 1); sfx.Lost(); }
         }
@@ -139,7 +150,7 @@ namespace Marble.View
         const float OpenSec = 1.7f;
         void OnOver()
         {
-            overAt = Time.time; msg = ""; revealed = false; drum = 0; kind = col.Draw(g.Prize, g.U, out fresh, out unlocked); SaveCol(); ApplySkin(); view.Led.Note("GAME OVER", Gold, 2); RankOver();
+            PlayerPrefs.DeleteKey("run"); overAt = Time.time; msg = ""; revealed = false; drum = 0; kind = col.Draw(g.Prize, g.U, out fresh, out unlocked); SaveCol(); ApplySkin(); view.Led.Note("GAME OVER", Gold, 2); RankOver();
             gift = art.Spawn("gift_box", cam.transform, new Vector3(0, -.75f, 7), .9f, false); lid = art.Spawn("gift_lid", cam.transform, new Vector3(0, -.17f, 7), .9f, false);
         }
         void Reveal()
@@ -220,6 +231,7 @@ namespace Marble.View
         {
             float dt = Mathf.Min(Time.deltaTime, .05f); if (cabOpen || setOpen || rankOpen || avOpen || stage.On) { } else if (freeze > 0) freeze -= dt; else if (g.Over == Overlay.None) g.Tick(dt);
             if (power >= 0) { power = Mathf.Min(1, held += dt * (float)(Board.RATE / Board.VMAX)); sfx.Creak(power); }
+            if (hintAt > 0 && Time.time > hintAt) { hintAt = 0; if (g.Phase == Phase.Ready && g.Sel == Power.None) Hint(); }
             Overlays(); RankFrame(); view.Frame(g, Mathf.Max(0, power)); view.Led.Draw(g.Score, g.Balls); pops.RemoveAll(p => Time.time - p.At > 1.3f);
             sfx.Update(g.Level, g.Phase == Phase.Over ? 0 : g.Over != Overlay.None ? .35f : 1); cam.backgroundColor = Color.Lerp(cam.backgroundColor, Back[g.Level], dt * 3); sky.SetColor("_Color", cam.backgroundColor * 1.5f + new Color(.04f, .04f, .04f));
             if (shown.x != Screen.width || shown.y != Screen.height) { shown = new Vector2Int(Screen.width, Screen.height); Frame(); }
@@ -241,8 +253,8 @@ namespace Marble.View
 
         // ---------- 介面 ----------
         void Press() { if (cabOpen || setOpen || rankOpen || avOpen || editing) return; if (stage.On) { TapStage(true); return; } if (tut == 1 || tut == 3) { if (g.Phase == Phase.Ready && Time.time - tutAt > .4f) TutNext(); return; } if (g.Phase == Phase.Over) { if (Time.time - overAt > OpenSec + .8f) { if (Honored && !famed) OpenStage(); else Restart(); } return; } if (g.Over != Overlay.None) { Tap(); return; } if (power < 0 && g.CanCharge()) { power = held = 0; } }
-        void Release() { if (power < 0) return; double v = held * Board.VMAX; power = -1; lastV = v; sfx.Launch(); g.Fire(v); msg = T("發射！"); }
-        void OnApplicationFocus(bool on) { if (!on) { power = -1; dragging = space = false; } }
+        void Release() { if (power < 0) return; double v = held * Board.VMAX; power = -1; lastV = v; hintAt = 0; sfx.Launch(); g.Fire(v); msg = T("發射！"); }
+        void OnApplicationFocus(bool on) { if (!on) { power = -1; dragging = space = false; SaveRun(); } }
 
         void Fill(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(r, dot); GUI.color = Color.white; }
         void Text(Rect r, string s, float size, Color c, TextAnchor a = TextAnchor.MiddleCenter, bool edge = false)
@@ -312,7 +324,7 @@ namespace Marble.View
                 // 上排：下一個獎品、聲音開關
                 int p = g.Prize; if (FaceButton(new Rect(x + 2.5f * u, 1 * u, 9 * u, 9 * u), down)) { OpenAvatars(); used = true; } Text(new Rect(x + 13 * u, 2 * u, w * .47f, 7 * u), p < 5 ? T("再 {0} 分拿到{1}", (Game.PrizeMin[p + 1] - g.Score).ToString("N0"), T(PrizeName[p + 1])) : T("已經拿到最高獎：傳說獎品！"), 4 * u, Gold, TextAnchor.MiddleLeft);
                 if (Button(new Rect(x + w - 37 * u, 1.5f * u, 16 * u, 8 * u), T("設定"), 3.6f * u, new Color(0, 0, 0, .35f), Color.white, down)) { power = -1; setOpen = true; used = true; }
-                if (Button(new Rect(x + w - 20 * u, 1.5f * u, 17 * u, 8 * u), T("重新開始"), 3.6f * u, new Color(0, 0, 0, .35f), Color.white, down)) { Restart(); used = true; }
+                if (Button(new Rect(x + w - 20 * u, 1.5f * u, 17 * u, 8 * u), sureAt > Time.time ? T("確定重來？") : T("重新開始"), 3.6f * u, sureAt > Time.time ? Red : new Color(0, 0, 0, .35f), Color.white, down)) { if (g.Shots > 0 && sureAt <= Time.time) sureAt = Time.time + 3; else { sureAt = 0; Restart(); } used = true; } // 已有進度時要按第二下確認
                 // 下排：訊息、特殊珠、力道、發射
                 Text(new Rect(x, H - 33 * u, w, 7 * u), msg, 4.3f * u, Color.white, TextAnchor.MiddleCenter, true);
                 for (int k = 1; k < 4; k++) { var r = new Rect(x + 3 * u + (k - 1) * 18.95f * u, H - 25.5f * u, 18.2f * u, 7 * u); bool sel = g.Sel == (Power)k; if (Button(r, T(PowerShort[k]) + " ×" + g.Bag[k], 3.5f * u, sel ? Gold : new Color(0, 0, 0, g.Bag[k] > 0 ? .5f : .22f), sel ? Color.black : g.Bag[k] > 0 ? Color.white : Color.gray, down)) { if (power < 0) { g.Pick((Power)k); if (g.Sel == (Power)k) msg = T("裝上{0}：{1}", T(PowerName[k]), T(PowerNote[k])); else if (g.Sel == Power.None) msg = T("換回一般彈珠"); } used = true; } }

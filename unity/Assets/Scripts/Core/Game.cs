@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 namespace Marble.Core
 {
@@ -92,7 +94,7 @@ namespace Marble.Core
         /// <summary>這一發結束：true 有進盤面，false 沒射進去（彈珠已還給玩家）。</summary>
         public Action<bool> OnSettled = delegate { };
         public Action OnReady = delegate { }, OnOver = delegate { };
-        int ei; double end, wait; bool fail; Power fired;
+        int ei; double end, wait; bool fail; Power fired; string before = "";
 
         public Game(uint seed) { U = new Rng(seed); }
         public int BagCount { get { return Bag[1] + Bag[2] + Bag[3]; } }
@@ -121,7 +123,7 @@ namespace Marble.Core
 
         public void Fire(double v)
         {
-            if (Phase != Phase.Ready || Over != Overlay.None) return; v = Math.Min(Board.VMAX, v); fired = Sel; if (fired != Power.None) Bag[(int)fired]--; else Balls--;
+            if (Phase != Phase.Ready || Over != Overlay.None) return; before = Snap(false); v = Math.Min(Board.VMAX, v); fired = Sel; if (fired != Power.None) Bag[(int)fired]--; else Balls--;
             Sel = Power.None; Shots++; RoundPts = RoundHit = RoundAdd = RoundSeen = 0; Won.Clear();
             var nv = fired == Power.Navi ? new Navi { I = L.Off + L.N * U.Int(Board.NS / L.N), Mv = L.Mv, MvT = MvT } : null;
             Shot = Sim.Launch(v, L.Sp, L.Wh, L.Bh, L.Tg, L.Box, fired, nv, U);
@@ -174,6 +176,33 @@ namespace Marble.Core
                 Shots--; OnSettled(false); Ready(); return;
             }
             if (RoundHit > 0) Hits++; wait = RoundHit > 0 ? 1.5 : 1.2; OnSettled(true);
+        }
+
+        // ---------- 關掉後接著玩 ----------
+        static string D(double v) { return v.ToString("R", CultureInfo.InvariantCulture); }
+        static string Pins(IEnumerable<SpecialPin> L) { return string.Join("/", L.Select(s => s.R + "," + s.J + "," + (int)s.K + "," + s.Left)); }
+        static string H(Hole h) { return h.Slot >= 0 ? "-1," + h.Slot : h.R + "," + h.J; }
+        string Snap(bool settled)
+        {
+            return string.Join(";", "1", Score, Balls, Shots, Hits, Bag[1] + "," + Bag[2] + "," + Bag[3], (int)Sel, settled ? 1 : 0, L.N + "," + L.Off + "," + L.Mv + "," + D(MvT), L.Tg == null ? "" : L.Tg.K + "," + D(L.Tg.S) + "," + D(L.Tg.T), Pins(L.Sp), string.Join("/", L.Wh.Select(w => H(w[0]) + "," + H(w[1]))), string.Join("/", L.Bh.Select(H)), L.Box == null ? "" : Pins(new[] { L.Box }));
+        }
+        /// <summary>目前進度。彈珠還在飛時存的是發射前的樣子（彈珠退還、得分不算）；一局結束後是空字串。</summary>
+        public string Save() { return Phase == Phase.Over || L == null ? "" : Phase == Phase.Fly ? before : Snap(Phase == Phase.Result); }
+        /// <summary>接著玩：檯面、分數、彈珠都和離開時相同。內容有問題或還沒開始打就傳回 false，狀態不變。</summary>
+        public bool Load(string s)
+        {
+            Layout o; int[] n; double mt; int[] bag; try
+            {
+                var p = (s ?? "").Split(';'); if (p.Length != 14 || p[0] != "1") return false; Func<string, string[]> items = t => t == "" ? new string[0] : t.Split('/'); Func<string, int[]> ints = t => t.Split(',').Select(v => int.Parse(v, CultureInfo.InvariantCulture)).ToArray(); Func<string, double> num = t => double.Parse(t, CultureInfo.InvariantCulture);
+                n = new[] { p[1], p[2], p[3], p[4], p[6], p[7] }.Select(v => int.Parse(v, CultureInfo.InvariantCulture)).ToArray(); bag = ints(p[5]); if (n.Any(v => v < 0) || bag.Length != 3 || bag.Any(v => v < 0) || n[2] == 0 || n[4] > 3 || n[5] == 0 && n[1] + bag.Sum() == 0 || n[4] > 0 && bag[n[4] - 1] == 0) return false;
+                var q = p[8].Split(','); o = new Layout { N = int.Parse(q[0]), Off = int.Parse(q[1]), Mv = int.Parse(q[2]) }; mt = num(q[3]); if (o.N != 2 && o.N != 4 && o.N != 8 && o.N != 16 || o.Off < 0 || o.Off >= o.N || Math.Abs(o.Mv) > 1 || !(mt >= 0 && mt < Step)) return false;
+                if (p[9] != "") { q = p[9].Split(','); o.Tg = new Target { K = int.Parse(q[0]), S = num(q[1]), T = num(q[2]) }; if (o.Tg.K < 0 || o.Tg.K > 3 || !(o.Tg.S >= 0 && o.Tg.S <= 1) || !(o.Tg.T >= 0 && o.Tg.T < 1e7)) return false; }
+                Func<string, SpecialPin> pin = t => { var a = ints(t); if (a[0] < 0 || a[0] >= Board.Rows.Length || a[1] < 0 || a[1] >= Board.Rows[a[0]].Length || a[2] < 0 || a[2] > (int)Pin.Chest || a[3] < 0 || a[3] > 3) throw new FormatException(); return new SpecialPin { R = a[0], J = a[1], K = (Pin)a[2], Left = a[3] }; };
+                Func<int, int, Hole> hole = (r, j) => { if (r == -1 ? j < 0 || j >= Board.NS : r < 0 || r >= Board.Rows.Length || j < 0 || j > 13) throw new FormatException(); return r == -1 ? Hole.InSlot(j) : new Hole(r, j); };
+                foreach (var t in items(p[10])) o.Sp.Add(pin(t)); foreach (var t in items(p[11])) { var a = ints(t); o.Wh.Add(new[] { hole(a[0], a[1]), hole(a[2], a[3]) }); } foreach (var t in items(p[12])) { var a = ints(t); o.Bh.Add(hole(a[0], a[1])); } if (p[13] != "") o.Box = pin(p[13]);
+            }
+            catch (Exception) { return false; }
+            Score = n[0]; Balls = n[1]; Shots = n[2]; Hits = n[3]; Array.Copy(bag, 0, Bag, 1, 3); Sel = (Power)n[4]; Over = Overlay.None; Reels = null; L = o; MvT = mt; if (n[5] == 1) Next(); else Ready(); return true;
         }
 
         /// <summary>停輪：三個一樣就送 8 顆。機率 1/6。</summary>

@@ -14,8 +14,8 @@ namespace Marble.View
         {
             avs = new Avatars(col); faces = Resources.Load<Texture2D>("avatars"); const int n = 128; round = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp }; var px = new Color[n * n];
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) px[y * n + x] = new Color(1, 1, 1, Mathf.Clamp01(63 - Mathf.Sqrt((x - 63.5f) * (x - 63.5f) + (y - 63.5f) * (y - 63.5f)))); round.SetPixels(px); round.Apply();
-            // 頭像功能之前就有紀錄的玩家補一款；破紀錄後直接關掉遊戲的，下次開啟時補領
-            if (!avs.Load(PlayerPrefs.GetString("avatars", "")) && best > 0) avs.Pending = true; ClaimAvatar(); gotAv = 0;
+            // 頭像功能之前就有紀錄的玩家補一款；破紀錄後關掉遊戲的，那一局結束或重新開始時領
+            if (!avs.Load(PlayerPrefs.GetString("avatars", "")) && best > 0) avs.Pending = true; SaveAvatars();
         }
         void SaveAvatars() { PlayerPrefs.SetString("avatars", avs.Save()); PlayerPrefs.Save(); }
         void ClaimAvatar() { gotAv = avs.Claim(g.U); SaveAvatars(); }
