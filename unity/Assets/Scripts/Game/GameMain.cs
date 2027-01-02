@@ -26,18 +26,49 @@ namespace Marble.View
 
         sealed class Pop { public string S; public Vector3 P; public float At; public int Tier; }
         Game g; Art art; BoardView view; Sfx sfx; Camera cam; string msg = ""; float power = -1, held, shake, shakeUntil, overAt, freeze; int level, best; bool newBest; double clickAt = -1;
-        readonly List<Pop> pops = new List<Pop>(); Transform show, loot; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot; GameObject veil;
+        readonly List<Pop> pops = new List<Pop>(); Transform show, loot; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot; GameObject veil; Material sky;
 
         void Awake()
         {
             Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; best = PlayerPrefs.GetInt("best", 0);
             art = new Art(); view = new BoardView(art); sfx = new Sfx(gameObject); cam = new GameObject("Camera").AddComponent<Camera>(); cam.gameObject.AddComponent<AudioListener>(); cam.fieldOfView = 26; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Back[0]; cam.allowHDR = true;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.5f, .5f, .55f); RenderSettings.ambientEquatorColor = new Color(.42f, .38f, .36f); RenderSettings.ambientGroundColor = new Color(.22f, .18f, .18f);
+            RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom; RenderSettings.customReflectionTexture = Room(); RenderSettings.reflectionIntensity = 1;
             QualitySettings.shadowDistance = 60; QualitySettings.shadows = ShadowQuality.All; QualitySettings.antiAliasing = 4;
             Lamp(LightType.Directional, new Vector3(38, 28, 0), new Color(1, .94f, .84f), .95f, true); Lamp(LightType.Directional, new Vector3(-10, -50, 0), new Color(.55f, .75f, 1), .25f, false);
             veil = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(veil.GetComponent<Collider>()); veil.name = "Veil"; veil.transform.SetParent(cam.transform, false); veil.transform.localPosition = new Vector3(0, 0, 9.5f); veil.transform.localScale = new Vector3(40, 40, 1); veil.GetComponent<Renderer>().sharedMaterial = art.Glow(new Color(.03f, .02f, .05f, .8f)); veil.SetActive(false);
+            var back = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(back.GetComponent<Collider>()); back.name = "Night"; back.transform.SetParent(cam.transform, false); back.transform.localPosition = new Vector3(0, 0, 60); back.transform.localScale = new Vector3(70, 35, 1); sky = art.Glow(Back[0], Night()); sky.renderQueue = 1000; back.GetComponent<Renderer>().sharedMaterial = sky;
             dot = new Texture2D(1, 1); dot.SetPixel(0, 0, Color.white); dot.Apply();
             g = new Game((uint)System.Environment.TickCount); g.OnEvent = OnEvent; g.OnSettled = OnSettled; g.OnReady = OnReady; g.OnOver = OnOver; Restart();
+        }
+        /// <summary>金屬反射用的環境：上方暖色燈光、四周暗、下方木色。</summary>
+        static Cubemap Room()
+        {
+            const int n = 64; var c = new Cubemap(n, TextureFormat.RGBA32, true); var px = new Color[n * n];
+            for (int f = 0; f < 6; f++)
+            {
+                for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+                {
+                    float u = (x + .5f) / n * 2 - 1, v = 1 - (y + .5f) / n * 2; var d = f == 0 ? new Vector3(1, v, -u) : f == 1 ? new Vector3(-1, v, u) : f == 2 ? new Vector3(u, 1, -v) : f == 3 ? new Vector3(u, -1, v) : f == 4 ? new Vector3(u, v, 1) : new Vector3(-u, v, -1); d.Normalize();
+                    var k = d.y > 0 ? Color.Lerp(new Color(.42f, .4f, .42f), new Color(.95f, .88f, .75f), d.y) : Color.Lerp(new Color(.42f, .4f, .42f), new Color(.3f, .2f, .13f), -d.y * 1.6f);
+                    if (Vector3.Dot(d, new Vector3(-.5f, .55f, -.67f)) > .93f || Vector3.Dot(d, new Vector3(.6f, .35f, -.72f)) > .96f) k = Color.white; px[y * n + x] = k;
+                }
+                c.SetPixels(px, (CubemapFace)f);
+            }
+            c.Apply(true); return c;
+        }
+        /// <summary>背景：夜空漸層加上遠處攤位的模糊燈光。白底灰階，用材質顏色跟著等級換色。</summary>
+        static Texture2D Night()
+        {
+            const int w = 512, h = 256; var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; var px = new Color[w * h]; var r = new System.Random(11);
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { float v = y / (float)h; px[y * w + x] = Color.white * (.95f - .6f * v); }
+            var lamp = new[] { new Color(1.5f, .95f, .5f), new Color(1.5f, .55f, .4f), new Color(1.2f, 1.1f, .9f), new Color(.7f, 1.2f, 1.25f) };
+            for (int i = 0; i < 80; i++)
+            {
+                float cx = (float)r.NextDouble() * w, cy = h * (.3f + .3f * (float)r.NextDouble()), q = 2.5f + 6.5f * (float)r.NextDouble(), a = .1f + .22f * (float)r.NextDouble(); var c = lamp[r.Next(4)];
+                for (int y = (int)(cy - q); y <= cy + q + 1; y++) for (int x = (int)(cx - q); x <= cx + q + 1; x++) { if (x < 0 || y < 0 || x >= w || y >= h) continue; float d = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)); px[y * w + x] += c * (a * Mathf.Clamp01(q - d)); }
+            }
+            for (int i = 0; i < px.Length; i++) { px[i].a = 1; } t.SetPixels(px); t.Apply(); return t;
         }
         static void Lamp(LightType k, Vector3 rot, Color c, float power, bool shadow) { var l = new GameObject("Light").AddComponent<Light>(); l.type = k; l.transform.rotation = Quaternion.Euler(rot); l.color = c; l.intensity = power; l.shadows = shadow ? LightShadows.Soft : LightShadows.None; l.shadowStrength = .6f; l.shadowBias = .01f; l.shadowNormalBias = .1f; }
 
@@ -127,7 +158,7 @@ namespace Marble.View
             float dt = Mathf.Min(Time.deltaTime, .05f); if (freeze > 0) freeze -= dt; else if (g.Over == Overlay.None) g.Tick(dt);
             if (power >= 0) { power = Mathf.Min(1, held += dt * (float)(Board.RATE / Board.VMAX)); sfx.Creak(power); }
             Overlays(); view.Frame(g, Mathf.Max(0, power)); view.Led.Draw(g.Score, g.Balls); pops.RemoveAll(p => Time.time - p.At > 1.3f);
-            sfx.Update(g.Level, g.Phase == Phase.Over ? 0 : g.Over != Overlay.None ? .35f : 1); cam.backgroundColor = Color.Lerp(cam.backgroundColor, Back[g.Level], dt * 3);
+            sfx.Update(g.Level, g.Phase == Phase.Over ? 0 : g.Over != Overlay.None ? .35f : 1); cam.backgroundColor = Color.Lerp(cam.backgroundColor, Back[g.Level], dt * 3); sky.SetColor("_Color", cam.backgroundColor * 1.5f + new Color(.04f, .04f, .04f));
             if (shown.x != Screen.width || shown.y != Screen.height) { shown = new Vector2Int(Screen.width, Screen.height); Frame(); }
             cam.transform.position = camPos + (Time.time < shakeUntil ? Random.insideUnitSphere * shake : Vector3.zero);
         }

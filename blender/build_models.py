@@ -24,9 +24,9 @@ def Z(y): return -y * K
 
 # 名稱: (顏色, 金屬, 粗糙, 自發光)。Unity 讀 materials.json 建立同樣的材質
 MATS = {
-    'red': ('c3201a', .1, .32, 0), 'darkred': ('6e0f0c', .1, .45, 0), 'gold': ('ffc13a', 1, .25, 0), 'steel': ('d5dbe2', 1, .22, 0),
+    'red': ('d0201a', 0, .32, 0), 'darkred': ('7a0c0a', 0, .4, 0), 'gold': ('ffc13a', 1, .25, 0), 'steel': ('d5dbe2', 1, .22, 0),
     'wood': ('ffffff', 0, .55, 0), 'darkwood': ('8a4f26', 0, .6, 0), 'black': ('15100e', .2, .4, 0), 'white': ('fff8ea', 0, .4, 0), 'cream': ('ffe9bd', 0, .5, 0),
-    'lampon': ('ff3a22', 0, .3, 2.6), 'lampoff': ('4a0f0c', 0, .25, 0), 'bulb': ('ffdf8a', 0, .3, 3), 'lantern': ('f0281a', 0, .5, .9), 'signglow': ('ffd93f', 0, .4, .8),
+    'lampon': ('ff3a22', 0, .3, 2.6), 'lampoff': ('4a0f0c', 0, .25, 0), 'bulb': ('ffdf8a', 0, .3, 3), 'lantern': ('f0281a', 0, .5, .9), 'signglow': ('ffcf33', 0, .4, .45),
     'split': ('8d4bef', .2, .3, .25), 'burst': ('ff6a14', .2, .3, .25), 'magnet': ('2458e0', .2, .3, .25), 'bump': ('10a35c', .2, .3, .25), 'goldpin': ('ffb400', .8, .25, .2),
     'wormA': ('00c2e6', .1, .3, 1.2), 'wormB': ('f0389c', .1, .3, 1.2), 'void': ('0a0618', 0, .9, 0), 'voidring': ('ff9a2e', .1, .4, 1.5),
     'marble': ('2f9fd8', .1, .08, .05), 'swirl': ('fff2b0', .1, .1, .1), 'marblegold': ('ffc02a', .9, .14, .15), 'clone': ('a45cff', .1, .1, .25), 'navi': ('12b886', .1, .1, .25), 'drill': ('ff6a1a', .1, .1, .25),

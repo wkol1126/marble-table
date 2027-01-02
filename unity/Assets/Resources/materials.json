@@ -2,16 +2,16 @@
 "items": [
 {
 "name": "red",
-"color": "#c3201a",
-"metal": 0.1,
+"color": "#d0201a",
+"metal": 0,
 "smooth": 0.68,
 "glow": 0
 },
 {
 "name": "darkred",
-"color": "#6e0f0c",
-"metal": 0.1,
-"smooth": 0.55,
+"color": "#7a0c0a",
+"metal": 0,
+"smooth": 0.6,
 "glow": 0
 },
 {
@@ -93,10 +93,10 @@
 },
 {
 "name": "signglow",
-"color": "#ffd93f",
+"color": "#ffcf33",
 "metal": 0,
 "smooth": 0.6,
-"glow": 0.8
+"glow": 0.45
 },
 {
 "name": "split",

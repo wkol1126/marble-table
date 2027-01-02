@@ -77,12 +77,18 @@ namespace Marble.View
             Balls(g);
         }
 
+        /// <summary>發射通道裡的彈珠停在彈簧頂端，不會和彈簧重疊。</summary>
+        Vector3 OnSpring(Vector3 p, float r)
+        {
+            if (p.x > (float)Board.Xd * Art.K) p.y = Mathf.Max(p.y, plunger.localPosition.y + .33f * plunger.localScale.y + r); return p;
+        }
+
         void Balls(Game g)
         {
             if (g.Shot == null)
             {
                 if (actors.Count != 1 || actors[0].B != null || actors[0].T.name != BallName[(int)g.Sel]) { foreach (var a in actors) Object.Destroy(a.T.gameObject); actors.Clear(); if (g.Phase == Phase.Ready && g.Balls + g.BagCount > 0) actors.Add(new Actor { T = art.Spawn(BallName[(int)g.Sel], Root, Art.P(Board.X0, Board.Ys, .08f)) }); }
-                if (actors.Count == 1) actors[0].T.localPosition = Art.P(Board.X0, Board.Ys, .08f) - new Vector3(0, .18f * (1 - plunger.localScale.y), 0); return;
+                if (actors.Count == 1) actors[0].T.localPosition = OnSpring(Art.P(Board.X0, Board.Ys, .08f), .08f); return;
             }
             if (actors.Count == 1 && actors[0].B == null) { Object.Destroy(actors[0].T.gameObject); actors.Clear(); }
             double now = g.Time;
@@ -94,7 +100,7 @@ namespace Marble.View
                 float s = (float)(b.R / Board.R), h = r; if (!double.IsNaN(b.Sunk) && now > b.Sunk) s *= Mathf.Max(.02f, 1 - (float)((now - b.Sunk) / Board.BTIME));
                 foreach (double j in b.Jumps) if (now >= j && now < j + Board.JTIME) h += Mathf.Sin((float)((now - j) / Board.JTIME) * Mathf.PI) * .75f;
                 foreach (double j in b.Warps) if (now >= j && now < j + Board.WTIME) s *= Mathf.Max(.02f, Mathf.Abs(Mathf.Cos((float)((now - j) / Board.WTIME) * Mathf.PI)));
-                var p = Art.P(x, y, h); var d = p - a.Last; d.z = 0; if (d.sqrMagnitude > 1e-8f && d.sqrMagnitude < .1f) a.Rot = Quaternion.AngleAxis(d.magnitude / r * Mathf.Rad2Deg, Vector3.Cross(d, Vector3.back).normalized) * a.Rot;
+                var p = OnSpring(Art.P(x, y, h), r); var d = p - a.Last; d.z = 0; if (d.sqrMagnitude > 1e-8f && d.sqrMagnitude < .1f) a.Rot = Quaternion.AngleAxis(d.magnitude / r * Mathf.Rad2Deg, Vector3.Cross(d, Vector3.back).normalized) * a.Rot;
                 a.Last = p; a.T.localPosition = p; a.T.localRotation = a.Rot; a.T.localScale = Vector3.one * s;
             }
         }
