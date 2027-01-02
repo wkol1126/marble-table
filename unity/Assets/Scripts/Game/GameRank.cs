@@ -16,7 +16,7 @@ namespace Marble.View
 
         void InitRanks()
         {
-            ranks = new Ranks(() => System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) { ReadOnly = Application.isEditor }; ranks.Load(PlayerPrefs.GetString("ranks", "")); SaveRanks(); stage = new Stage(art, sfx, view); Sync();
+            ranks = new Ranks(() => System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) { ReadOnly = Application.isEditor || TestHud.On }; ranks.Load(PlayerPrefs.GetString("ranks", "")); SaveRanks(); stage = new Stage(art, sfx, view); Sync();
         }
         void SaveRanks() { PlayerPrefs.SetString("ranks", ranks.Save()); PlayerPrefs.Save(); }
 

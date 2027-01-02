@@ -38,3 +38,6 @@
 特殊珠 | Specials | 特殊玉 | 특수 구슬
 結算獎品 | Prizes at the end of a game | ゲーム終了時の景品 | 게임 종료 시 상품
 離開遊戲會自動存檔，下次接著玩。 | The game saves when you quit, so you can continue later. | 終了すると自動で保存され、続きから遊べます。 | 종료하면 자동 저장되어 다음에 이어서 할 수 있어요.
+試老虎機 | Try slots | スロット | 슬롯 보기
+試寶盒 | Try chest | 宝箱 | 상자 보기
+試頒獎台 | Try podium | 表彰台 | 시상대 보기

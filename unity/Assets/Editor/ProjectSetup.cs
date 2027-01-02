@@ -47,20 +47,39 @@ public static class ProjectSetup
     [MenuItem(P + "試用老虎機（保證中獎）")] static void SlotWin() { Slot(true); }
     [MenuItem(P + "試用開寶盒（三種輪流）", true), MenuItem(P + "試用老虎機", true), MenuItem(P + "試用老虎機（保證中獎）", true), MenuItem(P + "試用分身珠", true), MenuItem(P + "試用導航珠", true), MenuItem(P + "試用迴旋珠", true)] static bool CanGive() { return Application.isPlaying; }
 
-    [MenuItem("夜市彈珠王/輸出 Windows 版")]
-    public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/MarbleKing.exe", BuildTargetGroup.Standalone); }
+    // 測試版：分數不上傳、顯示流暢度、設定裡有試用按鈕；名稱和識別碼不同，可以和正式版同時安裝
+    [MenuItem("夜市彈珠王/測試版/輸出 Android (APK)")] static void TestApk() { Build(BuildTarget.Android, "Builds/Test/MarbleKing-test.apk", true, false); }
+    [MenuItem("夜市彈珠王/測試版/輸出並安裝到 USB 手機")] static void TestRun() { Build(BuildTarget.Android, "Builds/Test/MarbleKing-test.apk", true, true); }
+    [MenuItem("夜市彈珠王/測試版/輸出 Windows")] static void TestWin() { Build(BuildTarget.StandaloneWindows64, "Builds/TestWindows/MarbleKing-test.exe", true, false); }
 
-    [MenuItem("夜市彈珠王/輸出 Android 版 (APK)")]
-    public static void BuildAndroid() { Build(BuildTarget.Android, "Builds/Android/MarbleKing.apk", BuildTargetGroup.Android); }
+    [MenuItem("夜市彈珠王/正式版（會上傳分數）/輸出 Windows")] public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/MarbleKing.exe", false, false); }
+    [MenuItem("夜市彈珠王/正式版（會上傳分數）/輸出 Android (APK)")] public static void BuildAndroid() { Build(BuildTarget.Android, "Builds/Android/MarbleKing.apk", false, false); }
 
-    static void Build(BuildTarget target, string path, BuildTargetGroup group)
+    const string Id = "com.nightmarket.marbleking", Name = "夜市彈珠王"; // 識別碼上架前可以改，上架後就不能再改
+    static void Build(BuildTarget target, string path, bool test, bool run)
     {
-        Setup();
-        EditorUserBuildSettings.SwitchActiveBuildTarget(group, target);
-        PlayerSettings.applicationIdentifier = "com.nightmarket.marbleking"; // 上架前可以改，上架後就不能再改
+        if (EditorApplication.isPlayingOrWillChangePlaymode) { EditorUtility.DisplayDialog("先停止 Play", "輸出前請先按一次 Play 停止遊戲。", "好"); return; }
+        bool phone = target == BuildTarget.Android; var group = phone ? BuildTargetGroup.Android : BuildTargetGroup.Standalone;
+        if (!BuildPipeline.IsBuildTargetSupported(group, target)) { EditorUtility.DisplayDialog("缺少輸出模組", phone ? "請到 Unity Hub → Installs → 這個版本的齒輪 → Add modules，勾選 Android Build Support（含 OpenJDK 和 Android SDK & NDK Tools），裝完重開 Unity。" : "請到 Unity Hub → Installs → 這個版本的齒輪 → Add modules，加裝 Windows Build Support。", "好"); return; }
+        Setup(); string id = test ? Id + ".test" : Id; var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icon/icon.png");
+#if UNITY_6000_0_OR_NEWER
+        var named = phone ? UnityEditor.Build.NamedBuildTarget.Android : UnityEditor.Build.NamedBuildTarget.Standalone;
+        PlayerSettings.SetApplicationIdentifier(named, id); if (phone) PlayerSettings.SetScriptingBackend(named, ScriptingImplementation.IL2CPP); // 新手機只吃 64 位元，必須用 IL2CPP
+        if (icon != null) PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+#else
+        PlayerSettings.SetApplicationIdentifier(group, id); if (phone) PlayerSettings.SetScriptingBackend(group, ScriptingImplementation.IL2CPP);
+        if (icon != null) PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { icon });
+#endif
+        if (phone) { PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.renderOutsideSafeArea = false; EditorUserBuildSettings.buildAppBundle = false; } // 按鈕不會被瀏海或鏡頭孔擋住
+        else { PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 540; PlayerSettings.defaultScreenHeight = 960; PlayerSettings.resizableWindow = true; }
         Directory.CreateDirectory(Path.GetDirectoryName(path));
-        var r = BuildPipeline.BuildPlayer(new[] { Scene }, path, target, BuildOptions.None);
-        Debug.Log("輸出結果：" + r.summary.result + "，位置：" + Path.GetFullPath(path));
-        if (r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorUtility.RevealInFinder(path);
+        try
+        {
+            PlayerSettings.productName = test ? Name + " 測試" : Name;
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = path, target = target, targetGroup = group, options = run ? BuildOptions.AutoRunPlayer : BuildOptions.None, extraScriptingDefines = test ? new[] { "MARBLE_TEST" } : new string[0] });
+            bool ok = r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded; string msg = "輸出結果：" + r.summary.result + "，" + r.summary.totalSize / 1048576 + " MB，位置：" + Path.GetFullPath(path);
+            if (ok) { Debug.Log(msg); EditorUtility.RevealInFinder(path); } else Debug.LogError(msg + "。請看上面第一行紅字。");
+        }
+        finally { PlayerSettings.productName = Name; AssetDatabase.SaveAssets(); }
     }
 }

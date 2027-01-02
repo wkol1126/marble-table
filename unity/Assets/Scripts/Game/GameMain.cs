@@ -26,11 +26,11 @@ namespace Marble.View
 
         sealed class Pop { public string S; public Vector3 P; public float At; public int Tier; }
         Game g; Art art; BoardView view; Sfx sfx; Camera cam; string msg = ""; float power = -1, held, shake, shakeUntil, overAt, freeze; int level, best; bool newBest; double clickAt = -1;
-        readonly List<Pop> pops = new List<Pop>(); Transform show, gift, lid; TreasureChest chest; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, quitAsk, quitting, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot, gems; SlotMachine slot; float tickAt; bool rig; GameObject veil; Material sky; Crowd crowd;
+        readonly List<Pop> pops = new List<Pop>(); Transform show, gift, lid; TreasureChest chest; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, quitAsk, quitting, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot, gems; SlotMachine slot; float tickAt; bool rig; int boxTry; GameObject veil; Material sky; Crowd crowd;
 
         void Awake()
         {
-            Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; best = PlayerPrefs.GetInt("best", 0);
+            if (TestHud.On) gameObject.AddComponent<TestHud>(); Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; best = PlayerPrefs.GetInt("best", 0);
             Lang.Load(Resources.Load<TextAsset>("lang").text); int lg = System.Array.IndexOf(Codes, PlayerPrefs.GetString("lang", "")); Now = lg >= 0 ? lg : SystemLang(); tut = PlayerPrefs.GetInt("tut", 0) == 1 ? 0 : 1;
             art = new Art(); view = new BoardView(art); view.Sign(); sfx = new Sfx(gameObject); cab = new Cabinet(art); col.Load(PlayerPrefs.GetString("collection", "")); ApplySkin(); cam = new GameObject("Camera").AddComponent<Camera>(); cam.gameObject.AddComponent<AudioListener>(); cam.fieldOfView = 26; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Back[0]; cam.allowHDR = true;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.5f, .5f, .55f); RenderSettings.ambientEquatorColor = new Color(.42f, .38f, .36f); RenderSettings.ambientGroundColor = new Color(.22f, .18f, .18f);
@@ -284,6 +284,14 @@ namespace Marble.View
             for (int i = 0; i < 5; i++) if (Button(new Rect(a + i % 3 * (b + 2 * u) / 3, y + i / 3 * 11 * u, (b - 4 * u) / 3, 9.5f * u), Names[i], 4.2f * u, Now == i ? Gold : off, Now == i ? ink : Color.white, down) && Now != i) SetLang(i); y += 27 * u;
             if (Button(new Rect(a, y, b * .48f, 11 * u), T("遊戲說明"), 4.6f * u, Hex(0x1c5a8a), Color.white, down)) { OpenHelp(); return; }
             if (Button(new Rect(a + b * .52f, y, b * .48f, 11 * u), T("重看新手引導"), 4.6f * u, off, Color.white, down)) { setOpen = false; tut = 1; tutWeak = false; lastV = -1; Restart(); } y += 15 * u;
+            if (TestHud.On) // 真機測試版：不必等運氣就能看到這些動畫
+            {
+                float c = (b - 4 * u) / 3; Color test = Hex(0x1f6b4a); bool any = false;
+                if (Button(new Rect(a, y, c, 11 * u), T("試老虎機"), 4.2f * u, test, Color.white, down)) any = TrySlot(true);
+                if (Button(new Rect(a + c + 2 * u, y, c, 11 * u), T("試寶盒"), 4.2f * u, test, Color.white, down)) { any = TryChest((Power)(boxTry % 3 + 1)); if (any) boxTry++; }
+                if (Button(new Rect(a + 2 * (c + 2 * u), y, c, 11 * u), T("試頒獎台"), 4.2f * u, test, Color.white, down)) { Preview(false, 0); any = true; }
+                if (any) { setOpen = false; return; } y += 13 * u;
+            }
             if (CanQuit) { if (Button(new Rect(a, y, b, 11 * u), T("離開遊戲"), 4.6f * u, off, Color.white, down)) { setOpen = false; AskQuit(); } y += 15 * u; }
             if (Button(new Rect(a, y, b, 12 * u), T("關閉"), 5 * u, Hex(0x7a2416), Gold, down)) setOpen = false;
         }

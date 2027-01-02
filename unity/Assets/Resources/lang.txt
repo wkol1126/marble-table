@@ -145,6 +145,9 @@
 音效	音效	Sound effects	効果音	효과음
 語言	语言	Language	言語	언어
 重看新手引導	重看新手引导	Replay the tutorial	チュートリアルをもう一度	튜토리얼 다시 보기
+試老虎機	试老虎机	Try slots	スロット	슬롯 보기
+試寶盒	试宝盒	Try chest	宝箱	상자 보기
+試頒獎台	试颁奖台	Try podium	表彰台	시상대 보기
 離開遊戲	离开游戏	Quit game	ゲームを終了	게임 종료
 正在離開…	正在离开…	Quitting…	終了しています…	종료하는 중…
 要離開遊戲嗎？	要离开游戏吗？	Quit the game?	ゲームを終了しますか？	게임을 종료할까요?

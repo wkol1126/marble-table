@@ -7,7 +7,9 @@
 1. 安裝 Unity Hub 和 **Unity 6.3 LTS**（6000.3.x，Personal 授權免費）。
 2. 取得 `unity` 分支，在 Unity Hub 選 Add → 這個 `unity` 資料夾。版本號不完全相同時，選你安裝的 6000.3 版即可。
 3. 第一次開啟會自動建立 `Assets/Scenes/Main.unity`。按 **Play** 就能玩。
-4. 輸出：選單「夜市彈珠王 → 輸出 Windows 版／輸出 Android 版」（Android 要先在 Hub 加裝 Android Build Support）。
+4. 輸出：選單「夜市彈珠王 → 測試版」或「正式版」，檔案在 `Builds/`。Android 要先在 Hub 加裝 Android Build Support（含 OpenJDK、SDK & NDK）。
+   - **測試版**：分數不上傳（`MARBLE_TEST`），左上角顯示流暢度和機型，設定裡可以直接試老虎機、寶盒和頒獎台；可以和正式版同時安裝。
+   - **正式版**：會上傳分數到線上排行榜。
 
 操作：按住空白鍵或黃色按鈕蓄力，放開發射。
 
@@ -35,7 +37,7 @@
 
 ## 線上排行榜
 
-和網頁版共用同一個 Firestore 專案與 `firestore.rules`，兩邊的分數排在同一份榜上；在 Unity 編輯器裡試玩只會讀榜，**分數不上傳**（`Ranks.ReadOnly`）；輸出的 Windows／Android 版才會上傳。邏輯在 `Core/Ranks.cs`（不依賴 Unity，用假伺服器測試），連線與畫面在 `Game/GameRank.cs`，3D 舞台在 `Game/Stage.cs`。頭像編號也和網頁版相同（`Core/Avatars.cs`、`Game/GameAvatar.cs`），圖示是 `Resources/avatars.png`。強化珠按鈕的圖示 `Resources/powers.png` 由 `node unity/build_icons.js` 從網頁版的畫法產生。
+和網頁版共用同一個 Firestore 專案與 `firestore.rules`，兩邊的分數排在同一份榜上；在 Unity 編輯器裡試玩只會讀榜，**分數不上傳**（`Ranks.ReadOnly`）；測試版也不上傳，只有正式版會。邏輯在 `Core/Ranks.cs`（不依賴 Unity，用假伺服器測試），連線與畫面在 `Game/GameRank.cs`，3D 舞台在 `Game/Stage.cs`。頭像編號也和網頁版相同（`Core/Avatars.cs`、`Game/GameAvatar.cs`），圖示是 `Resources/avatars.png`。強化珠按鈕的圖示 `Resources/powers.png` 由 `node unity/build_icons.js` 從網頁版的畫法產生。
 
 預覽典禮不必真的上榜：按 Play 後，用選單「夜市彈珠王 → 預覽」播放頒獎台或名人堂。
 
