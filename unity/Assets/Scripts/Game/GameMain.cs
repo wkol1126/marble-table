@@ -26,7 +26,7 @@ namespace Marble.View
 
         sealed class Pop { public string S; public Vector3 P; public float At; public int Tier; }
         Game g; Art art; BoardView view; Sfx sfx; Camera cam; string msg = ""; float power = -1, held, shake, shakeUntil, overAt, freeze; int level, best; bool newBest; double clickAt = -1;
-        readonly List<Pop> pops = new List<Pop>(); Transform show, gift, lid; TreasureChest chest; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot, gems; SlotMachine slot; float tickAt; bool rig; GameObject veil; Material sky;
+        readonly List<Pop> pops = new List<Pop>(); Transform show, gift, lid; TreasureChest chest; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot, gems; SlotMachine slot; float tickAt; bool rig; GameObject veil; Material sky; Crowd crowd;
 
         void Awake()
         {
@@ -39,7 +39,7 @@ namespace Marble.View
             Lamp(LightType.Directional, new Vector3(38, 28, 0), new Color(1, .94f, .84f), .95f, true); Lamp(LightType.Directional, new Vector3(-10, -50, 0), new Color(.55f, .75f, 1), .25f, false);
             veil = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(veil.GetComponent<Collider>()); veil.name = "Veil"; veil.transform.SetParent(cam.transform, false); veil.transform.localPosition = new Vector3(0, 0, 9.5f); veil.transform.localScale = new Vector3(40, 40, 1); veil.GetComponent<Renderer>().sharedMaterial = art.Glow(new Color(.03f, .02f, .05f, .8f)); veil.SetActive(false);
             var back = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(back.GetComponent<Collider>()); back.name = "Night"; back.transform.SetParent(cam.transform, false); back.transform.localPosition = new Vector3(0, 0, 60); back.transform.localScale = new Vector3(70, 35, 1); sky = art.Glow(Back[0], Night()); sky.renderQueue = 1000; back.GetComponent<Renderer>().sharedMaterial = sky;
-            slot = new SlotMachine(art, cam.transform); chest = new TreasureChest(art, cam.transform, sfx); confetti = view.NewSparks(cam.transform, 400, .25f);
+            crowd = new Crowd(art, cam.transform); slot = new SlotMachine(art, cam.transform); chest = new TreasureChest(art, cam.transform, sfx); confetti = view.NewSparks(cam.transform, 400, .25f);
             dot = new Texture2D(1, 1); dot.SetPixel(0, 0, Color.white); dot.Apply();
             g = new Game((uint)System.Environment.TickCount); g.OnEvent = OnEvent; g.OnSettled = OnSettled; g.OnReady = OnReady; g.OnOver = OnOver; InitAvatars(); InitRanks(); if (!Resume()) Restart();
         }
@@ -234,7 +234,7 @@ namespace Marble.View
             if (power >= 0) { power = Mathf.Min(1, held += dt * (float)(Board.RATE / Board.VMAX)); sfx.Creak(power); }
             if (hintAt > 0 && Time.time > hintAt) { hintAt = 0; if (g.Phase == Phase.Ready && g.Sel == Power.None) Hint(); }
             Overlays(); RankFrame(); view.Frame(g, Mathf.Max(0, power)); view.Led.Draw(g.Score, g.Balls); pops.RemoveAll(p => Time.time - p.At > 1.3f);
-            sfx.Update(g.Level, g.Phase == Phase.Over ? 0 : g.Over != Overlay.None ? .35f : 1); cam.backgroundColor = Color.Lerp(cam.backgroundColor, Back[g.Level], dt * 3); sky.SetColor("_Color", cam.backgroundColor * 1.5f + new Color(.04f, .04f, .04f));
+            sfx.Update(g.Level, g.Phase == Phase.Over ? 0 : g.Over != Overlay.None ? .35f : 1); cam.backgroundColor = Color.Lerp(cam.backgroundColor, Back[g.Level], dt * 3); var night = cam.backgroundColor * 1.5f + new Color(.04f, .04f, .04f); sky.SetColor("_Color", night); crowd.Frame(cam, night, !cabOpen);
             if (shown.x != Screen.width || shown.y != Screen.height) { shown = new Vector2Int(Screen.width, Screen.height); Frame(); }
             cam.transform.position = camPos + (Time.time < shakeUntil ? Random.insideUnitSphere * shake : Vector3.zero);
         }
