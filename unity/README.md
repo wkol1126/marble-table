@@ -35,7 +35,7 @@
 
 ## 線上排行榜
 
-和網頁版共用同一個 Firestore 專案與 `firestore.rules`，兩邊的分數排在同一份榜上；在 Unity 編輯器裡試玩只會讀榜，**分數不上傳**（`Ranks.ReadOnly`）；輸出的 Windows／Android 版才會上傳。邏輯在 `Core/Ranks.cs`（不依賴 Unity，用假伺服器測試），連線與畫面在 `Game/GameRank.cs`，3D 舞台在 `Game/Stage.cs`。頭像編號也和網頁版相同（`Core/Avatars.cs`、`Game/GameAvatar.cs`），圖示是 `Resources/avatars.png`。
+和網頁版共用同一個 Firestore 專案與 `firestore.rules`，兩邊的分數排在同一份榜上；在 Unity 編輯器裡試玩只會讀榜，**分數不上傳**（`Ranks.ReadOnly`）；輸出的 Windows／Android 版才會上傳。邏輯在 `Core/Ranks.cs`（不依賴 Unity，用假伺服器測試），連線與畫面在 `Game/GameRank.cs`，3D 舞台在 `Game/Stage.cs`。頭像編號也和網頁版相同（`Core/Avatars.cs`、`Game/GameAvatar.cs`），圖示是 `Resources/avatars.png`。強化珠按鈕的圖示 `Resources/powers.png` 由 `node unity/build_icons.js` 從網頁版的畫法產生。
 
 預覽典禮不必真的上榜：按 Play 後，用選單「夜市彈珠王 → 預覽」播放頒獎台或名人堂。
 

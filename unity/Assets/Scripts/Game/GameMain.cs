@@ -27,7 +27,7 @@ namespace Marble.View
 
         sealed class Pop { public string S; public Vector3 P; public float At; public int Tier; }
         Game g; Art art; BoardView view; Sfx sfx; Camera cam; string msg = ""; float power = -1, held, shake, shakeUntil, overAt, freeze; int level, best; bool newBest; double clickAt = -1;
-        readonly List<Pop> pops = new List<Pop>(); Transform show, loot, gift, lid; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot; GameObject veil; Material sky;
+        readonly List<Pop> pops = new List<Pop>(); Transform show, loot, gift, lid; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot, gems; GameObject veil; Material sky;
 
         void Awake()
         {
@@ -266,6 +266,8 @@ namespace Marble.View
             label.fontSize = Mathf.Max(8, (int)size); label.alignment = a; label.wordWrap = false; float fit = label.CalcSize(new GUIContent(s)).x; if (fit > r.width) label.fontSize = Mathf.Max(8, (int)(label.fontSize * r.width / fit)); if (edge) { label.normal.textColor = new Color(.15f, .03f, .02f, c.a); float o = Mathf.Max(1, size * .05f); for (int i = 0; i < 8; i++) GUI.Label(new Rect(r.x + Mathf.Cos(i * .785f) * o, r.y + Mathf.Sin(i * .785f) * o, r.width, r.height), s, label); }
             label.normal.textColor = c; GUI.Label(r, s, label);
         }
+        /// <summary>強化珠圖示，和網頁版相同；沒有這種珠子時變淡。</summary>
+        void PowerIcon(Rect r, int k, float a) { if (gems == null) gems = Resources.Load<Texture2D>("powers"); GUI.color = new Color(1, 1, 1, a); GUI.DrawTextureWithTexCoords(r, gems, new Rect(k * .25f, 0, .25f, 1)); GUI.color = Color.white; }
         bool Button(Rect r, string s, float size, Color back, Color ink, bool hit)
         {
             Fill(r, back); Text(r, s, size, ink); return hit && r.Contains(Event.current.mousePosition);
@@ -331,7 +333,7 @@ namespace Marble.View
                 if (Button(new Rect(x + w - 20 * u, 1.5f * u, 17 * u, 8 * u), sureAt > Time.time ? T("確定重來？") : T("重新開始"), 3.6f * u, sureAt > Time.time ? Red : new Color(0, 0, 0, .35f), Color.white, down)) { if (g.Shots > 0 && sureAt <= Time.time) sureAt = Time.time + 3; else { sureAt = 0; Restart(); } used = true; } // 已有進度時要按第二下確認
                 // 下排：訊息、特殊珠、力道、發射
                 Text(new Rect(x, H - 33 * u, w, 7 * u), msg, 4.3f * u, Color.white, TextAnchor.MiddleCenter, true);
-                for (int k = 1; k < 4; k++) { var r = new Rect(x + 3 * u + (k - 1) * 18.95f * u, H - 25.5f * u, 18.2f * u, 7 * u); bool sel = g.Sel == (Power)k; if (Button(r, T(PowerShort[k]) + " ×" + g.Bag[k], 3.5f * u, sel ? Gold : new Color(0, 0, 0, g.Bag[k] > 0 ? .5f : .22f), sel ? Color.black : g.Bag[k] > 0 ? Color.white : Color.gray, down)) { if (power < 0) { g.Pick((Power)k); if (g.Sel == (Power)k) msg = T("裝上{0}：{1}", T(PowerName[k]), T(PowerNote[k])); else if (g.Sel == Power.None) msg = T("換回一般彈珠"); } used = true; } }
+                for (int k = 1; k < 4; k++) { var r = new Rect(x + 3 * u + (k - 1) * 18.95f * u, H - 25.5f * u, 18.2f * u, 7 * u); bool sel = g.Sel == (Power)k; bool hitPw = Button(r, "", 3.5f * u, sel ? Gold : new Color(0, 0, 0, g.Bag[k] > 0 ? .5f : .22f), Color.white, down); PowerIcon(new Rect(r.x + .5f * u, r.y + .4f * u, 6.2f * u, 6.2f * u), k, g.Bag[k] > 0 ? 1 : .35f); Text(new Rect(r.x + 7.1f * u, r.y, r.width - 7.6f * u, r.height), T(PowerShort[k]) + " ×" + g.Bag[k], 3.5f * u, sel ? Color.black : g.Bag[k] > 0 ? Color.white : Color.gray); if (hitPw) { if (power < 0) { g.Pick((Power)k); if (g.Sel == (Power)k) msg = T("裝上{0}：{1}", T(PowerName[k]), T(PowerNote[k])); else if (g.Sel == Power.None) msg = T("換回一般彈珠"); } used = true; } }
                 if (Button(new Rect(x + 59.85f * u, H - 25.5f * u, 18.2f * u, 7 * u), T("排行榜"), 3.5f * u, Hex(0x1c5a8a), Color.white, down)) { OpenRank(); used = true; }
                 if (Button(new Rect(x + 78.8f * u, H - 25.5f * u, 18.2f * u, 7 * u), T("收藏") + " " + col.Owned + "/" + Collection.All, 3.5f * u, Hex(0x7a2416), Gold, down)) { OpenCab(); used = true; }
                 var bar = new Rect(x + 3 * u, H - 17.5f * u, w - 6 * u, 2.2f * u); Fill(bar, new Color(0, 0, 0, .5f)); Fill(new Rect(bar.x, bar.y, bar.width * .465f, bar.height), new Color(1, 1, 1, .18f)); if (power > 0) Fill(new Rect(bar.x, bar.y, bar.width * power, bar.height), Color.Lerp(Gold, Red, power));
