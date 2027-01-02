@@ -37,7 +37,7 @@ namespace Marble.View
     {
         /// <summary>各排的人數、腳底高度、身高（螢幕高度的比例）和明暗（乘上背景色）。</summary>
         public static readonly CrowdRow[] Rows = { new CrowdRow(34, .235f, .165f, 5), new CrowdRow(21, .135f, .235f, 12), new CrowdRow(11, .015f, .33f, 23) };
-        public static readonly float[] Shade = { 2.3f, 1.75f, 1.25f };
+        public static readonly float[] Shade = { 1.18f, 1.08f, .98f };
         readonly Mesh[] mesh = new Mesh[3]; readonly Material[] mat = new Material[3]; readonly Transform root;
 
         public Crowd(Art art, Transform cam)

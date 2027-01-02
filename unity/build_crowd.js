@@ -41,9 +41,9 @@ function draw() {
   const mk = (w, h) => { const a = document.createElement('canvas'); a.width = w; a.height = h; return a; };
   for (let i = 0; i < 10; i++) for (let f = 0; f < 16; f++) {
     const a = mk(W * K, H * K); c = a.getContext('2d'); c.lineCap = c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = '#fff'; c.setTransform(U * K, 0, 0, -U * K, W * K / 2, (H - 6) * K); P[i](f); c.setTransform(1, 0, 0, 1, 0, 0);
-    // 身體是深灰，上緣留一道燈光照到的暖色
-    c.globalCompositeOperation = 'source-in'; c.fillStyle = '#4c4a50'; c.fillRect(0, 0, W * K, H * K);
-    const r = mk(W * K, H * K), q = r.getContext('2d'); q.drawImage(a, 0, 0); q.globalCompositeOperation = 'destination-out'; q.drawImage(a, 0, 2.2 * K); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#ffd9a0'; q.fillRect(0, 0, W * K, H * K);
+    // 身體是灰色，上緣留一道淡淡的燈光；實際深淺由 Crowd.cs 的 Shade 決定
+    c.globalCompositeOperation = 'source-in'; c.fillStyle = '#98949c'; c.fillRect(0, 0, W * K, H * K);
+    const r = mk(W * K, H * K), q = r.getContext('2d'); q.drawImage(a, 0, 0); q.globalCompositeOperation = 'destination-out'; q.drawImage(a, 0, 2.2 * K); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#cfc0b2'; q.fillRect(0, 0, W * K, H * K);
     c.globalCompositeOperation = 'source-atop'; c.filter = `blur(${.7 * K}px)`; c.drawImage(r, 0, 0); c.filter = 'none';
     O.imageSmoothingQuality = 'high'; O.filter = 'blur(.8px)'; O.drawImage(a, f * W, i * H, W, H);
   }
