@@ -92,7 +92,7 @@ namespace Marble.View
         }
         void SetLang(int i) { Now = i; PlayerPrefs.SetString("lang", Codes[i]); PlayerPrefs.Save(); view.Sign(); if (g.Phase == Phase.Ready) Hint(); else msg = ""; }
 
-        void ApplySkin() { art.Skin(col.Skin < 0 ? null : Collection.Skins[col.Skin]); }
+        void ApplySkin() { var s = col.Skin < 0 ? null : Collection.Skins[col.Skin]; art.Skin(s); Color a = Color.white, b = a; if (s != null) { ColorUtility.TryParseHtmlString(s[1], out a); ColorUtility.TryParseHtmlString(s[2], out b); } view.Comet = s == null ? null : new[] { a, b }; }
         void SaveCol() { PlayerPrefs.SetString("collection", col.Save()); PlayerPrefs.Save(); }
         static void Kill(ref Transform t) { if (t != null) Destroy(t.gameObject); t = null; }
         void Restart() { if (avs.Pending) ClaimAvatar(); RankRestart(); Kill(ref show); Kill(ref loot); Kill(ref gift); Kill(ref lid); confetti.Clear(); power = -1; level = 0; newBest = false; pops.Clear(); g.Start(); view.Led.Note("START!", Gold, 1.2f); }
@@ -119,7 +119,7 @@ namespace Marble.View
                 case Ev.Nail: if (e.V > .35) view.Burst(e.X, e.Y, new Color(1, .96f, .85f), 2, 1.1f, .035f); sfx.Nail(e.V * 1.5); return;
                 case Ev.Click: if (System.Math.Abs(e.T - clickAt) > .03) { clickAt = e.T; sfx.Click(e.V); } return;
                 case Ev.Land: Landed(e); return;
-                case Ev.Push: view.Push(e); view.Burst(e.X, e.Y, Gold, 4, 1.6f, .05f); break;
+                case Ev.Push: view.Burst(e.X, e.Y, Gold, 4, 1.6f, .05f); break;
                 case Ev.Worm: msg = e.Lucky ? T("幸運蟲洞！直達亮燈槽") : T("蟲洞 {0}！從另一端吐出", e.I == 0 ? "A" : "B"); view.Led.Note(e.Lucky ? "LUCKY!" : "WORMHOLE", Cyan, .8f); view.Burst(e.X, e.Y, e.I == 0 ? Cyan : new Color(.94f, .22f, .6f), 14, 1.2f); break;
                 case Ev.Out: view.Burst(e.X, e.Y, e.I == 0 ? Cyan : new Color(.94f, .22f, .6f), 14, 1.4f); break;
                 case Ev.Hole: msg = T("黑洞！彈珠被吸走，消失了"); view.Led.Note("BLACK HOLE", Red, .9f); view.Burst(e.X, e.Y, new Color(1, .7f, .2f), 12, .9f); break;
@@ -253,7 +253,11 @@ namespace Marble.View
 
         // ---------- 介面 ----------
         void Press() { if (cabOpen || setOpen || rankOpen || avOpen || editing) return; if (stage.On) { TapStage(true); return; } if (tut == 1 || tut == 3) { if (g.Phase == Phase.Ready && Time.time - tutAt > .4f) TutNext(); return; } if (g.Phase == Phase.Over) { if (Time.time - overAt > OpenSec + .8f) { if (Honored && !famed) OpenStage(); else Restart(); } return; } if (g.Over != Overlay.None) { Tap(); return; } if (power < 0 && g.CanCharge()) { power = held = 0; } }
-        void Release() { if (power < 0) return; double v = held * Board.VMAX; power = -1; lastV = v; hintAt = 0; sfx.Launch(); g.Fire(v); msg = T("發射！"); }
+        void Release() { if (power < 0) return; double v = held * Board.VMAX; power = -1; lastV = v; hintAt = 0; sfx.Launch(); var k = g.Sel; g.Fire(v); msg = T("發射！"); if (k == Power.None) return;
+            msg = T("{0}，發射！", T(PowerName[(int)k])); view.Led.Note(new[] { "", "CLONE x5", "RADAR LOCK", "POWER SPIN" }[(int)k], Gold, .9f); sfx.Power(k);
+        }
+        /// <summary>編輯器選單用：送一顆強化珠並選好，直接發射就能看特效。</summary>
+        public bool Give(Power k) { if (g.Phase != Phase.Ready || g.Over != Overlay.None) return false; g.Bag[(int)k]++; if (g.Sel != k) g.Pick(k); return true; }
         void OnApplicationFocus(bool on) { if (!on) { power = -1; dragging = space = false; SaveRun(); } }
 
         void Fill(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(r, dot); GUI.color = Color.white; }

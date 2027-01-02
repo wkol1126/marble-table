@@ -96,6 +96,10 @@ namespace Marble.Core
         public Action OnReady = delegate { }, OnOver = delegate { };
         int ei; double end, wait; bool fail; Power fired; string before = "";
 
+        /// <summary>這一發用的強化珠，和導航珠鎖定的槽（沒有就是 null）。畫面特效用。</summary>
+        public Power Fired { get { return fired; } }
+        public Navi Lock { get; private set; }
+
         public Game(uint seed) { U = new Rng(seed); }
         public int BagCount { get { return Bag[1] + Bag[2] + Bag[3]; } }
         public int Prize { get { int i = PrizeMin.Length - 1; while (Score < PrizeMin[i]) i--; return i; } }
@@ -125,7 +129,7 @@ namespace Marble.Core
         {
             if (Phase != Phase.Ready || Over != Overlay.None) return; before = Snap(false); v = Math.Min(Board.VMAX, v); fired = Sel; if (fired != Power.None) Bag[(int)fired]--; else Balls--;
             Sel = Power.None; Shots++; RoundPts = RoundHit = RoundAdd = RoundSeen = 0; Won.Clear();
-            var nv = fired == Power.Navi ? new Navi { I = L.Off + L.N * U.Int(Board.NS / L.N), Mv = L.Mv, MvT = MvT } : null;
+            var nv = fired == Power.Navi ? new Navi { I = L.Off + L.N * U.Int(Board.NS / L.N), Mv = L.Mv, MvT = MvT } : null; Lock = nv;
             Shot = Sim.Launch(v, L.Sp, L.Wh, L.Bh, L.Tg, L.Box, fired, nv, U);
             bool sunk = false, inside = false, land = false; int raw = Shot.Events.Count;
             foreach (var b in Shot.Balls)

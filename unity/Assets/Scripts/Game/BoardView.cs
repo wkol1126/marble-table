@@ -13,7 +13,9 @@ namespace Marble.View
         public readonly Transform Root; public readonly Led Led = new Led(); readonly Art art; readonly ParticleSystem ps;
         readonly Transform[] nails = new Transform[Board.N * Board.M], on = new Transform[Board.NS], off = new Transform[Board.NS]; readonly List<Transform> lanterns = new List<Transform>();
         readonly Dictionary<int, Transform> pins = new Dictionary<int, Transform>(); readonly List<Transform> temp = new List<Transform>(), spin = new List<Transform>(); readonly List<Moved> moved = new List<Moved>();
-        readonly Transform plunger, target, wingL, wingR, shield; readonly List<Actor> actors = new List<Actor>();
+        readonly Transform plunger, target, wingL, wingR, shield; readonly List<Actor> actors = new List<Actor>(); readonly PowerFx fx = new PowerFx(); readonly Mesh[] inks = new Mesh[2]; readonly List<Color> tint = new List<Color>(); readonly HashSet<SimEvent> pushed = new HashSet<SimEvent>(); readonly List<Transform> back = new List<Transform>(); float backAt; double lastT;
+        /// <summary>集滿外觀的拖尾顏色；經典彈珠是 null。</summary>
+        public Color[] Comet;
         sealed class Moved { public Transform T; public Vector3 From, To; public float At; }
         sealed class Actor { public Ball B; public Transform T; public bool Gold; public Vector3 Last; public Quaternion Rot = Quaternion.identity; }
 
@@ -30,6 +32,11 @@ namespace Marble.View
             target = art.Spawn("target", Root, Vector3.zero, 1.25f); wingL = art.Spawn("wing_l", target, new Vector3(-.035f, 0, 0)); wingR = art.Spawn("wing_r", target, new Vector3(.035f, 0, 0)); shield = art.Spawn("shield", Root, Vector3.zero, 1, false);
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(q.GetComponent<Collider>()); q.name = "LED"; q.transform.SetParent(Root, false); q.transform.localPosition = new Vector3(cx, 1.06f, .015f); q.transform.localScale = new Vector3(4.03f, .64f, 1); q.GetComponent<Renderer>().sharedMaterial = art.Glow(Color.white, Led.Texture);
             ps = NewSparks(Root, 600, .35f);
+            for (int i = 0; i < 2; i++)
+            {
+                var o = new GameObject(i == 0 ? "PowerFx" : "PowerFxTop"); o.transform.SetParent(Root, false); inks[i] = new Mesh { name = o.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; inks[i].MarkDynamic(); o.AddComponent<MeshFilter>().sharedMesh = inks[i];
+                var q2 = o.AddComponent<MeshRenderer>(); var m = art.Glow(Color.white); m.renderQueue = 3050 + i; if (i == 1) m.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always); q2.sharedMaterial = m; q2.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; q2.receiveShadows = false;
+            }
         }
         /// <summary>只手動噴發的粒子系統。</summary>
         public ParticleSystem NewSparks(Transform parent, int max, float gravity)
@@ -51,7 +58,7 @@ namespace Marble.View
         /// <summary>依這一回的內容重新擺設檯面。</summary>
         public void Build(Layout L)
         {
-            foreach (var t in temp) Object.Destroy(t.gameObject); temp.Clear(); spin.Clear(); pins.Clear(); foreach (var m in moved) { m.T.localPosition = m.From; m.T.localRotation = Quaternion.identity; } moved.Clear(); foreach (var a in actors) Object.Destroy(a.T.gameObject); actors.Clear();
+            foreach (var t in temp) Object.Destroy(t.gameObject); temp.Clear(); spin.Clear(); pins.Clear(); foreach (var t in back) t.localScale = Vector3.one; back.Clear(); backAt = Time.time; foreach (var m in moved) { m.T.localPosition = m.From; m.T.localRotation = Quaternion.identity; if (!temp.Contains(m.T)) { m.T.localScale = Vector3.zero; back.Add(m.T); } } moved.Clear(); pushed.Clear(); lastT = 0; foreach (var a in actors) Object.Destroy(a.T.gameObject); actors.Clear();
             foreach (var n in nails) n.gameObject.SetActive(true);
             foreach (var s in L.Sp) Pin(s); if (L.Box != null) Pin(L.Box);
             for (int i = 0; i < L.Wh.Count; i++) foreach (var h in L.Wh[i]) Hole(h, i == 0 ? "worm_A" : "worm_B"); foreach (var h in L.Bh) Hole(h, "hole");
@@ -61,8 +68,8 @@ namespace Marble.View
         /// <summary>特殊釘用完：換回一般釘子。</summary>
         public void Used(int r, int j) { int id = r * Board.M + j; Transform t; if (!pins.TryGetValue(id, out t)) return; pins.Remove(id); t.gameObject.SetActive(false); nails[id].gameObject.SetActive(true); }
         public void Used(double x, double y) { int r = (int)Mth.Round((y - Board.Y0) / Board.H); Used(r, (int)Mth.Round((x - Board.Rows[r][0]) / Board.P)); }
-        /// <summary>迴旋珠把釘子推開，回合結束才歸位。</summary>
-        public void Push(SimEvent e)
+        /// <summary>迴旋珠把釘子推開，回合結束才歸位。比彈珠早一點點掃開，像被氣流捲走。</summary>
+        void Push(SimEvent e)
         {
             Transform t; if (!pins.TryGetValue(e.Id, out t)) t = nails[e.Id]; var p = t.localPosition; moved.Add(new Moved { T = t, From = p, To = p + new Vector3((float)e.Nx * .35f, -(float)e.Ny * .35f, -1.1f), At = Time.time });
         }
@@ -75,6 +82,8 @@ namespace Marble.View
             foreach (var p in pins.Values) p.localScale = Vector3.one * (1.06f + .06f * Mathf.Sin(t * 4 + p.localPosition.x * 3));
             for (int i = 0; i < lanterns.Count; i++) lanterns[i].localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.3f + i * 2) * 4);
             plunger.localScale = new Vector3(1, 1 - .6f * power, 1);
+            if (back.Count > 0) { float f = Mathf.Clamp01((t - backAt) / .38f); foreach (var n in back) n.localScale = Vector3.one * (f * (2.2f - 1.2f * f)); if (f >= 1) back.Clear(); } // 被推開的釘子長回來
+            if (g.Shot != null) foreach (var e in g.Shot.Events) if (e.K == Ev.Push && e.T - .07 <= g.Time && pushed.Add(e)) Push(e);
             foreach (var m in moved) { float f = Mathf.Clamp01((t - m.At) / .3f); m.T.localPosition = Vector3.Lerp(m.From, m.To, 1 - (1 - f) * (1 - f)); m.T.localRotation = Quaternion.Euler(0, 0, f * 200); if (f >= 1) m.T.gameObject.SetActive(false); }
             bool tg = play && L.Tg != null; target.gameObject.SetActive(tg); double ft = g.Phase == Phase.Fly ? g.Time : 0;
             if (tg)
@@ -83,7 +92,18 @@ namespace Marble.View
                 double ph = Board.ShieldPhase(L.Tg, ft); shield.localPosition = Art.P(p.X, p.Y, .08f); shield.gameObject.SetActive(ph < Board.SHON && !(Board.SHON - ph < .3 && (int)(t * 20) % 2 == 0));
             }
             else shield.gameObject.SetActive(false);
-            Balls(g);
+            Balls(g); Powers(g, t);
+        }
+        void Powers(Game g, float t)
+        {
+            var idle = actors.Count == 1 && actors[0].B == null ? actors[0].T.localPosition : Vector3.zero; fx.Draw(g, t, idle, Comet);
+            for (int i = 0; i < 2; i++) { var k = i == 0 ? fx.Depth : fx.Top; inks[i].Clear(); if (k.V.Count == 0) continue; tint.Clear(); bool lin = QualitySettings.activeColorSpace == ColorSpace.Linear; foreach (var c in k.C) tint.Add(lin ? c.linear : c); inks[i].SetVertices(k.V); inks[i].SetColors(tint); inks[i].SetTriangles(k.I, 0); }
+            // 迴旋珠一路噴出火星
+            if (g.Phase == Phase.Fly && g.Time > lastT) foreach (var b in g.Shot.Balls) if (b.Pw == Power.Drill && g.Time >= b.T0 && g.Time < b.T1)
+            {
+                int i = Mathf.Clamp((int)((g.Time - b.T0) * 1000), 0, b.Path.Count / 2 - 1); double x = b.Path[2 * i], y = b.Path[2 * i + 1]; if (x < Board.Xd && y > Board.Y0 - 2 * Board.R && y < Board.Y5 && Random.value < (g.Time - lastT) * 45) Burst(x, y, Random.value < .5f ? new Color(1, .5f, .1f) : new Color(1, .84f, .25f), 2, 1.5f, .05f);
+            }
+            lastT = g.Time;
         }
 
         /// <summary>發射通道裡的彈珠停在彈簧頂端，不會和彈簧重疊。</summary>
@@ -97,7 +117,7 @@ namespace Marble.View
             if (g.Shot == null)
             {
                 if (actors.Count != 1 || actors[0].B != null || actors[0].T.name != BallName[(int)g.Sel]) { foreach (var a in actors) Object.Destroy(a.T.gameObject); actors.Clear(); if (g.Phase == Phase.Ready && g.Balls + g.BagCount > 0) actors.Add(new Actor { T = art.Spawn(BallName[(int)g.Sel], Root, Art.P(Board.X0, Board.Ys, .08f)) }); }
-                if (actors.Count == 1) actors[0].T.localPosition = OnSpring(Art.P(Board.X0, Board.Ys, .08f), .08f); return;
+                if (actors.Count == 1) { actors[0].T.localPosition = OnSpring(Art.P(Board.X0, Board.Ys, .08f), .08f); if (g.Sel == Power.Drill) actors[0].T.localRotation = Quaternion.Euler(20, 0, -Time.time * 700); } return;
             }
             if (actors.Count == 1 && actors[0].B == null) { Object.Destroy(actors[0].T.gameObject); actors.Clear(); }
             double now = g.Time;
@@ -106,11 +126,10 @@ namespace Marble.View
                 var a = actors.Find(q => q.B == b); if (now < b.T0 || now >= b.T1) { if (a != null) { Object.Destroy(a.T.gameObject); actors.Remove(a); } continue; }
                 bool gold = now >= b.GoldAt; float r = (float)b.R * Art.K; int i = Mathf.Clamp((int)((now - b.T0) * 1000), 0, b.Path.Count / 2 - 1); double x = b.Path[i * 2], y = b.Path[i * 2 + 1];
                 if (a == null || a.Gold != gold) { if (a != null) { Object.Destroy(a.T.gameObject); actors.Remove(a); } a = new Actor { B = b, Gold = gold, Last = Art.P(x, y, r), T = art.Spawn(gold ? "marble_gold" : BallName[(int)b.Pw], Root, Vector3.zero) }; actors.Add(a); }
-                float s = (float)(b.R / Board.R), h = r; if (!double.IsNaN(b.Sunk) && now > b.Sunk) s *= Mathf.Max(.02f, 1 - (float)((now - b.Sunk) / Board.BTIME));
-                foreach (double j in b.Jumps) if (now >= j && now < j + Board.JTIME) h += Mathf.Sin((float)((now - j) / Board.JTIME) * Mathf.PI) * .75f;
+                float s = (float)(b.R / Board.R), h = PowerFx.Height(b, now); if (!double.IsNaN(b.Sunk) && now > b.Sunk) s *= Mathf.Max(.02f, 1 - (float)((now - b.Sunk) / Board.BTIME));
                 foreach (double j in b.Warps) if (now >= j && now < j + Board.WTIME) s *= Mathf.Max(.02f, Mathf.Abs(Mathf.Cos((float)((now - j) / Board.WTIME) * Mathf.PI)));
                 var p = OnSpring(Art.P(x, y, h), r); var d = p - a.Last; d.z = 0; if (d.sqrMagnitude > 1e-8f && d.sqrMagnitude < .1f) a.Rot = Quaternion.AngleAxis(d.magnitude / r * Mathf.Rad2Deg, Vector3.Cross(d, Vector3.back).normalized) * a.Rot;
-                a.Last = p; a.T.localPosition = p; a.T.localRotation = a.Rot; a.T.localScale = Vector3.one * s;
+                a.Last = p; a.T.localPosition = p; a.T.localRotation = b.Pw == Power.Drill ? Quaternion.Euler(20, 0, -Time.time * 1400) : a.Rot; a.T.localScale = Vector3.one * s;
             }
         }
     }

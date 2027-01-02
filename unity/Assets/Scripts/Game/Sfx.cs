@@ -31,6 +31,7 @@ namespace Marble.View
         public void Click(double v) { Play("click", Mathf.Min(1, (float)v), new[] { new Tone(2600, .04, .08) }); }
         public void Creak(float p) { if (!Sound || Time.time < creakAt) return; int k = Mathf.Min(7, (int)(p * 8)); string n = "creak" + k; AudioClip c; if (!cache.TryGetValue(n, out c)) cache[n] = c = Clip(n, Synth.Creak(k / 7.0, k)); fx.PlayOneShot(c, .45f); creakAt = Time.time + (p >= 1 ? .3f : .11f - .05f * p); }
         public void Launch() { Play("launch", new Tone(140, .16, .2, Wave.Square)); }
+        public void Power(Power k) { if (k == Marble.Core.Power.Drill) Run("drill", .09, .06, Wave.Saw, .05, 180, 208, 236, 264, 292, 320, 348, 376, 404, 432); else if (k == Marble.Core.Power.Navi) Run("radar", .09, .08, Wave.Sine, .16, 1400, 1400, 1400); }
         public void Lost() { Play("lost", new Tone(196, .18, .12, Wave.Triangle), new Tone(147, .3, .12, Wave.Triangle, .15)); }
         public void Land() { Play("land", new Tone(180, .12, .08, Wave.Triangle)); }
         public void Score(int tier)

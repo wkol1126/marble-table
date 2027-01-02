@@ -35,6 +35,13 @@ public static class ProjectSetup
     [MenuItem(P + "名人堂")] static void Fame() { Show(true, 2); }
     [MenuItem(P + "頒獎台：第一名（開香檳）", true), MenuItem(P + "頒獎台：第二名", true), MenuItem(P + "頒獎台：第三名", true), MenuItem(P + "名人堂", true)] static bool Playing() { return Application.isPlaying; }
 
+    // 試用強化珠：送一顆並選好，直接發射就能看特效
+    static void Give(Marble.Core.Power k) { var g = Object.FindFirstObjectByType<Marble.View.GameMain>(); if (g != null && !g.Give(k)) Debug.Log("等彈珠落定、輪到下一發時再按。"); }
+    [MenuItem(P + "試用分身珠")] static void Clone() { Give(Marble.Core.Power.Clone); }
+    [MenuItem(P + "試用導航珠")] static void Navi() { Give(Marble.Core.Power.Navi); }
+    [MenuItem(P + "試用迴旋珠")] static void Drill() { Give(Marble.Core.Power.Drill); }
+    [MenuItem(P + "試用分身珠", true), MenuItem(P + "試用導航珠", true), MenuItem(P + "試用迴旋珠", true)] static bool CanGive() { return Application.isPlaying; }
+
     [MenuItem("夜市彈珠王/輸出 Windows 版")]
     public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/MarbleKing.exe", BuildTargetGroup.Standalone); }
 
