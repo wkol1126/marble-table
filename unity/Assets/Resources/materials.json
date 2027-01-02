@@ -519,6 +519,134 @@
 "smooth": 0.4,
 "glow": 0.7,
 "alpha": 1
+},
+{
+"name": "enamel",
+"color": "#c4121a",
+"metal": 0.3,
+"smooth": 0.84,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "bulboff",
+"color": "#7a4a1c",
+"metal": 0,
+"smooth": 0.75,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "markglow",
+"color": "#ffe04a",
+"metal": 0,
+"smooth": 0.7,
+"glow": 2.2,
+"alpha": 1
+},
+{
+"name": "reel",
+"color": "#fff4da",
+"metal": 0,
+"smooth": 0.55,
+"glow": 0.3,
+"alpha": 1
+},
+{
+"name": "shade",
+"color": "#1a0800",
+"metal": 0,
+"smooth": 0,
+"glow": 0,
+"alpha": 0.24
+},
+{
+"name": "shine",
+"color": "#ffffff",
+"metal": 0,
+"smooth": 0,
+"glow": 0,
+"alpha": 0.13
+},
+{
+"name": "rayA",
+"color": "#ffd23f",
+"metal": 0,
+"smooth": 0,
+"glow": 0,
+"alpha": 0.3
+},
+{
+"name": "rayB",
+"color": "#ff5a3a",
+"metal": 0,
+"smooth": 0,
+"glow": 0,
+"alpha": 0.28
+},
+{
+"name": "symink",
+"color": "#3a1206",
+"metal": 0,
+"smooth": 0.5,
+"glow": 0,
+"alpha": 1
+},
+{
+"name": "symred",
+"color": "#e2161c",
+"metal": 0.1,
+"smooth": 0.82,
+"glow": 0.3,
+"alpha": 1
+},
+{
+"name": "symgreen",
+"color": "#2f9e2a",
+"metal": 0,
+"smooth": 0.65,
+"glow": 0.25,
+"alpha": 1
+},
+{
+"name": "symgold",
+"color": "#ffb01a",
+"metal": 0.35,
+"smooth": 0.78,
+"glow": 0.3,
+"alpha": 1
+},
+{
+"name": "symlight",
+"color": "#fff3b8",
+"metal": 0.1,
+"smooth": 0.8,
+"glow": 0.4,
+"alpha": 1
+},
+{
+"name": "symblue",
+"color": "#1f8fe6",
+"metal": 0.2,
+"smooth": 0.88,
+"glow": 0.3,
+"alpha": 1
+},
+{
+"name": "symsky",
+"color": "#7fdcff",
+"metal": 0.2,
+"smooth": 0.88,
+"glow": 0.4,
+"alpha": 1
+},
+{
+"name": "symteal",
+"color": "#1fae8c",
+"metal": 0.1,
+"smooth": 0.9,
+"glow": 0.3,
+"alpha": 1
 }
 ]
 }

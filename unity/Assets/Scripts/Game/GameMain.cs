@@ -20,14 +20,13 @@ namespace Marble.View
         }
 
         static readonly string[] PrizeName = Collection.Tier, PowerName = { "", "分身珠", "導航珠", "迴旋珠" }, PowerShort = { "", "分身", "導航", "迴旋" };
-        static readonly string[] PowerNote = { "", "射出後變成 5 顆", "雷達隨機鎖定亮燈槽", "高速旋轉推開釘子" }, Sym = { "７", "♥", "♣", "★", "◆", "●" };
-        static readonly Color[] SymC = { new Color(.85f, .1f, .1f), new Color(.9f, .15f, .35f), new Color(.15f, .6f, .2f), new Color(.95f, .65f, 0), new Color(.1f, .5f, .9f), new Color(.1f, .6f, .5f) };
+        static readonly string[] PowerNote = { "", "射出後變成 5 顆", "雷達隨機鎖定亮燈槽", "高速旋轉推開釘子" };
         static readonly Color[] Back = { Hex(0x07494d), Hex(0x143c7c), Hex(0x4a2473), Hex(0x613810), Hex(0x1d1a26) }; static readonly Color Gold = Hex(0xffd23f), Red = new Color(1, .29f, .21f), Green = new Color(.27f, 1, .47f), Cyan = new Color(.28f, .85f, 1);
         static Color Hex(int v) { return new Color((v >> 16 & 255) / 255f, (v >> 8 & 255) / 255f, (v & 255) / 255f); }
 
         sealed class Pop { public string S; public Vector3 P; public float At; public int Tier; }
         Game g; Art art; BoardView view; Sfx sfx; Camera cam; string msg = ""; float power = -1, held, shake, shakeUntil, overAt, freeze; int level, best; bool newBest; double clickAt = -1;
-        readonly List<Pop> pops = new List<Pop>(); Transform show, loot, gift, lid; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot, gems; GameObject veil; Material sky;
+        readonly List<Pop> pops = new List<Pop>(); Transform show, loot, gift, lid; readonly Collection col = new Collection(); Cabinet cab; bool cabOpen, fresh, revealed; int kind, unlocked, drum; ParticleSystem confetti; Vector2 dragAt; bool setOpen, space, tutWeak; int tut, tutShots; double lastV = -1; float tutAt, hintAt, sureAt; bool dragging; float cabAt; float openAt, stopAt, doneAt; bool stopped, opened; int reelHit; Vector3 camPos; Quaternion camRot; Vector2Int shown; GUIStyle label; Texture2D dot, gems; SlotMachine slot; float tickAt; bool rig; GameObject veil; Material sky;
 
         void Awake()
         {
@@ -40,7 +39,7 @@ namespace Marble.View
             Lamp(LightType.Directional, new Vector3(38, 28, 0), new Color(1, .94f, .84f), .95f, true); Lamp(LightType.Directional, new Vector3(-10, -50, 0), new Color(.55f, .75f, 1), .25f, false);
             veil = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(veil.GetComponent<Collider>()); veil.name = "Veil"; veil.transform.SetParent(cam.transform, false); veil.transform.localPosition = new Vector3(0, 0, 9.5f); veil.transform.localScale = new Vector3(40, 40, 1); veil.GetComponent<Renderer>().sharedMaterial = art.Glow(new Color(.03f, .02f, .05f, .8f)); veil.SetActive(false);
             var back = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(back.GetComponent<Collider>()); back.name = "Night"; back.transform.SetParent(cam.transform, false); back.transform.localPosition = new Vector3(0, 0, 60); back.transform.localScale = new Vector3(70, 35, 1); sky = art.Glow(Back[0], Night()); sky.renderQueue = 1000; back.GetComponent<Renderer>().sharedMaterial = sky;
-            confetti = view.NewSparks(cam.transform, 400, .25f);
+            slot = new SlotMachine(art, cam.transform); confetti = view.NewSparks(cam.transform, 400, .25f);
             dot = new Texture2D(1, 1); dot.SetPixel(0, 0, Color.white); dot.Apply();
             g = new Game((uint)System.Environment.TickCount); g.OnEvent = OnEvent; g.OnSettled = OnSettled; g.OnReady = OnReady; g.OnOver = OnOver; InitAvatars(); InitRanks(); if (!Resume()) Restart();
         }
@@ -194,13 +193,15 @@ namespace Marble.View
         int Skins() { int n = 0; for (int i = 0; i < 6; i++) if (col.Full(i)) n++; return n; }
 
         // ---------- 老虎機與寶盒 ----------
-        void Open() { power = -1; openAt = Time.time; stopped = opened = false; stopAt = doneAt = 0; reelHit = 0; }
+        void Open() { power = -1; openAt = Time.time; stopped = opened = false; stopAt = doneAt = 0; reelHit = 0; if (g.Over == Overlay.Slot) { slot.Open(); sfx.SlotOpen(); } }
+        /// <summary>編輯器選單用：直接打開老虎機；win 是保證中獎。</summary>
+        public bool TrySlot(bool win) { if (g.Phase != Phase.Ready || g.Over != Overlay.None) return false; g.Over = Overlay.Slot; g.Reels = null; rig = win; Open(); return true; }
         void Tap()
         {
             float t = Time.time; if (t - openAt < .45f) return;
             if (g.Over == Overlay.Slot)
             {
-                if (!stopped) { stopped = true; stopAt = t; g.Spin(); sfx.Launch(); } else if (doneAt > 0 && t - doneAt > .6f) CloseSlot();
+                if (!stopped) { stopped = true; stopAt = t; g.Spin(); if (rig) g.Reels = new[] { 0, 0, 0 }; rig = false; slot.Stop(g.Reels, new[] { ReelEnd(0), ReelEnd(1), ReelEnd(2) }); sfx.Lever(); } else if (doneAt > 0 && t - doneAt > .6f) CloseSlot();
             }
             else if (!opened) { opened = true; openAt = t; if (loot != null) Destroy(loot.gameObject); loot = art.Spawn(new[] { "", "ball_clone", "ball_navi", "ball_drill" }[(int)g.Loot], cam.transform, new Vector3(0, 0, 8), 1, false); sfx.Open(); }
             else if (t - openAt > .9f) { if (loot != null) Destroy(loot.gameObject); loot = null; g.CloseChest(); msg = T("得到{0}，任何一回合都能用", T(PowerName[(int)g.Loot])); }
@@ -208,16 +209,18 @@ namespace Marble.View
         bool Reach { get { return g.Reels != null && g.Reels[0] == g.Reels[1]; } }
         bool Jackpot { get { return Reach && g.Reels[1] == g.Reels[2]; } }
         float ReelEnd(int i) { return stopAt + .55f + i * .42f + (i == 2 && Reach ? 1.1f : 0); }
-        void CloseSlot() { msg = Jackpot ? T("大獎！獲得 {0} 顆彈珠", Game.Jack) : T("沒有中獎，下次再來"); g.CloseSlot(); }
+        void CloseSlot() { msg = Jackpot ? T("大獎！獲得 {0} 顆彈珠", Game.Jack) : T("沒有中獎，下次再來"); g.CloseSlot(); slot.Close(); }
         void Overlays()
         {
             float t = Time.time;
+            if (g.Over == Overlay.Slot && !stopped && t - tickAt > .085f) { tickAt = t; sfx.Tick(); }
             if (g.Over == Overlay.Slot && stopped)
             {
-                while (reelHit < 3 && t >= ReelEnd(reelHit)) sfx.Reel(reelHit++);
-                if (reelHit == 3 && doneAt == 0) { doneAt = t; if (Jackpot) sfx.Jackpot(); } if (doneAt > 0 && t - doneAt > (Jackpot ? 3.6f : 1.3f)) CloseSlot();
+                while (reelHit < 3 && t >= ReelEnd(reelHit)) { slot.Hit(reelHit); sfx.Reel(reelHit++); if (reelHit == 2 && Reach) sfx.Reach(); }
+                if (reelHit == 3 && doneAt == 0) { doneAt = t; if (Jackpot) { sfx.Jackpot(); Shake(.06f, .4f); } else sfx.NoLuck(); } if (doneAt > 0 && t - doneAt > (Jackpot ? 3.6f : 1.3f)) CloseSlot();
             }
-            veil.SetActive(!cabOpen && !stage.On && (loot != null || g.Phase == Phase.Over) || cab.Zoom != null);
+            slot.Frame(cam, g.Over == Overlay.Slot || slot.On ? doneAt : 0, Reach, Jackpot);
+            veil.SetActive(slot.On || !cabOpen && !stage.On && (loot != null || g.Phase == Phase.Over) || cab.Zoom != null);
             if (loot != null)
             {
                 float k = t - openAt; if (opened) { loot.localPosition = new Vector3(0, .15f + .3f * Mathf.Min(1, k * 2), 7.9f); loot.localScale = Vector3.one * 7 * Mathf.Min(1, k * 3); loot.localRotation = BoardView.Facing(g.Loot, .5f); }
@@ -343,12 +346,10 @@ namespace Marble.View
             }
             else
             {
-                Fill(new Rect(0, 0, W, H), new Color(.03f, .02f, .05f, g.Over == Overlay.Slot ? .78f : 0)); float cy = H * .45f;
                 if (g.Over == Overlay.Slot)
                 {
-                    Fill(new Rect(x + 6 * u, cy - 27 * u, 88 * u, 54 * u), Hex(0xb81f17)); Text(new Rect(x, cy - 25 * u, w, 11 * u), doneAt > 0 && Jackpot ? "JACKPOT!" : "LUCKY SLOT", 8 * u, Gold, TextAnchor.MiddleCenter, true);
-                    for (int i = 0; i < 3; i++) { bool fin = stopped && Time.time >= ReelEnd(i); int s = fin ? g.Reels[i] : (int)(Time.time * (15 + i * 2.5f) + i * 2) % Game.Symbols; var r = new Rect(x + (10 + i * 27.5f) * u, cy - 12 * u, 25 * u, 34 * u); Fill(r, fin && Jackpot && doneAt > 0 && (int)(Time.time * 8) % 2 == 0 ? Gold : Hex(0xfff8e4)); var c = SymC[s]; if (!fin) c.a = .55f; Text(r, Sym[s], 18 * u, c); }
-                    Text(new Rect(x, cy + 29 * u, w, 8 * u), doneAt > 0 ? Jackpot ? T("大獎！獲得 {0} 顆彈珠", Game.Jack) : T("沒有中獎，下次再來") : reelHit == 2 && Reach ? T("前兩個相同…！") : stopped ? T("轉輪停下中") : T("三個相同送 {0} 顆，按一下停輪", Game.Jack), 5 * u, Color.white, TextAnchor.MiddleCenter, true);
+                    float cy = H - cam.WorldToScreenPoint(slot.Caption).y; bool hot = doneAt > 0 && Jackpot || doneAt == 0 && reelHit == 2 && Reach;
+                    Text(new Rect(x, cy, w, 9 * u), doneAt > 0 ? Jackpot ? T("大獎！獲得 {0} 顆彈珠", Game.Jack) : T("沒有中獎，下次再來") : reelHit == 2 && Reach ? T("前兩個相同…！") : stopped ? T("轉輪停下中") : T("三個相同送 {0} 顆，按一下停輪", Game.Jack), (hot ? 6.5f : 5) * u, hot ? Gold : Color.white, TextAnchor.MiddleCenter, true);
                 }
                 else if (g.Over == Overlay.Chest) Text(new Rect(x, H * .62f, w, 14 * u), opened ? T("得到{0}！", T(PowerName[(int)g.Loot])) + "\n" + T(PowerNote[(int)g.Loot]) : T("撿到寶盒！按一下打開"), 5.5f * u, Color.white, TextAnchor.MiddleCenter, true);
                 else

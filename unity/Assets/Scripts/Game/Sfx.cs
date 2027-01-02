@@ -62,7 +62,16 @@ namespace Marble.View
         }
         public void Cue() { Run("cue", .08, .085, Wave.Sine, .045, Ladder(9, 700, 1.1041)); }
         public void Reel(int i) { Play("reel" + i, new Tone(180, .1, .2, Wave.Square), new Tone(620 + i * 160, .12, .12, Wave.Triangle)); }
-        public void Jackpot() { Run("jackpot", .2, .13, Wave.Square, .09, 523, 659, 784, 1047, 784, 1047, 1319, 1568, 1319, 1568, 2093); }
+        public void SlotOpen() { Run("slotopen", .1, .1, Wave.Square, .07, Ladder(4, 440, 1.1892)); }
+        public void Lever() { Play("lever", new Tone(330, .08, .14, Wave.Square), new Tone(95, .16, .22, Wave.Sine, .1), new Tone(2100, .04, .05, Wave.Triangle, .12)); }
+        public void Reach() { var f = new double[10]; for (int i = 0; i < 10; i++) f[i] = 500 + i * 55; Run("reach", .09, .08, Wave.Square, .14, f); }
+        public void NoLuck() { Play("noluck", new Tone(294, .16, .12, Wave.Triangle), new Tone(220, .3, .12, Wave.Triangle, .15)); }
+        /// <summary>中獎：上行旋律、長和弦，再加上彈珠掉進托盤的清脆聲。</summary>
+        public void Jackpot()
+        {
+            var t = new List<Tone>(); int[] n = { 0, 4, 7, 12, 7, 12, 16, 19, 16, 19, 24 }; for (int i = 0; i < 11; i++) { t.Add(new Tone(Up(523, n[i]), .2, .1, Wave.Square, i * .09)); t.Add(new Tone(Up(262, n[i]), .2, .08, Wave.Triangle, i * .09)); }
+            foreach (int k in new[] { 0, 4, 7, 12 }) t.Add(new Tone(Up(523, k), 1.1, .07, Wave.Triangle, 1.05)); for (int i = 0; i < 22; i++) t.Add(new Tone(1568 + i % 3 * 420, .08, .04, Wave.Square, 1.1 + i * .085)); for (int i = 0; i < 3; i++) t.Add(new Tone(65, .3, .22, Wave.Sine, i * .36)); for (int i = 0; i < Game.Jack; i++) t.Add(new Tone(2600 + i % 3 * 240, .06, .08, Wave.Triangle, .87 + i * .16)); Play("jackpot", 1, t.ToArray());
+        }
         public void Open() { Run("open", .3, .09, Wave.Triangle, .07, 523, 659, 784, 1047, 1319, 1568, 2093, 2637); }
         public void Prize(int p) { Run("prize" + p, .28, .1, Wave.Triangle, .13, p == 0 ? new double[] { 523, 659, 784, 1047 } : p < 3 ? new double[] { 523, 523, 659, 784, 1047, 784, 1047 } : new double[] { 784, 1047, 988, 1047, 1175, 1319, 1568, 1319, 1568, 2093 }); }
 

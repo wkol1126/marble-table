@@ -35,8 +35,10 @@ MATS = {
     'plushpink': ('ffd3e0', 0, .85, 0), 'plushwhite': ('fff4f2', 0, .85, 0), 'pinksoft': ('ff9fc2', 0, .8, 0), 'lilacsoft': ('cdb2ff', 0, .85, 0), 'skysoft': ('b4e2ff', 0, .85, 0),
     'fxred': ('ff4a34', 0, .4, 1.1), 'fxpink': ('ff5fa2', 0, .4, 1.1), 'jar': ('d8f4ff', 0, .05, 0), 'casewood': ('5b3320', 0, .7, 0), 'casefront': ('2b1510', 0, .5, 0),
     'bronze': ('c9783a', 1, .3, 0), 'bottleglass': ('0f6a34', .2, .1, 0),
-    'milktea': ('d9a066', 0, .35, 0), 'fried': ('d07a1c', 0, .8, 0), 'friedlight': ('f6b850', 0, .8, 0), 'shiba': ('e2924a', 0, .8, 0), 'skin': ('f7c79c', 0, .6, 0), 'catblack': ('2c2536', 0, .6, 0), 'catye': ('ffe14a', 0, .2, .4), 'skylamp': ('ff6a2a', 0, .6, .7)}
-ALPHA = {'shield': .3, 'jar': .22}  # 半透明材質
+    'milktea': ('d9a066', 0, .35, 0), 'fried': ('d07a1c', 0, .8, 0), 'friedlight': ('f6b850', 0, .8, 0), 'shiba': ('e2924a', 0, .8, 0), 'skin': ('f7c79c', 0, .6, 0), 'catblack': ('2c2536', 0, .6, 0), 'catye': ('ffe14a', 0, .2, .4), 'skylamp': ('ff6a2a', 0, .6, .7),
+    'enamel': ('c4121a', .3, .16, 0), 'bulboff': ('7a4a1c', 0, .25, 0), 'markglow': ('ffe04a', 0, .3, 2.2), 'reel': ('fff4da', 0, .45, .3), 'shade': ('1a0800', 0, 1, 0), 'shine': ('ffffff', 0, 1, 0), 'rayA': ('ffd23f', 0, 1, 0), 'rayB': ('ff5a3a', 0, 1, 0),
+    'symink': ('3a1206', 0, .5, 0), 'symred': ('e2161c', .1, .18, .3), 'symgreen': ('2f9e2a', 0, .35, .25), 'symgold': ('ffb01a', .35, .22, .3), 'symlight': ('fff3b8', .1, .2, .4), 'symblue': ('1f8fe6', .2, .12, .3), 'symsky': ('7fdcff', .2, .12, .4), 'symteal': ('1fae8c', .1, .1, .3)}
+ALPHA = {'shield': .3, 'jar': .22, 'shade': .24, 'shine': .13, 'rayA': .3, 'rayB': .28}  # 半透明材質
 
 def rgb(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -224,6 +226,7 @@ def up(z=0, x=0, y=0): return Matrix.Translation((x, y, z))
 exec(compile(open(os.path.join(ROOT, 'blender', 'prizes.py'), encoding='utf-8').read(), 'prizes.py', 'exec'))
 exec(compile(open(os.path.join(ROOT, 'blender', 'ceremony.py'), encoding='utf-8').read(), 'ceremony.py', 'exec'))
 exec(compile(open(os.path.join(ROOT, 'blender', 'avatars.py'), encoding='utf-8').read(), 'avatars.py', 'exec'))
+exec(compile(open(os.path.join(ROOT, 'blender', 'slot.py'), encoding='utf-8').read(), 'slot.py', 'exec'))
 # 方向標記：Unity 依它們換算方向和比例，不必管匯入設定
 for n, p in (('mk0', (0, 0, 0)), ('mkx', (1, 0, 0)), ('mkz', (0, 0, 1)), ('mky', (0, 1, 0))): o = box(0, 0, 0, .01, .01, .01, 'black', 0); part(n, [o]); o.location = p
 bpy.context.view_layer.update()
